@@ -26,9 +26,11 @@ RUN pnpm build && \
 FROM node:22-alpine AS runner
 ARG SERVICE=gateway
 ARG PORT=7002
+ARG HEALTH_PATH=/health/live
 ENV NODE_ENV=production \
     SERVICE=${SERVICE} \
-    PORT=${PORT}
+    PORT=${PORT} \
+    HEALTH_PATH=${HEALTH_PATH}
 
 WORKDIR /app
 RUN corepack enable
@@ -43,6 +45,7 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
     rm -rf /root/.local/share/pnpm
 
 COPY --from=builder --chown=node:node /app/dist-svc ./dist-svc
+COPY --from=builder --chown=node:node /app/scripts/runtime-paths.js ./dist-svc/runtime-paths.js
 COPY --from=builder --chown=node:node /app/src/templates ./src/templates
 COPY --from=builder --chown=node:node /app/src/languages ./src/languages
 
@@ -50,6 +53,6 @@ USER node
 EXPOSE ${PORT}
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -qO- "http://127.0.0.1:${PORT}/health/live" || exit 1
+  CMD wget -qO- "http://127.0.0.1:${PORT}${HEALTH_PATH}" || exit 1
 
-CMD ["sh", "-c", "node dist-svc/apps/${SERVICE}/src/main.js"]
+CMD ["sh", "-c", "node -r ./dist-svc/runtime-paths.js dist-svc/apps/${SERVICE}/src/main.js"]

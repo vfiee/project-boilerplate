@@ -169,51 +169,70 @@ export class AppEnvDto {
 
 	@IsOptional()
 	@IsString()
-	AWS_S3_PUBLIC_CREDENTIAL_KEY?: string
+	STORAGE_DRIVER?: string
 
 	@IsOptional()
 	@IsString()
-	AWS_S3_PUBLIC_CREDENTIAL_SECRET?: string
+	STORAGE_LOCAL_ROOT_DIR?: string
 
 	@IsOptional()
 	@IsString()
-	AWS_S3_PUBLIC_REGION?: string
+	STORAGE_LOCAL_BASE_URL?: string
 
 	@IsOptional()
 	@IsString()
-	AWS_S3_PUBLIC_BUCKET?: string
+	STORAGE_S3_REGION?: string
 
 	@IsOptional()
 	@IsString()
-	AWS_S3_PUBLIC_CDN?: string
+	STORAGE_S3_BUCKET?: string
 
 	@IsOptional()
 	@IsString()
-	AWS_S3_PRIVATE_CREDENTIAL_KEY?: string
+	STORAGE_S3_ENDPOINT?: string
 
 	@IsOptional()
 	@IsString()
-	AWS_S3_PRIVATE_CREDENTIAL_SECRET?: string
+	STORAGE_S3_ACCESS_KEY?: string
 
 	@IsOptional()
 	@IsString()
-	AWS_S3_PRIVATE_REGION?: string
+	STORAGE_S3_SECRET_KEY?: string
 
 	@IsOptional()
 	@IsString()
-	AWS_S3_PRIVATE_BUCKET?: string
+	MAIL_PROVIDER?: string
 
 	@IsOptional()
 	@IsString()
-	AWS_SES_CREDENTIAL_KEY?: string
+	MAIL_SMTP_HOST?: string
+
+	@IsOptional()
+	@IsNumber({
+		allowInfinity: false,
+		allowNaN: false,
+		maxDecimalPlaces: 0
+	})
+	@IsInt()
+	@Min(1)
+	@Type(() => Number)
+	MAIL_SMTP_PORT?: number
 
 	@IsOptional()
 	@IsString()
-	AWS_SES_CREDENTIAL_SECRET?: string
+	MAIL_SMTP_SECURE?: string
 
 	@IsOptional()
 	@IsString()
-	AWS_SES_REGION?: string
+	MAIL_SMTP_USER?: string
+
+	@IsOptional()
+	@IsString()
+	MAIL_SMTP_PASS?: string
+
+	@IsOptional()
+	@IsString()
+	MESSAGING_PROVIDER?: string
 
 	@IsOptional()
 	@IsString()

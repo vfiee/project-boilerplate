@@ -1,6 +1,4 @@
 import eslintConfigPrettier from "eslint-config-prettier"
-import tsEsLintPlugin from "@typescript-eslint/eslint-plugin"
-import tsParser from "@typescript-eslint/parser"
 import tsEslint from "typescript-eslint"
 
 const rules = tsEslint.configs.recommended
@@ -93,10 +91,10 @@ export default [
 		languageOptions: {
 			ecmaVersion: "latest",
 			sourceType: "module",
-			parser: tsParser,
+			parser: tsEslint.parser,
 			parserOptions: {
 				project: "tsconfig.json",
-				tsconfigRootDir: "."
+				tsconfigRootDir: import.meta.dirname
 			}
 		},
 		linterOptions: {
@@ -104,7 +102,7 @@ export default [
 			reportUnusedDisableDirectives: true
 		},
 		plugins: {
-			"@typescript-eslint": tsEsLintPlugin
+			"@typescript-eslint": tsEslint.plugin
 		},
 		rules: {
 			...rules,
@@ -118,10 +116,10 @@ export default [
 		languageOptions: {
 			ecmaVersion: "latest",
 			sourceType: "module",
-			parser: tsParser,
+			parser: tsEslint.parser,
 			parserOptions: {
 				project: "tsconfig.json",
-				tsconfigRootDir: "."
+				tsconfigRootDir: import.meta.dirname
 			}
 		},
 		linterOptions: {
@@ -129,7 +127,7 @@ export default [
 			reportUnusedDisableDirectives: true
 		},
 		plugins: {
-			"@typescript-eslint": tsEsLintPlugin
+			"@typescript-eslint": tsEslint.plugin
 		},
 		rules: {
 			...rules,

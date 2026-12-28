@@ -20,6 +20,35 @@ export interface IEventTransport {
 	send(queue: string, message: IEventEnvelope, options: { dlq: string; maxRetries: number }): Promise<void>
 }
 
+export interface IAmqpLikeChannel {
+	assertQueue(queue: string, options?: { durable?: boolean; arguments?: Record<string, unknown> }): Promise<unknown>
+	sendToQueue(
+		queue: string,
+		content: Buffer,
+		options?: { persistent?: boolean; contentType?: string; headers?: Record<string, unknown> }
+	): boolean
+}
+
+export function createAmqpEventTransport(channel: IAmqpLikeChannel): IEventTransport {
+	return {
+		async send(queue, message, options) {
+			await channel.assertQueue(options.dlq, { durable: true })
+			await channel.assertQueue(queue, {
+				durable: true,
+				arguments: {
+					"x-dead-letter-exchange": "",
+					"x-dead-letter-routing-key": options.dlq
+				}
+			})
+			channel.sendToQueue(queue, Buffer.from(JSON.stringify(message)), {
+				persistent: true,
+				contentType: "application/json",
+				headers: { "x-max-retries": options.maxRetries }
+			})
+		}
+	}
+}
+
 export const EVENT_BUS = Symbol("EVENT_BUS")
 
 export function createEventEnvelope<TPayload>(

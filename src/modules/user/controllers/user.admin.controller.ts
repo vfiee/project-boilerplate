@@ -30,7 +30,6 @@ import {
 	HttpCode,
 	HttpStatus,
 	InternalServerErrorException,
-	NotFoundException,
 	Param,
 	Patch,
 	Post,

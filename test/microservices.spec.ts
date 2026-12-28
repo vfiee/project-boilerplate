@@ -10,27 +10,33 @@ import {
 	InMemoryIdempotencyStore,
 	InternalKeyGuard,
 	LogEventBusService,
+	MetricsRegistry,
 	REDIS_RELEASE_LOCK_SCRIPT,
 	RabbitMqEventBusService,
 	RedisDistributedLock,
 	RedisIdempotencyStore,
 	SERVICE_NAMES,
 	ServiceClient,
+	createAmqpEventTransport,
 	ensureArray,
 	generateTraceId,
 	getDeadLetterQueueName,
 	maskSecret,
 	normalizeBaseUrl,
+	renderPrometheusMetrics,
 	safeCompareSecret,
 	validateRequiredEnv
 } from "../packages/common/src"
 import {
 	GatewayHealthController,
+	GatewayMetricsController,
 	GatewayModule,
 	GATEWAY_ROUTES,
 	buildUpstreamUrl,
 	createGatewayAuthMiddleware,
 	createGatewayProxyMiddleware,
+	createJwtVerifierFromEnv,
+	gatewayMetrics,
 	isWhitelistedPath,
 	matchGatewayRoute,
 	sanitizeInboundHeaders
@@ -351,6 +357,15 @@ describe("packages/common & microservices (100% coverage)", () => {
 		const consumer = { apply: vi.fn().mockReturnValue({ forRoutes: vi.fn() }) }
 		new GatewayModule().configure(consumer as any)
 		expect(consumer.apply).toHaveBeenCalledTimes(1)
+		const metricsMw = consumer.apply.mock.calls[0][0]
+		const beforeCount = gatewayMetrics.getRequestsTotal()
+		const mwNext = vi.fn()
+		metricsMw({}, {}, mwNext)
+		expect(mwNext).toHaveBeenCalledTimes(1)
+		expect(gatewayMetrics.getRequestsTotal()).toBe(beforeCount + 1)
+		expect(new GatewayMetricsController().metrics()).toContain(
+			`http_requests_total{service="${SERVICE_NAMES.GATEWAY}"}`
+		)
 
 		const proxy = createGatewayProxyMiddleware(50)
 		const next = vi.fn()
@@ -446,6 +461,79 @@ describe("packages/common & microservices (100% coverage)", () => {
 			slowUpstream.close()
 			if (prev === undefined) delete process.env.DEMO_SERVICE_URL
 			else process.env.DEMO_SERVICE_URL = prev
+		}
+	})
+
+	it("covers createAmqpEventTransport, MetricsRegistry, and createJwtVerifierFromEnv", async () => {
+		const assertQueue = vi.fn().mockResolvedValue(undefined)
+		const sendToQueue = vi.fn().mockReturnValue(true)
+		const transport = createAmqpEventTransport({ assertQueue, sendToQueue })
+		await transport.send(
+			EVENT_TOPICS.AUDIT_RECORDED,
+			{
+				eventId: "e-1",
+				topic: EVENT_TOPICS.AUDIT_RECORDED,
+				source: SERVICE_NAMES.DEMO,
+				traceId: "t-1",
+				timestamp: new Date().toISOString(),
+				payload: { ok: true }
+			},
+			{ dlq: "audit.recorded.dlq", maxRetries: 3 }
+		)
+		expect(assertQueue).toHaveBeenCalledTimes(2)
+		expect(sendToQueue).toHaveBeenCalledTimes(1)
+
+		const registry = new MetricsRegistry()
+		expect(registry.getRequestsTotal()).toBe(0)
+		registry.incrementRequests()
+		const text = renderPrometheusMetrics(registry.snapshot("test-svc"))
+		expect(text).toContain('http_requests_total{service="test-svc"} 1')
+
+		// JWT verifier branches
+		expect(createJwtVerifierFromEnv({})).toBeUndefined()
+
+		const { sign } = await import("jsonwebtoken")
+		const { generateKeyPairSync } = await import("crypto")
+		const { mkdtempSync, writeFileSync, rmSync } = await import("fs")
+		const { tmpdir } = await import("os")
+		const { join } = await import("path")
+
+		const hsVerifier = createJwtVerifierFromEnv({
+			GATEWAY_JWT_SECRET: "super-secret"
+		})!
+		expect(hsVerifier(sign({ sub: "u-1", roles: ["ADMIN"] }, "super-secret"))).toEqual({
+			userId: "u-1",
+			roles: ["ADMIN"]
+		})
+		expect(hsVerifier(sign({ user: "u-2" }, "super-secret"))).toEqual({
+			userId: "u-2",
+			roles: []
+		})
+		expect(hsVerifier(sign({ id: "u-3" }, "super-secret"))).toEqual({
+			userId: "u-3",
+			roles: []
+		})
+		expect(hsVerifier(sign({}, "super-secret"))).toEqual({
+			userId: "",
+			roles: []
+		})
+
+		const { publicKey, privateKey } = generateKeyPairSync("rsa", {
+			modulusLength: 2048
+		})
+		const dir = mkdtempSync(join(tmpdir(), "gw-jwt-"))
+		const keyPath = join(dir, "pub.pem")
+		writeFileSync(keyPath, publicKey.export({ type: "spki", format: "pem" }))
+		try {
+			const rsVerifier = createJwtVerifierFromEnv({
+				GATEWAY_JWT_PUBLIC_KEY_PATH: keyPath
+			})!
+			const token = sign({ sub: "u-rs", roles: ["USER"] }, privateKey, {
+				algorithm: "RS256"
+			})
+			expect(rsVerifier(token)).toEqual({ userId: "u-rs", roles: ["USER"] })
+		} finally {
+			rmSync(dir, { recursive: true, force: true })
 		}
 	})
 })

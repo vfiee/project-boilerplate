@@ -34,7 +34,7 @@ nestjs-boilerplate/
 │   ├── common/              # 公共能力底座（IEventBus / utils 工具函数 / 日志 / 上下文）
 │   └── contracts/           # 跨服务契约层（SERVICE_NAMES / EVENT_TOPICS / 事件 Payload / 响应契约）
 ├── src/                     # 核心身份域与通用模块（storage / mail / messaging / health / layered routes）
-├── test/                    # Jest 单元测试
+├── test/                    # Vitest 单元测试（100% 覆盖率）与 E2E 测试
 └── docker-compose.yml       # MongoDB 副本集 + Redis + RabbitMQ + JWKS Server
 ```
 
@@ -54,7 +54,7 @@ nestjs-boilerplate/
 
 | 服务 | 默认端口 | 健康检查 |
 |---|---|---|
-| `gateway` | `7002` | `GET /health/live` & `/health/ready` |
+| `gateway` | `7002` | `GET /health/live` & `/health/ready` & `/metrics` |
 | `identity-service` | `7003` | `GET /system/health/live` & `/system/health/ready` |
 | `audit-service` | `7004` | `GET /audit/health` |
 | `infra-service` | `7005` | `GET /infra/health` |
@@ -91,3 +91,15 @@ pnpm lint
 2. 在 `packages/contracts/src/index.ts` 注册服务名与事件 Topic。
 3. 在 `apps/gateway/src/gateway.module.ts` 的 `GATEWAY_ROUTES` 添加路由规则。
 4. 在 `.env.example` 增加对应 `<NAME>_SERVICE_URL`。
+
+## 生产关键配置
+
+- **网关 JWT 验签**：设置 `GATEWAY_JWT_SECRET`（HS256 等对称密钥）或 `GATEWAY_JWT_PUBLIC_KEY_PATH`（RS256 公钥路径）即可启用 `gateway` 默认验签并透传 `x-user-id` / `x-user-roles` / `x-internal-key`。
+- **RabbitMQ 传输层**：使用 `createAmqpEventTransport(channel)` 接入真实 AMQP channel，自动声明持久化队列、DLQ 与 `x-max-retries` 重试头。
+- **通用基础设施变量**：`STORAGE_DRIVER`（`local` | `s3`）及 `STORAGE_S3_*`、`MAIL_PROVIDER`（`log` | `smtp`）及 `MAIL_SMTP_*`、`MESSAGING_PROVIDER`。
+- **Prometheus 指标**：网关内置 `GET /metrics`（输出 `process_uptime_seconds`、内存指标与 `http_requests_total`）。
+- **Docker 多服务构建**：
+  ```bash
+  docker build --build-arg SERVICE=identity-service --build-arg PORT=7003 --build-arg HEALTH_PATH=/system/health/live -t identity-service .
+  ```
+  容器启动时通过 `dist-svc/runtime-paths.js` 自动解析 `@boilerplate/*`、`@app/*` 与 `src/*` 路径别名，无需在生产镜像安装开发依赖。

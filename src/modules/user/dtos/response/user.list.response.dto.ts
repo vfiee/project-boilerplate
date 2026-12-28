@@ -1,7 +1,6 @@
 import {
 	ApiHideProperty,
 	ApiProperty,
-	getSchemaPath,
 	OmitType
 } from "@nestjs/swagger"
 import { Exclude, Type } from "class-transformer"

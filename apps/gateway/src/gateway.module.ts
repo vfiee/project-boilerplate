@@ -1,14 +1,21 @@
-import { normalizeBaseUrl } from "@boilerplate/common"
+import {
+	MetricsRegistry,
+	normalizeBaseUrl,
+	renderPrometheusMetrics
+} from "@boilerplate/common"
 import { CONTEXT_HEADERS, SERVICE_NAMES } from "@boilerplate/contracts"
 import {
 	Controller,
 	Get,
+	Header,
 	MiddlewareConsumer,
 	Module,
 	NestModule,
 	UnauthorizedException
 } from "@nestjs/common"
+import { readFileSync } from "fs"
 import { request as httpRequest } from "http"
+import { verify as verifyJwt } from "jsonwebtoken"
 
 export interface IGatewayRouteRule {
 	prefix: string
@@ -34,6 +41,7 @@ const HOP_BY_HOP_HEADERS = new Set([
 export const GATEWAY_WHITELIST_PATHS = [
 	"/health/live",
 	"/health/ready",
+	"/metrics",
 	"/api/identity/auth/login",
 	"/api/identity/auth/sign-up",
 	"/api/identity/auth/refresh",
@@ -117,6 +125,32 @@ export interface IGatewayAuthUser {
 }
 
 export type GatewayJwtVerifier = (token: string) => IGatewayAuthUser
+
+export function createJwtVerifierFromEnv(
+	env: NodeJS.ProcessEnv = process.env
+): GatewayJwtVerifier | undefined {
+	const secretOrKey = env.GATEWAY_JWT_SECRET?.trim()
+		? env.GATEWAY_JWT_SECRET.trim()
+		: env.GATEWAY_JWT_PUBLIC_KEY_PATH?.trim()
+			? readFileSync(env.GATEWAY_JWT_PUBLIC_KEY_PATH.trim(), "utf8")
+			: undefined
+
+	if (!secretOrKey) {
+		return undefined
+	}
+
+	return (token: string): IGatewayAuthUser => {
+		const payload = verifyJwt(token, secretOrKey) as Record<string, any>
+		const userId = String(payload.sub ?? payload.user ?? payload.id ?? "")
+		const rawRoles = Array.isArray(payload.roles) ? payload.roles : []
+		return {
+			userId,
+			roles: rawRoles.map(String)
+		}
+	}
+}
+
+export const gatewayMetrics = new MetricsRegistry()
 
 export function createGatewayAuthMiddleware(verifier?: GatewayJwtVerifier) {
 	return (req: any, _res: any, next: (err?: unknown) => void) => {
@@ -247,13 +281,29 @@ export class GatewayHealthController {
 	}
 }
 
+@Controller("metrics")
+export class GatewayMetricsController {
+	@Get()
+	@Header("content-type", "text/plain; version=0.0.4; charset=utf-8")
+	metrics(): string {
+		return renderPrometheusMetrics(gatewayMetrics.snapshot(SERVICE_NAMES.GATEWAY))
+	}
+}
+
 @Module({
-	controllers: [GatewayHealthController]
+	controllers: [GatewayHealthController, GatewayMetricsController]
 })
 export class GatewayModule implements NestModule {
 	configure(consumer: MiddlewareConsumer) {
 		consumer
-			.apply(createGatewayAuthMiddleware(), createGatewayProxyMiddleware())
+			.apply(
+				(_req: any, _res: any, next: () => void) => {
+					gatewayMetrics.incrementRequests()
+					next()
+				},
+				createGatewayAuthMiddleware(createJwtVerifierFromEnv()),
+				createGatewayProxyMiddleware()
+			)
 			.forRoutes("*")
 	}
 }
