@@ -75,12 +75,12 @@ pnpm install
 # 4. 启动全部 5 个微服务（或使用 dev:gateway / dev:identity 等单独启动）
 pnpm dev:all
 
-# 5. 校验 / 构建 / Vitest（100% 覆盖率门禁）/ E2E
+# 5. Vite+ 格式化/校验 / 类型检查 / Vitest（100% 覆盖率门禁）/ E2E / 构建
+pnpm check
 pnpm typecheck
-pnpm build
 pnpm test:cov
 pnpm test:e2e
-pnpm lint
+pnpm build
 ```
 
 - RabbitMQ 管理面板：`http://127.0.0.1:15672`（默认 `guest` / `guest`）
@@ -103,3 +103,14 @@ pnpm lint
   docker build --build-arg SERVICE=identity-service --build-arg PORT=7003 --build-arg HEALTH_PATH=/system/health/live -t identity-service .
   ```
   容器启动时通过 `dist-svc/runtime-paths.js` 自动解析 `@boilerplate/*`、`@app/*` 与 `src/*` 路径别名，无需在生产镜像安装开发依赖。
+
+## 代码规范与 CI/CD
+
+- **Vite+ 一体化工具链**：根目录 [vite.config.ts](./vite.config.ts) 统一管理 `fmt`（Oxfmt）、`lint`（Oxlint）与 `staged`（`vp check --fix`）。
+  - 格式化：`pnpm fmt` / 仅校验：`pnpm fmt:check`
+  - 静态检查：`pnpm lint` / 自动修复：`pnpm lint:fix`
+  - 一键全量检查：`pnpm check`（含格式化与 Lint）
+- **跨编辑器/跨平台一致性**：通过 `.editorconfig` + `.gitattributes`（强制 LF）+ `.vscode/settings.json` / `.vscode/extensions.json`（推荐 `oxc.oxc-vscode`、`editorconfig.editorconfig`、`vitest.explorer`）保证不同编辑器与操作系统下格式完全一致。
+- **GitHub Actions**：
+  - [`.github/workflows/ci.yml`](./.github/workflows/ci.yml)：每次分支 `push` 与 `pull_request` 自动执行 `pnpm check`、`pnpm typecheck`、`pnpm test:cov`（100% 覆盖率）、`pnpm test:e2e` 与 `pnpm build`。
+  - [`.github/workflows/docker-release.yml`](./.github/workflows/docker-release.yml)：每次推送 `v*` tag 自动并行构建 5 个微服务镜像（带各自 `SERVICE` / `PORT` / `HEALTH_PATH`），推送到 GHCR 并发布 GitHub Release（附带 `images-manifest.json` 产物）。
