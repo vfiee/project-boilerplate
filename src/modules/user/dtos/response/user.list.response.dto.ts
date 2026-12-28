@@ -5,7 +5,6 @@ import {
 	OmitType
 } from "@nestjs/swagger"
 import { Exclude, Type } from "class-transformer"
-import { CountryShortResponseDto } from "src/modules/country/dtos/response/country.short.response.dto"
 import { RoleListResponseDto } from "src/modules/role/dtos/response/role.list.response.dto"
 import {
 	ENUM_USER_GENDER,
@@ -22,7 +21,6 @@ export class UserListResponseDto extends OmitType(UserGetResponseDto, [
 	"signUpFrom",
 	"gender",
 	"role",
-	"country",
 	"mobileNumber",
 	"verification"
 ] as const) {
@@ -33,14 +31,6 @@ export class UserListResponseDto extends OmitType(UserGetResponseDto, [
 	})
 	@Type(() => RoleListResponseDto)
 	role: RoleListResponseDto
-
-	@ApiProperty({
-		required: true,
-		type: CountryShortResponseDto,
-		oneOf: [{ $ref: getSchemaPath(CountryShortResponseDto) }]
-	})
-	@Type(() => CountryShortResponseDto)
-	country: CountryShortResponseDto
 
 	@ApiHideProperty()
 	@Exclude()

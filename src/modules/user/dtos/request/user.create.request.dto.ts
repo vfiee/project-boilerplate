@@ -6,7 +6,8 @@ import {
 	MaxLength,
 	MinLength,
 	IsUUID,
-	IsEnum
+	IsEnum,
+	IsOptional
 } from "class-validator"
 import { IsCustomEmail } from "src/common/request/validations/request.custom-email.validation"
 import { ENUM_USER_GENDER } from "src/modules/user/enums/user.enum"
@@ -43,13 +44,14 @@ export class UserCreateRequestDto {
 	name: string
 
 	@ApiProperty({
-		example: faker.string.uuid(),
-		required: true
+		example: "CN",
+		required: false,
+		maxLength: 10
 	})
 	@IsString()
-	@IsUUID()
-	@IsNotEmpty()
-	country: string
+	@IsOptional()
+	@MaxLength(10)
+	country?: string
 
 	@ApiProperty({
 		required: true,

@@ -16,7 +16,6 @@ import {
 import { AuthSignUpRequestDto } from "src/modules/auth/dtos/request/auth.sign-up.request.dto"
 import { IAuthPassword } from "src/modules/auth/interfaces/auth.interface"
 import { AwsS3Dto } from "src/modules/aws/dtos/aws.s3.dto"
-import { CountryDoc } from "src/modules/country/repository/entities/country.entity"
 import { UserCreateRequestDto } from "src/modules/user/dtos/request/user.create.request.dto"
 import { UserUpdateClaimUsernameRequestDto } from "src/modules/user/dtos/request/user.update-claim-username.dto"
 import { UserUpdateMobileNumberRequestDto } from "src/modules/user/dtos/request/user.update-mobile-number.request.dto"
@@ -170,7 +169,7 @@ export interface IUserService {
 	): Promise<UserDoc>
 	updateMobileNumber(
 		repository: UserDoc,
-		{ country, number }: UserUpdateMobileNumberRequestDto,
+		{ countryCode, number }: UserUpdateMobileNumberRequestDto,
 		options?: IDatabaseSaveOptions
 	): Promise<UserDoc>
 	updateClaimUsername(
@@ -217,5 +216,5 @@ export interface IUserService {
 	mapCensor(user: UserDoc | UserEntity): UserCensorResponseDto
 	mapShort(users: IUserDoc[] | IUserEntity[]): UserShortResponseDto[]
 	mapGet(user: IUserDoc | IUserEntity): UserGetResponseDto
-	checkMobileNumber(mobileNumber: string, country: CountryDoc): boolean
+	checkMobileNumber(mobileNumber: string): boolean
 }

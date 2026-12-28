@@ -2,7 +2,6 @@ import { Injectable } from "@nestjs/common"
 import { Model, PopulateOptions } from "mongoose"
 import { DatabaseRepositoryBase } from "src/common/database/bases/database.repository"
 import { InjectDatabaseModel } from "src/common/database/decorators/database.decorator"
-import { CountryEntity } from "src/modules/country/repository/entities/country.entity"
 import { RoleEntity } from "src/modules/role/repository/entities/role.entity"
 import {
 	UserDoc,
@@ -24,20 +23,6 @@ export class UserRepository extends DatabaseRepositoryBase<
 			match: {
 				isActive: true
 			}
-		},
-		{
-			path: "country",
-			localField: "country",
-			foreignField: "_id",
-			model: CountryEntity.name,
-			justOne: true
-		},
-		{
-			path: "mobileNumber.country",
-			localField: "mobileNumber.country",
-			foreignField: "_id",
-			model: CountryEntity.name,
-			justOne: true
 		}
 	]
 
@@ -51,20 +36,6 @@ export class UserRepository extends DatabaseRepositoryBase<
 				localField: "role",
 				foreignField: "_id",
 				model: RoleEntity.name,
-				justOne: true
-			},
-			{
-				path: "country",
-				localField: "country",
-				foreignField: "_id",
-				model: CountryEntity.name,
-				justOne: true
-			},
-			{
-				path: "mobileNumber.country",
-				localField: "mobileNumber.country",
-				foreignField: "_id",
-				model: CountryEntity.name,
 				justOne: true
 			}
 		])

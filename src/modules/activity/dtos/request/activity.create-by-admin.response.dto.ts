@@ -1,8 +1,12 @@
-import { IntersectionType, PickType } from "@nestjs/swagger"
+import { ApiProperty } from "@nestjs/swagger"
+import { IsNotEmpty, IsString } from "class-validator"
 import { ActivityCreateResponse } from "src/modules/activity/dtos/request/activity.create.response.dto"
-import { PasswordHistoryCreateByAdminRequestDto } from "src/modules/password-history/dtos/request/password-history.create-by-admin.request.dto"
 
-export class ActivityCreateByAdminResponse extends IntersectionType(
-	PickType(PasswordHistoryCreateByAdminRequestDto, ["by"] as const),
-	ActivityCreateResponse
-) {}
+export class ActivityCreateByAdminResponse extends ActivityCreateResponse {
+	@ApiProperty({
+		required: true
+	})
+	@IsString()
+	@IsNotEmpty()
+	by: string
+}

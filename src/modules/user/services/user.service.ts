@@ -22,10 +22,6 @@ import { HelperStringService } from "src/common/helper/services/helper.string.se
 import { AuthSignUpRequestDto } from "src/modules/auth/dtos/request/auth.sign-up.request.dto"
 import { IAuthPassword } from "src/modules/auth/interfaces/auth.interface"
 import { AwsS3Dto } from "src/modules/aws/dtos/aws.s3.dto"
-import {
-	CountryDoc,
-	CountryTableName
-} from "src/modules/country/repository/entities/country.entity"
 import { RoleTableName } from "src/modules/role/repository/entities/role.entity"
 import { UserCreateRequestDto } from "src/modules/user/dtos/request/user.create.request.dto"
 import { UserUpdateClaimUsernameRequestDto } from "src/modules/user/dtos/request/user.update-claim-username.dto"
@@ -106,31 +102,6 @@ export class UserService implements IUserService {
 			},
 			{
 				$unwind: "$role"
-			},
-			{
-				$lookup: {
-					from: CountryTableName,
-					as: "mobileNumber.country",
-					foreignField: "_id",
-					localField: "mobileNumber.country"
-				}
-			},
-			{
-				$unwind: {
-					path: "$mobileNumber.country",
-					preserveNullAndEmptyArrays: true
-				}
-			},
-			{
-				$lookup: {
-					from: CountryTableName,
-					as: "country",
-					foreignField: "_id",
-					localField: "country"
-				}
-			},
-			{
-				$unwind: "$country"
 			},
 			{
 				$match: find
@@ -504,11 +475,11 @@ export class UserService implements IUserService {
 
 	async updateMobileNumber(
 		repository: UserDoc,
-		{ country, number }: UserUpdateMobileNumberRequestDto,
+		{ countryCode, number }: UserUpdateMobileNumberRequestDto,
 		options?: IDatabaseSaveOptions
 	): Promise<UserDoc> {
 		repository.mobileNumber = {
-			country,
+			countryCode,
 			number
 		}
 		repository.verification.mobileNumber = false
@@ -659,8 +630,8 @@ export class UserService implements IUserService {
 		)
 	}
 
-	checkMobileNumber(mobileNumber: string, country: CountryDoc): boolean {
-		return country.phoneCode.some(e => mobileNumber.startsWith(e))
+	checkMobileNumber(mobileNumber: string): boolean {
+		return /^\+?\d{8,20}$/.test(mobileNumber)
 	}
 
 	upload(file: IFile): string {

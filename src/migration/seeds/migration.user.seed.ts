@@ -1,13 +1,8 @@
-import { VerificationService } from "@app/modules/verification/services/verification.service"
 import { Injectable } from "@nestjs/common"
 import { Command } from "nestjs-command"
 import { MessageService } from "src/common/message/services/message.service"
 import { ActivityService } from "src/modules/activity/services/activity.service"
 import { AuthService } from "src/modules/auth/services/auth.service"
-import { CountryDoc } from "src/modules/country/repository/entities/country.entity"
-import { CountryService } from "src/modules/country/services/country.service"
-import { ENUM_PASSWORD_HISTORY_TYPE } from "src/modules/password-history/enums/password-history.enum"
-import { PasswordHistoryService } from "src/modules/password-history/services/password-history.service"
 import { RoleDoc } from "src/modules/role/repository/entities/role.entity"
 import { RoleService } from "src/modules/role/services/role.service"
 import { SessionService } from "src/modules/session/services/session.service"
@@ -23,12 +18,9 @@ export class MigrationUserSeed {
 		private readonly authService: AuthService,
 		private readonly userService: UserService,
 		private readonly roleService: RoleService,
-		private readonly countryService: CountryService,
-		private readonly passwordHistoryService: PasswordHistoryService,
 		private readonly activityService: ActivityService,
 		private readonly messageService: MessageService,
-		private readonly sessionService: SessionService,
-		private readonly verificationService: VerificationService
+		private readonly sessionService: SessionService
 	) {}
 
 	@Command({
@@ -41,8 +33,6 @@ export class MigrationUserSeed {
 		const superAdminRole: RoleDoc =
 			await this.roleService.findOneByName("superadmin")
 		const adminRole: RoleDoc = await this.roleService.findOneByName("admin")
-
-		const country: CountryDoc = await this.countryService.findOneByAlpha2("CN")
 
 		const individualRole: RoleDoc =
 			await this.roleService.findOneByName("individual")
@@ -57,7 +47,7 @@ export class MigrationUserSeed {
 						role: superAdminRole._id,
 						name: "superadmin",
 						email: "superadmin@mail.com",
-						country: country._id,
+						country: "CN",
 						gender: ENUM_USER_GENDER.MALE
 					},
 					passwordHash,
@@ -68,7 +58,7 @@ export class MigrationUserSeed {
 						role: adminRole._id,
 						name: "admin",
 						email: "admin@mail.com",
-						country: country._id,
+						country: "CN",
 						gender: ENUM_USER_GENDER.MALE
 					},
 					passwordHash,
@@ -79,7 +69,7 @@ export class MigrationUserSeed {
 						role: individualRole._id,
 						name: "individual",
 						email: "individual@mail.com",
-						country: country._id,
+						country: "CN",
 						gender: ENUM_USER_GENDER.MALE
 					},
 					passwordHash,
@@ -90,7 +80,7 @@ export class MigrationUserSeed {
 						role: premiumRole._id,
 						name: "premium",
 						email: "premium@mail.com",
-						country: country._id,
+						country: "CN",
 						gender: ENUM_USER_GENDER.MALE
 					},
 					passwordHash,
@@ -101,7 +91,7 @@ export class MigrationUserSeed {
 						role: businessRole._id,
 						name: "business",
 						email: "business@mail.com",
-						country: country._id,
+						country: "CN",
 						gender: ENUM_USER_GENDER.MALE
 					},
 					passwordHash,
@@ -110,25 +100,15 @@ export class MigrationUserSeed {
 			])
 
 			for (const user of users) {
-				const verification =
-					await this.verificationService.createEmailByUser(user)
-
-				const promises = [
+				await Promise.all([
 					this.userService.updateVerificationEmail(user),
 					this.activityService.createByAdmin(user, {
 						by: user._id,
 						description: this.messageService.setMessage(
 							"activity.user.createByAdmin"
 						)
-					}),
-					this.passwordHistoryService.createByAdmin(user, {
-						by: user._id,
-						type: ENUM_PASSWORD_HISTORY_TYPE.SIGN_UP
-					}),
-					this.verificationService.verify(verification)
-				]
-
-				await Promise.all(promises)
+					})
+				])
 			}
 		} catch (err: any) {
 			throw new Error(err)
@@ -144,11 +124,9 @@ export class MigrationUserSeed {
 	async remove(): Promise<void> {
 		try {
 			await this.activityService.deleteMany()
-			await this.passwordHistoryService.deleteMany()
 			await this.sessionService.resetLoginSession()
 			await this.sessionService.deleteMany()
 			await this.userService.deleteMany()
-			await this.verificationService.deleteMany()
 		} catch (err: any) {
 			throw new Error(err)
 		}

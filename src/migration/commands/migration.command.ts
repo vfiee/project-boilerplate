@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import { Command } from "nestjs-command"
 import { MigrationApiKeySeed } from "../seeds/migration.api-key.seed"
-import { MigrationCountrySeed } from "../seeds/migration.country.seed"
 import { MigrationRoleSeed } from "../seeds/migration.role.seed"
 import { MigrationUserSeed } from "../seeds/migration.user.seed"
 
@@ -9,7 +8,6 @@ import { MigrationUserSeed } from "../seeds/migration.user.seed"
 export class MigrationCommand {
 	constructor(
 		private readonly migrationApiKeySeed: MigrationApiKeySeed,
-		private readonly migrationCountrySeed: MigrationCountrySeed,
 		private readonly migrationRoleSeed: MigrationRoleSeed,
 		private readonly migrationUserSeed: MigrationUserSeed
 	) {}
@@ -21,7 +19,6 @@ export class MigrationCommand {
 	async migrateAll(): Promise<void> {
 		try {
 			// 按顺序执行迁移
-			await this.migrationCountrySeed.seeds()
 			await this.migrationRoleSeed.seeds()
 			await this.migrationApiKeySeed.seeds()
 			await this.migrationUserSeed.seeds()
@@ -40,7 +37,6 @@ export class MigrationCommand {
 			await this.migrationUserSeed.remove()
 			await this.migrationApiKeySeed.remove()
 			await this.migrationRoleSeed.remove()
-			await this.migrationCountrySeed.remove()
 		} catch (err: any) {
 			throw new Error(`移除失败: ${err.message}`)
 		}

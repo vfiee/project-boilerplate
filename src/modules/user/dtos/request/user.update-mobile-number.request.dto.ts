@@ -1,12 +1,24 @@
 import { faker } from "@faker-js/faker"
-import { ApiProperty, PickType } from "@nestjs/swagger"
-import { IsNotEmpty, IsString, MaxLength, MinLength } from "class-validator"
-import { UserCreateRequestDto } from "src/modules/user/dtos/request/user.create.request.dto"
+import { ApiProperty } from "@nestjs/swagger"
+import {
+	IsNotEmpty,
+	IsOptional,
+	IsString,
+	MaxLength,
+	MinLength
+} from "class-validator"
 
-export class UserUpdateMobileNumberRequestDto extends PickType(
-	UserCreateRequestDto,
-	["country"] as const
-) {
+export class UserUpdateMobileNumberRequestDto {
+	@ApiProperty({
+		example: "CN",
+		required: false,
+		maxLength: 10
+	})
+	@IsString()
+	@IsOptional()
+	@MaxLength(10)
+	countryCode?: string
+
 	@ApiProperty({
 		example: `628${faker.string.fromCharacters("1234567890", {
 			min: 7,

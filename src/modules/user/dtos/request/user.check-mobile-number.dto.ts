@@ -3,5 +3,5 @@ import { UserUpdateMobileNumberRequestDto } from "src/modules/user/dtos/request/
 
 export class UserCheckMobileNumberRequestDto extends OmitType(
 	UserUpdateMobileNumberRequestDto,
-	["country"] as const
+	["countryCode"] as const
 ) {}

@@ -9,7 +9,6 @@ import {
 	AwsS3Entity,
 	AwsS3Schema
 } from "src/modules/aws/repository/entities/aws.s3.entity"
-import { CountryEntity } from "src/modules/country/repository/entities/country.entity"
 import { RoleEntity } from "src/modules/role/repository/entities/role.entity"
 import {
 	ENUM_USER_GENDER,
@@ -148,12 +147,12 @@ export class UserEntity extends DatabaseEntityBase {
 	gender?: ENUM_USER_GENDER
 
 	@DatabaseProp({
-		required: true,
+		required: false,
 		type: String,
-		ref: CountryEntity.name,
-		trim: true
+		trim: true,
+		maxlength: 10
 	})
-	country: string
+	country?: string
 }
 
 export const UserSchema = DatabaseSchema(UserEntity)

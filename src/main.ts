@@ -36,7 +36,7 @@ async function bootstrap() {
 		"app.urlVersion.enable"
 	)
 
-	const logger = new Logger("A11Y-QSL-Main")
+	const logger = new Logger("NestJS-Boilerplate")
 	process.env.NODE_ENV = env
 	process.env.TZ = timezone
 

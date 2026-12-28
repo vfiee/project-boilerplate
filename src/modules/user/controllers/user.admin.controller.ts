@@ -66,9 +66,6 @@ import {
 } from "src/modules/auth/decorators/auth.jwt.decorator"
 import { IAuthJwtAccessTokenPayload } from "src/modules/auth/interfaces/auth.interface"
 import { AuthService } from "src/modules/auth/services/auth.service"
-import { ENUM_COUNTRY_STATUS_CODE_ERROR } from "src/modules/country/enums/country.status-code.enum"
-import { CountryService } from "src/modules/country/services/country.service"
-import { PasswordHistoryService } from "src/modules/password-history/services/password-history.service"
 import { ENUM_POLICY_ROLE_TYPE } from "src/modules/policy/enums/policy.enum"
 import { RoleService } from "src/modules/role/services/role.service"
 import { SessionService } from "src/modules/session/services/session.service"
@@ -106,7 +103,6 @@ import {
 } from "src/modules/user/pipes/user.parse.pipe"
 import { UserDoc } from "src/modules/user/repository/entities/user.entity"
 import { UserService } from "src/modules/user/services/user.service"
-import { VerificationService } from "src/modules/verification/services/verification.service"
 import { ENUM_WORKER_QUEUES } from "src/worker/enums/worker.enum"
 
 @ApiTags("user")
@@ -123,12 +119,9 @@ export class UserAdminController {
 		private readonly roleService: RoleService,
 		private readonly authService: AuthService,
 		private readonly userService: UserService,
-		private readonly countryService: CountryService,
 		private readonly awsS3Service: AwsS3Service,
-		private readonly passwordHistoryService: PasswordHistoryService,
 		private readonly activityService: ActivityService,
 		private readonly messageService: MessageService,
-		private readonly verificationService: VerificationService,
 		private readonly sessionService: SessionService
 	) {}
 
@@ -154,7 +147,7 @@ export class UserAdminController {
 			}
 		)
 		roleType: Record<string, any>,
-		@PaginationQueryFilterEqual("country._id", {
+		@PaginationQueryFilterEqual("country", {
 			queryField: "country"
 		})
 		country: Record<string, any>
@@ -222,14 +215,6 @@ export class UserAdminController {
 		@Body()
 		{ country, ...body }: UserUpdateProfileRequestDto
 	): Promise<void> {
-		const checkCountry = this.countryService.findOneById(country)
-		if (!checkCountry) {
-			throw new NotFoundException({
-				statusCode: ENUM_COUNTRY_STATUS_CODE_ERROR.NOT_FOUND,
-				message: "country.error.notFound"
-			})
-		}
-
 		const session: ClientSession =
 			await this.databaseService.createTransaction()
 
@@ -318,34 +303,15 @@ export class UserAdminController {
 	async updateMobileNumber(
 		@AuthJwtPayload("user", UserParsePipe) user: UserDoc,
 		@Body()
-		{ number, country }: UserUpdateMobileNumberRequestDto
+		{ number, countryCode }: UserUpdateMobileNumberRequestDto
 	): Promise<void> {
-		const checkCountry = await this.countryService.findOneById(country)
-		if (!checkCountry) {
-			throw new NotFoundException({
-				statusCode: ENUM_COUNTRY_STATUS_CODE_ERROR.NOT_FOUND,
-				message: "country.error.notFound"
-			})
-		}
-
-		const checkValidMobileNumber = this.userService.checkMobileNumber(
-			number,
-			checkCountry
-		)
-		if (!checkValidMobileNumber) {
-			throw new BadRequestException({
-				statusCode: ENUM_USER_STATUS_CODE_ERROR.MOBILE_NUMBER_INVALID,
-				message: "user.error.mobileNumberInvalid"
-			})
-		}
-
 		const session: ClientSession =
 			await this.databaseService.createTransaction()
 
 		try {
 			await this.userService.updateMobileNumber(
 				user,
-				{ number, country },
+				{ number, countryCode },
 				{ session }
 			)
 			await this.activityService.createByUser(

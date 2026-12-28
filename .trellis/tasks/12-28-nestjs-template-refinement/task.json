@@ -1,0 +1,31 @@
+{
+  "id": "nestjs-template-refinement",
+  "name": "nestjs-template-refinement",
+  "title": "将项目打造为通用 NestJS 后端模板",
+  "description": "以通用 NestJS 后端模板项目为第一要义，精简非模板必需模块与遗留耦合，并补齐作为模板项目缺失的核心路由、测试、工程化与示例能力",
+  "status": "planning",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P1",
+  "creator": "vyron",
+  "assignee": "vyron",
+  "createdAt": "2026-12-28",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "main",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "12-28-prune-non-template-modules",
+    "12-28-add-missing-template-modules",
+    "12-28-user-multi-role",
+    "12-28-microservices-architecture"
+  ],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {}
+}

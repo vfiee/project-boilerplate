@@ -4,7 +4,6 @@ import {
 	DatabaseSchema
 } from "src/common/database/decorators/database.decorator"
 import { IDatabaseDocument } from "src/common/database/interfaces/database.interface"
-import { CountryEntity } from "src/modules/country/repository/entities/country.entity"
 
 @DatabaseEntity({
 	_id: false,
@@ -12,12 +11,12 @@ import { CountryEntity } from "src/modules/country/repository/entities/country.e
 })
 export class UserMobileNumberEntity {
 	@DatabaseProp({
-		required: true,
+		required: false,
 		type: String,
-		ref: CountryEntity.name,
-		trim: true
+		trim: true,
+		maxlength: 10
 	})
-	country: string
+	countryCode?: string
 
 	@DatabaseProp({
 		required: true,

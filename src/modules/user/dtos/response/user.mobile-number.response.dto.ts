@@ -1,7 +1,5 @@
 import { faker } from "@faker-js/faker"
-import { ApiProperty, getSchemaPath } from "@nestjs/swagger"
-import { Type } from "class-transformer"
-import { CountryShortResponseDto } from "src/modules/country/dtos/response/country.short.response.dto"
+import { ApiProperty } from "@nestjs/swagger"
 
 export class UserMobileNumberResponseDto {
 	@ApiProperty({
@@ -16,10 +14,8 @@ export class UserMobileNumberResponseDto {
 	number: string
 
 	@ApiProperty({
-		required: true,
-		type: CountryShortResponseDto,
-		oneOf: [{ $ref: getSchemaPath(CountryShortResponseDto) }]
+		required: false,
+		example: "CN"
 	})
-	@Type(() => CountryShortResponseDto)
-	country: CountryShortResponseDto
+	countryCode?: string
 }

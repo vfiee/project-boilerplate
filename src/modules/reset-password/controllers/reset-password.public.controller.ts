@@ -32,7 +32,6 @@ import { ENUM_SEND_EMAIL_PROCESS } from "src/modules/email/enums/email.enum"
 import { InjectQueue } from "@nestjs/bullmq"
 import { ENUM_WORKER_QUEUES } from "src/worker/enums/worker.enum"
 import { Queue } from "bullmq"
-import { PasswordHistoryService } from "src/modules/password-history/services/password-history.service"
 import { ResetPasswordParseByTokenPipe } from "src/modules/reset-password/pipes/reset-password.parse.pipe"
 import { RequestRequiredPipe } from "src/common/request/pipes/request.required.pipe"
 import { ResetPasswordActivePipe } from "src/modules/reset-password/pipes/reset-password.active.pipe"
@@ -42,7 +41,6 @@ import { ENUM_RESET_PASSWORD_STATUS_CODE_ERROR } from "src/modules/reset-passwor
 import { ResetPasswordResetRequestDto } from "src/modules/reset-password/dtos/request/reset-password.reset.request.dto"
 import { AuthService } from "src/modules/auth/services/auth.service"
 import { IAuthPassword } from "src/modules/auth/interfaces/auth.interface"
-import { ENUM_PASSWORD_HISTORY_TYPE } from "src/modules/password-history/enums/password-history.enum"
 import { ResetPasswordVerifyRequestDto } from "src/modules/reset-password/dtos/request/reset-password.verify.request.dto"
 import { DatabaseService } from "src/common/database/services/database.service"
 
@@ -57,7 +55,6 @@ export class ResetPasswordPublicController {
 		@InjectQueue(ENUM_WORKER_QUEUES.EMAIL_QUEUE)
 		private readonly emailQueue: Queue,
 		private readonly userService: UserService,
-		private readonly passwordHistoryService: PasswordHistoryService,
 		private readonly authService: AuthService,
 		private readonly resetPasswordService: ResetPasswordService
 	) {}
@@ -245,9 +242,6 @@ export class ResetPasswordPublicController {
 			})
 			await this.resetPasswordService.reset(resetPassword, {
 				session
-			})
-			await this.passwordHistoryService.createByUser(user, {
-				type: ENUM_PASSWORD_HISTORY_TYPE.FORGOT
 			})
 
 			this.emailQueue.add(

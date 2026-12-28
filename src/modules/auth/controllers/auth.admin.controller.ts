@@ -15,8 +15,6 @@ import {
 	IAuthSocialApplePayload,
 	IAuthSocialGooglePayload
 } from "@app/modules/auth/interfaces/auth.interface"
-import { ENUM_COUNTRY_STATUS_CODE_ERROR } from "@app/modules/country/enums/country.status-code.enum"
-import { CountryService } from "@app/modules/country/services/country.service"
 import { ENUM_ROLE_STATUS_CODE_ERROR } from "@app/modules/role/enums/role.status-code.enum"
 import { RoleService } from "@app/modules/role/services/role.service"
 import { ENUM_SESSION_STATUS_CODE_ERROR } from "@app/modules/session/enums/session.status-code.enum"
@@ -24,7 +22,6 @@ import { SessionService } from "@app/modules/session/services/session.service"
 import { ENUM_USER_STATUS } from "@app/modules/user/enums/user.enum"
 import { ENUM_USER_STATUS_CODE_ERROR } from "@app/modules/user/enums/user.status-code.enum"
 import { IUserDoc } from "@app/modules/user/interfaces/user.interface"
-import { VerificationService } from "@app/modules/verification/services/verification.service"
 import { InjectQueue } from "@nestjs/bullmq"
 import {
 	BadRequestException,
@@ -60,8 +57,6 @@ import {
 } from "src/modules/auth/docs/auth.admin.doc"
 import { AuthService } from "src/modules/auth/services/auth.service"
 import { ENUM_SEND_EMAIL_PROCESS } from "src/modules/email/enums/email.enum"
-import { ENUM_PASSWORD_HISTORY_TYPE } from "src/modules/password-history/enums/password-history.enum"
-import { PasswordHistoryService } from "src/modules/password-history/services/password-history.service"
 import { UserDoc } from "src/modules/user/repository/entities/user.entity"
 import { UserService } from "src/modules/user/services/user.service"
 import { ENUM_WORKER_QUEUES } from "src/worker/enums/worker.enum"
@@ -78,10 +73,7 @@ export class AuthAdminController {
 		private readonly emailQueue: Queue,
 		private readonly authService: AuthService,
 		private readonly userService: UserService,
-		private readonly passwordHistoryService: PasswordHistoryService,
-		private readonly countryService: CountryService,
 		private readonly roleService: RoleService,
-		private readonly verificationService: VerificationService,
 		private readonly sessionService: SessionService,
 		private readonly activityService: ActivityService,
 		private readonly messageService: MessageService
@@ -384,21 +376,15 @@ export class AuthAdminController {
 	): Promise<void> {
 		const promises: Promise<any>[] = [
 			this.roleService.findOneByName("individual"),
-			this.userService.existByEmail(email, { withDeleted: true }),
-			this.countryService.findOneById(country)
+			this.userService.existByEmail(email, { withDeleted: true })
 		]
 
-		const [role, emailExist, checkCountry] = await Promise.all(promises)
+		const [role, emailExist] = await Promise.all(promises)
 
 		if (!role) {
 			throw new NotFoundException({
 				statusCode: ENUM_ROLE_STATUS_CODE_ERROR.NOT_FOUND,
 				message: "role.error.notFound"
-			})
-		} else if (!checkCountry) {
-			throw new NotFoundException({
-				statusCode: ENUM_COUNTRY_STATUS_CODE_ERROR.NOT_FOUND,
-				message: "country.error.notFound"
 			})
 		} else if (emailExist) {
 			throw new ConflictException({
@@ -425,20 +411,7 @@ export class AuthAdminController {
 				{ session }
 			)
 
-			const verification = await this.verificationService.createEmailByUser(
-				user,
-				{
-					session
-				}
-			)
-
-			await this.passwordHistoryService.createByUser(
-				user,
-				{
-					type: ENUM_PASSWORD_HISTORY_TYPE.SIGN_UP
-				},
-				{ session }
-			)
+			await this.userService.updateVerificationEmail(user, { session })
 
 			await this.activityService.createByUser(
 				user,
@@ -448,37 +421,18 @@ export class AuthAdminController {
 				{ session }
 			)
 
-			await Promise.all([
-				this.emailQueue.add(
-					ENUM_SEND_EMAIL_PROCESS.WELCOME,
-					{
-						send: { email, name }
-					},
-					{
-						debounce: {
-							id: `${ENUM_SEND_EMAIL_PROCESS.WELCOME}-${user._id}`,
-							ttl: 1000
-						}
+			await this.emailQueue.add(
+				ENUM_SEND_EMAIL_PROCESS.WELCOME,
+				{
+					send: { email, name }
+				},
+				{
+					debounce: {
+						id: `${ENUM_SEND_EMAIL_PROCESS.WELCOME}-${user._id}`,
+						ttl: 1000
 					}
-				),
-				this.emailQueue.add(
-					ENUM_SEND_EMAIL_PROCESS.VERIFICATION,
-					{
-						send: { email, name },
-						data: {
-							otp: verification.otp,
-							expiredAt: verification.expiredDate,
-							reference: verification.reference
-						}
-					},
-					{
-						debounce: {
-							id: `${ENUM_SEND_EMAIL_PROCESS.VERIFICATION}-${user._id}`,
-							ttl: 1000
-						}
-					}
-				)
-			])
+				}
+			)
 
 			await this.databaseService.commitTransaction(session)
 		} catch (err: unknown) {
