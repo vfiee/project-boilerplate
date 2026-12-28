@@ -13,6 +13,9 @@ import DebugConfig from "src/configs/debug.config"
 import ResetPasswordConfig from "src/configs/reset-password.config"
 import HomeConfig from "src/configs/home.config"
 import SessionConfig from "src/configs/session.config"
+import StorageConfig from "src/configs/storage.config"
+import MailConfig from "src/configs/mail.config"
+import MessagingConfig from "src/configs/messaging.config"
 
 export default [
 	AppConfig,
@@ -29,5 +32,8 @@ export default [
 	DebugConfig,
 	ResetPasswordConfig,
 	HomeConfig,
-	SessionConfig
+	SessionConfig,
+	StorageConfig,
+	MailConfig,
+	MessagingConfig
 ]

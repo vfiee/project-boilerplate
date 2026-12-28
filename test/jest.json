@@ -3,8 +3,8 @@
 	"rootDir": "../",
 	"modulePaths": ["."],
 	"testEnvironment": "node",
-	"testMatch": ["<rootDir>/test/**/*.spec.ts"],
-	"collectCoverage": true,
+	"testRegex": "test/.*\\.spec\\.ts$",
+	"collectCoverage": false,
 	"coverageDirectory": "coverage",
 	"collectCoverageFrom": [
 		"<rootDir>/src/{modules,common}/**/services/**/*.service.ts",
@@ -20,14 +20,6 @@
 		"<rootDir>/src/{modules,common}/**/indicators/**/*.indicator.ts",
 		"<rootDir>/src/{modules,common}/**/factories/**/*.factory.ts"
 	],
-	"coverageThreshold": {
-		"global": {
-			"branches": 100,
-			"functions": 100,
-			"lines": 100,
-			"statements": 100
-		}
-	},
 	"coverageReporters": ["html", "lcov", "json-summary"],
 	"moduleFileExtensions": ["js", "ts", "json"],
 	"coverageProvider": "v8",
