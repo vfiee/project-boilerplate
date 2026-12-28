@@ -1,0 +1,29 @@
+{
+  "id": "deps-and-http-adapter",
+  "name": "deps-and-http-adapter",
+  "title": "依赖精简优化与HTTP适配器替换",
+  "description": "精简移除废弃与冗余依赖（含旧 Jest 全家桶与未用 SDK），并将 @nestjs/platform-express 替换为无 Express 方案（原生 node:http 自定义适配器或 Fastify）",
+  "status": "planning",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P1",
+  "creator": "vyron",
+  "assignee": "vyron",
+  "createdAt": "2026-12-28",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "main",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "12-28-prune-unused-dependencies",
+    "12-28-replace-express-adapter"
+  ],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {}
+}
