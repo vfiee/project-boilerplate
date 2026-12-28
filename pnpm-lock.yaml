@@ -505,6 +505,14 @@ importers:
         specifier: ^8.29.0
         version: 8.77.0(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)
 
+  apps/gateway: {}
+
+  packages/common: {}
+
+  packages/contracts: {}
+
+  packages/utils: {}
+
 packages:
 
   '@angular-devkit/core@19.2.24':
