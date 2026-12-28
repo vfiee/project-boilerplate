@@ -1,0 +1,6 @@
+{
+	"error": {
+		"abilityForbidden": "抱歉，您没有执行该操作的权限。",
+		"roleForbidden": "抱歉，您的角色无权访问该资源。"
+	}
+}

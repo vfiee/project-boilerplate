@@ -3,6 +3,7 @@ import { NestFactory } from "@nestjs/core"
 import { NestNodeApplication, NodeAdapter } from "@nestjs/platform-node"
 import { CONTEXT_HEADERS } from "../../contracts/src"
 import { GlobalHttpExceptionFilter } from "./exception-filter"
+import { createLanguageMiddleware } from "./i18n"
 import { generateTraceId } from "./utils"
 
 export interface IBootstrapOptions {
@@ -38,6 +39,7 @@ export async function bootstrapMicroservice(
 	app.enableShutdownHooks()
 	app.enableCors()
 	app.use(createTraceIdMiddleware())
+	app.use(createLanguageMiddleware())
 	app.useGlobalFilters(new GlobalHttpExceptionFilter())
 	app.useGlobalPipes(
 		new ValidationPipe({

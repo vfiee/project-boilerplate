@@ -7,6 +7,7 @@ import {
 	Logger
 } from "@nestjs/common"
 import { CONTEXT_HEADERS } from "../../contracts/src"
+import { getRequestLanguage, translateCommon } from "./i18n"
 
 export interface IErrorResponseBody {
 	statusCode: number
@@ -30,12 +31,13 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
 		}
 
 		const isProduction = process.env.NODE_ENV === "production"
+		const lang = getRequestLanguage(request)
 		const traceId = request?.headers?.[CONTEXT_HEADERS.TRACE_ID] as
 			| string
 			| undefined
 
 		let statusCode = HttpStatus.INTERNAL_SERVER_ERROR
-		let message = "Internal server error"
+		let message = translateCommon("internalError", lang)
 		let detail: unknown
 
 		if (exception instanceof HttpException) {
@@ -69,7 +71,7 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
 
 		// Redact internal URLs/hosts/stack traces only in client-facing 5xx responses
 		if (isProduction && statusCode >= 500) {
-			message = "Internal server error"
+			message = translateCommon("internalError", lang)
 			detail = undefined
 		}
 

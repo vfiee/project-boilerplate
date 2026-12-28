@@ -25,13 +25,17 @@ import {
 	SERVICE_NAMES,
 	ServiceClient,
 	createAmqpEventTransport,
+	createLanguageMiddleware,
 	ensureArray,
 	generateTraceId,
 	getDeadLetterQueueName,
+	getRequestLanguage,
 	maskSecret,
 	normalizeBaseUrl,
 	renderPrometheusMetrics,
+	resolveLanguage,
 	safeCompareSecret,
+	translateCommon,
 	validateRequiredEnv
 } from "../packages/common/src"
 import {
@@ -324,14 +328,14 @@ describe("packages/common & microservices (100% coverage)", () => {
 
 		const h4 = mockHost({ headers: {} })
 		filter.catch(new HttpException({}, HttpStatus.BAD_REQUEST), h4.host)
-		expect(h4.res.body).toMatchObject({ message: "Internal server error" })
+		expect(h4.res.body).toMatchObject({ message: "服务器内部错误" })
 
 		const h4b = mockHost({ headers: {} })
 		filter.catch(
 			new HttpException(123 as any, HttpStatus.BAD_REQUEST),
 			h4b.host
 		)
-		expect(h4b.res.body).toMatchObject({ message: "Internal server error" })
+		expect(h4b.res.body).toMatchObject({ message: "服务器内部错误" })
 
 		const h5 = mockHost({ headers: {} })
 		filter.catch(new Error("boom"), h5.host)
@@ -341,15 +345,19 @@ describe("packages/common & microservices (100% coverage)", () => {
 		filter.catch("raw non-error", h5b.host)
 		expect(h5b.res.body).toMatchObject({
 			statusCode: 500,
-			message: "Internal server error"
+			message: "服务器内部错误"
 		})
 
 		vi.stubEnv("NODE_ENV", "production")
 		const h6 = mockHost({ headers: {} })
 		filter.catch(new Error("secret db crash"), h6.host)
 		expect(h6.res.statusCode).toBe(500)
-		expect((h6.res.body as any).message).toBe("Internal server error")
+		expect((h6.res.body as any).message).toBe("服务器内部错误")
 		expect((h6.res.body as any).detail).toBeUndefined()
+
+		const h6en = mockHost({ headers: { [CONTEXT_HEADERS.LANG]: "en-US" } })
+		filter.catch(new Error("secret db crash"), h6en.host)
+		expect((h6en.res.body as any).message).toBe("Internal server error")
 	})
 
 	it("covers ServiceClient", async () => {
@@ -731,6 +739,7 @@ describe("packages/common & microservices (100% coverage)", () => {
 			const resilientClient = new ServiceClient("http://127.0.0.1:7005")
 			const okRes = await resilientClient.request<{ ok: boolean }>("/ping", {
 				traceId: "trace-abc",
+				lang: "en",
 				retries: 1,
 				retryDelayMs: 1
 			})
@@ -741,6 +750,11 @@ describe("packages/common & microservices (100% coverage)", () => {
 					CONTEXT_HEADERS.TRACE_ID
 				]
 			).toBe("trace-abc")
+			expect(
+				(mockFetch.mock.calls[0][1].headers as Record<string, string>)[
+					CONTEXT_HEADERS.LANG
+				]
+			).toBe("en")
 
 			const noContent = await resilientClient.request("/empty", {
 				method: "DELETE"
@@ -798,5 +812,40 @@ describe("packages/common & microservices (100% coverage)", () => {
 		} finally {
 			rmSync(dir, { recursive: true, force: true })
 		}
+	})
+
+	it("covers i18n language negotiation, middleware, and common translations (default zh-cn)", () => {
+		expect(resolveLanguage()).toBe("zh-cn")
+		expect(resolveLanguage("")).toBe("zh-cn")
+		expect(resolveLanguage(["en-US,en;q=0.9"])).toBe("en")
+		expect(resolveLanguage("zh-CN,zh;q=0.9")).toBe("zh-cn")
+		expect(resolveLanguage("fr-FR")).toBe("zh-cn")
+
+		expect(translateCommon("internalError")).toBe("服务器内部错误")
+		expect(translateCommon("internalError", "en")).toBe("Internal server error")
+		expect(translateCommon("unknown.key", "en", "fallback")).toBe("fallback")
+		expect(translateCommon("unknown.key", "zh-cn")).toBe("unknown.key")
+		expect(translateCommon("internalError", "fr" as any)).toBe("服务器内部错误")
+
+		expect(
+			getRequestLanguage({ headers: { [CONTEXT_HEADERS.LANG]: "en" } })
+		).toBe("en")
+		expect(
+			getRequestLanguage({ headers: { "accept-language": "en-GB" } })
+		).toBe("en")
+		expect(getRequestLanguage({})).toBe("zh-cn")
+
+		const mw = createLanguageMiddleware()
+		const req: any = { headers: { "accept-language": "en-US" } }
+		const res: any = { setHeader: vi.fn() }
+		const next = vi.fn()
+		mw(req, res, next)
+		expect(req.headers[CONTEXT_HEADERS.LANG]).toBe("en")
+		expect(res.setHeader).toHaveBeenCalledWith(CONTEXT_HEADERS.LANG, "en")
+		expect(next).toHaveBeenCalledTimes(1)
+
+		const next2 = vi.fn()
+		mw({}, {}, next2)
+		expect(next2).toHaveBeenCalledTimes(1)
 	})
 })

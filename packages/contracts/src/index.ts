@@ -26,6 +26,10 @@ export const CONTEXT_HEADERS = {
 	INTERNAL_KEY: "x-internal-key"
 } as const
 
+export const SUPPORTED_LANGUAGES = ["zh-cn", "en"] as const
+export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number]
+export const DEFAULT_LANGUAGE: SupportedLanguage = "zh-cn"
+
 export enum ROLE_TYPES {
 	SUPER_ADMIN = "SUPER_ADMIN",
 	ADMIN = "ADMIN",

@@ -1,7 +1,9 @@
 import {
 	MetricsRegistry,
+	getRequestLanguage,
 	normalizeBaseUrl,
-	renderPrometheusMetrics
+	renderPrometheusMetrics,
+	translateCommon
 } from "@boilerplate/common"
 import { CONTEXT_HEADERS, SERVICE_NAMES } from "@boilerplate/contracts"
 import {
@@ -171,9 +173,14 @@ export function createGatewayAuthMiddleware(verifier?: GatewayJwtVerifier) {
 			return next()
 		}
 
+		const lang = getRequestLanguage(req)
+		req.headers[CONTEXT_HEADERS.LANG] = lang
+
 		const authHeader: string = req.headers?.authorization || ""
 		if (!authHeader.startsWith("Bearer ") || authHeader.length <= 7) {
-			return next(new UnauthorizedException("Missing bearer token"))
+			return next(
+				new UnauthorizedException(translateCommon("missingBearerToken", lang))
+			)
 		}
 
 		if (verifier) {
@@ -183,7 +190,9 @@ export function createGatewayAuthMiddleware(verifier?: GatewayJwtVerifier) {
 				req.headers[CONTEXT_HEADERS.USER_ID] = identity.userId
 				req.headers[CONTEXT_HEADERS.USER_ROLES] = identity.roles.join(",")
 			} catch {
-				return next(new UnauthorizedException("Invalid bearer token"))
+				return next(
+					new UnauthorizedException(translateCommon("invalidBearerToken", lang))
+				)
 			}
 		}
 
@@ -244,6 +253,7 @@ export function createGatewayProxyMiddleware(
 
 		upstreamReq.on("error", err => {
 			if (!res.headersSent) {
+				const lang = getRequestLanguage(req)
 				const isTimeout = err.message.includes("timeout")
 				const statusCode = isTimeout ? 504 : 502
 				res.statusCode = statusCode
@@ -252,8 +262,8 @@ export function createGatewayProxyMiddleware(
 					JSON.stringify({
 						statusCode,
 						message: isTimeout
-							? `Gateway Timeout: ${route.service}`
-							: `Bad Gateway: ${route.service} unavailable`
+							? `${translateCommon("gatewayTimeout", lang)} (${route.service})`
+							: `${translateCommon("badGateway", lang)} (${route.service})`
 					})
 				)
 			}

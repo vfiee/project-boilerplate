@@ -1,4 +1,4 @@
-import { CONTEXT_HEADERS } from "../../contracts/src"
+import { CONTEXT_HEADERS, type SupportedLanguage } from "../../contracts/src"
 import { normalizeBaseUrl } from "./utils"
 
 export interface IServiceRequestOptions {
@@ -7,6 +7,7 @@ export interface IServiceRequestOptions {
 	body?: unknown
 	timeoutMs?: number
 	traceId?: string
+	lang?: SupportedLanguage
 	retries?: number
 	retryDelayMs?: number
 }
@@ -46,6 +47,10 @@ export class ServiceClient {
 
 		if (options.traceId && !headers[CONTEXT_HEADERS.TRACE_ID]) {
 			headers[CONTEXT_HEADERS.TRACE_ID] = options.traceId
+		}
+
+		if (options.lang && !headers[CONTEXT_HEADERS.LANG]) {
+			headers[CONTEXT_HEADERS.LANG] = options.lang
 		}
 
 		if (

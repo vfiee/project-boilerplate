@@ -50,6 +50,7 @@ export default defineConfig({
 				"packages/common/src/idempotency.ts",
 				"packages/common/src/event-bus.ts",
 				"packages/common/src/exception-filter.ts",
+				"packages/common/src/i18n.ts",
 				"packages/common/src/internal-key.guard.ts",
 				"packages/common/src/metrics.ts",
 				"packages/common/src/service-client.ts",
