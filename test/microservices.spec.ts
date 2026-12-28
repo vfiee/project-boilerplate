@@ -21,6 +21,7 @@ import {
 	getDeadLetterQueueName,
 	maskSecret,
 	normalizeBaseUrl,
+	safeCompareSecret,
 	validateRequiredEnv
 } from "../packages/common/src"
 import {
@@ -31,7 +32,8 @@ import {
 	createGatewayAuthMiddleware,
 	createGatewayProxyMiddleware,
 	isWhitelistedPath,
-	matchGatewayRoute
+	matchGatewayRoute,
+	sanitizeInboundHeaders
 } from "../apps/gateway/src/gateway.module"
 import { AuditController, AuditService } from "../apps/audit-service/src/audit-service.module"
 import { DemoController } from "../apps/demo-service/src/demo-service.module"
@@ -164,7 +166,11 @@ describe("packages/common & microservices (100% coverage)", () => {
 		expect((modRmq.providers![0] as any).useFactory()).toBeInstanceOf(RabbitMqEventBusService)
 	})
 
-	it("covers InternalKeyGuard", () => {
+	it("covers InternalKeyGuard with constant-time comparison", () => {
+		expect(safeCompareSecret("abc", "abc")).toBe(true)
+		expect(safeCompareSecret("abc", "abcd")).toBe(false)
+		expect(safeCompareSecret("abc", "abd")).toBe(false)
+
 		const guard = new InternalKeyGuard()
 		const ctx = (headers: Record<string, string>) =>
 			({ switchToHttp: () => ({ getRequest: () => ({ headers }) }) }) as unknown as ExecutionContext
@@ -177,8 +183,13 @@ describe("packages/common & microservices (100% coverage)", () => {
 		expect(() => guard.canActivate(ctx({ [CONTEXT_HEADERS.INTERNAL_KEY]: "bad" }))).toThrow(ForbiddenException)
 	})
 
-	it("covers GlobalHttpExceptionFilter in dev and production", () => {
+	it("covers GlobalHttpExceptionFilter in dev, production, and headersSent", () => {
 		const filter = new GlobalHttpExceptionFilter()
+		const sentRes = { headersSent: true, status: vi.fn() }
+		filter.catch(new Error("ignored"), {
+			switchToHttp: () => ({ getRequest: () => ({}), getResponse: () => sentRes })
+		} as unknown as ArgumentsHost)
+		expect(sentRes.status).not.toHaveBeenCalled()
 
 		vi.stubEnv("NODE_ENV", "development")
 		const h1 = mockHost({ headers: { [CONTEXT_HEADERS.TRACE_ID]: "tr-1" }, method: "GET", url: "/x" })
@@ -302,12 +313,21 @@ describe("packages/common & microservices (100% coverage)", () => {
 		expect(auditCtrl.records()).toHaveLength(1)
 	})
 
-	it("covers Gateway reverse proxy middleware, success pipe, error handling, and configure()", async () => {
+	it("covers Gateway header sanitization, reverse proxy, timeout (504), and error (502)", async () => {
+		const cleaned = sanitizeInboundHeaders({
+			Connection: "keep-alive",
+			"X-Internal-Key": "spoof",
+			"X-User-Id": "spoof-user",
+			"X-User-Roles": "SUPER_ADMIN",
+			"X-Custom-Lang": "zh-cn"
+		})
+		expect(cleaned).toEqual({ "x-custom-lang": "zh-cn" })
+
 		const consumer = { apply: vi.fn().mockReturnValue({ forRoutes: vi.fn() }) }
 		new GatewayModule().configure(consumer as any)
 		expect(consumer.apply).toHaveBeenCalledTimes(1)
 
-		const proxy = createGatewayProxyMiddleware()
+		const proxy = createGatewayProxyMiddleware(50)
 		const next = vi.fn()
 		proxy({ url: "/health/live", headers: {} }, {}, next)
 		expect(next).toHaveBeenCalledTimes(1)
@@ -319,8 +339,13 @@ describe("packages/common & microservices (100% coverage)", () => {
 			res.writeHead(200, { "content-type": "application/json" })
 			res.end(JSON.stringify({ proxied: true }))
 		})
+		const slowUpstream = createServer((_req, _res) => {
+			// intentionally never responds to trigger 504 timeout
+		})
 		await new Promise<void>(resolve => upstream.listen(0, "127.0.0.1", resolve))
+		await new Promise<void>(resolve => slowUpstream.listen(0, "127.0.0.1", resolve))
 		const addr = upstream.address() as any
+		const slowAddr = slowUpstream.address() as any
 
 		const prev = process.env.DEMO_SERVICE_URL
 		process.env.DEMO_SERVICE_URL = `http://127.0.0.1:${addr.port}`
@@ -336,13 +361,32 @@ describe("packages/common & microservices (100% coverage)", () => {
 			const reqOk = Readable.from([]) as any
 			reqOk.originalUrl = "/api/demo/demo/health"
 			reqOk.method = "GET"
-			reqOk.headers = {}
+			reqOk.headers = { [CONTEXT_HEADERS.INTERNAL_KEY]: "gw-key" }
+			reqOk.socket = { remoteAddress: "127.0.0.1" }
 
 			await new Promise<void>(resolve => {
 				resOk.on("finish", resolve)
 				proxy(reqOk, resOk, vi.fn())
 			})
 			expect(JSON.parse(body)).toEqual({ proxied: true })
+
+			// Slow upstream -> 504 Gateway Timeout
+			process.env.DEMO_SERVICE_URL = `http://127.0.0.1:${slowAddr.port}`
+			const resTimeout: any = {
+				headersSent: false,
+				statusCode: 200,
+				setHeader: vi.fn(),
+				end: vi.fn()
+			}
+			const reqTimeout = Readable.from([]) as any
+			reqTimeout.url = "/api/demo/demo/slow"
+			reqTimeout.method = "GET"
+			reqTimeout.headers = {}
+			await new Promise<void>(resolve => {
+				resTimeout.end.mockImplementation(() => resolve())
+				proxy(reqTimeout, resTimeout, vi.fn())
+			})
+			expect(resTimeout.statusCode).toBe(504)
 
 			// Upstream error -> 502 Bad Gateway
 			process.env.DEMO_SERVICE_URL = "http://127.0.0.1:1"
@@ -374,6 +418,7 @@ describe("packages/common & microservices (100% coverage)", () => {
 			expect(resSent.end).not.toHaveBeenCalled()
 		} finally {
 			upstream.close()
+			slowUpstream.close()
 			if (prev === undefined) delete process.env.DEMO_SERVICE_URL
 			else process.env.DEMO_SERVICE_URL = prev
 		}

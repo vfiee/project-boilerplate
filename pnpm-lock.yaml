@@ -185,14 +185,8 @@ importers:
 
   .:
     dependencies:
-      '@aws-sdk/client-pinpoint':
-        specifier: ^3.777.0
-        version: 3.1197.0
       '@aws-sdk/client-s3':
         specifier: ^3.779.0
-        version: 3.1197.0
-      '@aws-sdk/client-ses':
-        specifier: ^3.777.0
         version: 3.1197.0
       '@aws-sdk/s3-request-presigner':
         specifier: ^3.779.0
@@ -536,16 +530,8 @@ packages:
     resolution: {integrity: sha512-W8qHobioYECJiH7Z6VvkFhkvpFKvN0Uup4MMYvSdWypZvHyd2bmeRwjpI/UWPHOUbYgU6RzoW39pr5YTkloj5Q==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/client-pinpoint@3.1197.0':
-    resolution: {integrity: sha512-eaw5eUXoTDf+Ckvz87mXlbvbIlMbxmc8bRqr/Q8Ihg/uuN1VkzxxKcp/ruAWNNK018nvCFSmmSLza9amoXlntw==}
-    engines: {node: '>=20.0.0'}
-
   '@aws-sdk/client-s3@3.1197.0':
     resolution: {integrity: sha512-xnWa0OaopKKAbVJ/d8sMuFCbMNhnqq5+IHnDBtUhwLFPg/vc/oFX/ubaVeAyYynQfqwQ24L/Rh+bQzBe96/5Rw==}
-    engines: {node: '>=20.0.0'}
-
-  '@aws-sdk/client-ses@3.1197.0':
-    resolution: {integrity: sha512-0PIxBV8dBhmPGYVHXLvOFmKSRa+4PK8hZnKgS3mKRExwhxuAcCTrvjzVBkpdTrDiieJVZwsELeg+5a9fymzR2w==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/core@3.982.2':
@@ -6797,17 +6783,6 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
-  '@aws-sdk/client-pinpoint@3.1197.0':
-    dependencies:
-      '@aws-sdk/core': 3.982.2
-      '@aws-sdk/credential-provider-node': 3.973.2
-      '@aws-sdk/types': 3.975.2
-      '@smithy/core': 3.43.3
-      '@smithy/fetch-http-handler': 5.8.1
-      '@smithy/node-http-handler': 4.14.2
-      '@smithy/types': 4.21.0
-      tslib: 2.9.1
-
   '@aws-sdk/client-s3@3.1197.0':
     dependencies:
       '@aws-sdk/checksums': 3.1003.0
@@ -6815,17 +6790,6 @@ snapshots:
       '@aws-sdk/credential-provider-node': 3.973.2
       '@aws-sdk/middleware-sdk-s3': 3.972.99
       '@aws-sdk/signature-v4-multi-region': 3.996.53
-      '@aws-sdk/types': 3.975.2
-      '@smithy/core': 3.43.3
-      '@smithy/fetch-http-handler': 5.8.1
-      '@smithy/node-http-handler': 4.14.2
-      '@smithy/types': 4.21.0
-      tslib: 2.9.1
-
-  '@aws-sdk/client-ses@3.1197.0':
-    dependencies:
-      '@aws-sdk/core': 3.982.2
-      '@aws-sdk/credential-provider-node': 3.973.2
       '@aws-sdk/types': 3.975.2
       '@smithy/core': 3.43.3
       '@smithy/fetch-http-handler': 5.8.1

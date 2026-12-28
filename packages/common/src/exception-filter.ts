@@ -25,6 +25,10 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
 		const response = ctx.getResponse()
 		const request = ctx.getRequest()
 
+		if (response?.headersSent) {
+			return
+		}
+
 		const isProduction = process.env.NODE_ENV === "production"
 		const traceId = request?.headers?.[CONTEXT_HEADERS.TRACE_ID] as
 			| string
@@ -56,7 +60,7 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
 			detail = exception.stack
 		}
 
-		// Redact internal URLs/hosts in production error messages
+		// Redact internal URLs/hosts/stack traces on 5xx in production
 		if (isProduction && statusCode >= 500) {
 			message = "Internal server error"
 			detail = undefined

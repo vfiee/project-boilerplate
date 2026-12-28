@@ -18,6 +18,19 @@ export interface IGatewayRouteRule {
 	authRequired: boolean
 }
 
+export const DEFAULT_PROXY_TIMEOUT_MS = 10_000
+
+const HOP_BY_HOP_HEADERS = new Set([
+	"connection",
+	"keep-alive",
+	"proxy-authenticate",
+	"proxy-authorization",
+	"te",
+	"trailers",
+	"transfer-encoding",
+	"upgrade"
+])
+
 export const GATEWAY_WHITELIST_PATHS = [
 	"/health/live",
 	"/health/ready",
@@ -79,10 +92,34 @@ export function buildUpstreamUrl(
 	return `${base}${stripped.startsWith("/") ? stripped : `/${stripped}`}`
 }
 
+export function sanitizeInboundHeaders(
+	headers: Record<string, any>
+): Record<string, any> {
+	const clean: Record<string, any> = {}
+	for (const [key, value] of Object.entries(headers)) {
+		const lower = key.toLowerCase()
+		if (
+			HOP_BY_HOP_HEADERS.has(lower) ||
+			lower === CONTEXT_HEADERS.INTERNAL_KEY ||
+			lower === CONTEXT_HEADERS.USER_ID ||
+			lower === CONTEXT_HEADERS.USER_ROLES
+		) {
+			continue
+		}
+		clean[lower] = value
+	}
+	return clean
+}
+
 export function createGatewayAuthMiddleware() {
 	return (req: any, _res: any, next: (err?: unknown) => void) => {
 		const path: string = (req.originalUrl || req.url || "").split("?")[0]
 		const route = matchGatewayRoute(path)
+
+		// Strip client-spoofed trusted identity headers before gateway sets them
+		delete req.headers[CONTEXT_HEADERS.INTERNAL_KEY]
+		delete req.headers[CONTEXT_HEADERS.USER_ID]
+		delete req.headers[CONTEXT_HEADERS.USER_ROLES]
 
 		if (!route || !route.authRequired || isWhitelistedPath(path)) {
 			if (process.env.INTERNAL_API_KEY) {
@@ -103,7 +140,9 @@ export function createGatewayAuthMiddleware() {
 	}
 }
 
-export function createGatewayProxyMiddleware() {
+export function createGatewayProxyMiddleware(
+	timeoutMs = DEFAULT_PROXY_TIMEOUT_MS
+) {
 	return (req: any, res: any, next: () => void) => {
 		const rawUrl: string = req.originalUrl || req.url || ""
 		const [path, query] = rawUrl.split("?")
@@ -115,16 +154,24 @@ export function createGatewayProxyMiddleware() {
 		const targetUrl = new URL(
 			`${buildUpstreamUrl(route, path)}${query ? `?${query}` : ""}`
 		)
-		const requester = httpRequest
+		const sanitized = sanitizeInboundHeaders(req.headers)
+		const forwardHeaders: Record<string, any> = {
+			...sanitized,
+			host: targetUrl.host
+		}
+		if (req.headers?.[CONTEXT_HEADERS.INTERNAL_KEY]) {
+			forwardHeaders[CONTEXT_HEADERS.INTERNAL_KEY] =
+				req.headers[CONTEXT_HEADERS.INTERNAL_KEY]
+		}
+		if (req.socket?.remoteAddress) {
+			forwardHeaders["x-forwarded-for"] = req.socket.remoteAddress
+		}
 
-		const upstreamReq = requester(
+		const upstreamReq = httpRequest(
 			targetUrl,
 			{
 				method: req.method,
-				headers: {
-					...req.headers,
-					host: targetUrl.host
-				}
+				headers: forwardHeaders
 			},
 			upstreamRes => {
 				res.writeHead(upstreamRes.statusCode as number, upstreamRes.headers)
@@ -132,15 +179,22 @@ export function createGatewayProxyMiddleware() {
 			}
 		)
 
+		upstreamReq.setTimeout(timeoutMs, () => {
+			upstreamReq.destroy(new Error(`Upstream timeout after ${timeoutMs}ms`))
+		})
+
 		upstreamReq.on("error", err => {
 			if (!res.headersSent) {
-				res.statusCode = 502
+				const isTimeout = err.message.includes("timeout")
+				const statusCode = isTimeout ? 504 : 502
+				res.statusCode = statusCode
 				res.setHeader("content-type", "application/json")
 				res.end(
 					JSON.stringify({
-						statusCode: 502,
-						message: `Bad Gateway: ${route.service} unavailable`,
-						detail: err.message
+						statusCode,
+						message: isTimeout
+							? `Gateway Timeout: ${route.service}`
+							: `Bad Gateway: ${route.service} unavailable`
 					})
 				)
 			}
