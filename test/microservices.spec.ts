@@ -337,6 +337,13 @@ describe("packages/common & microservices (100% coverage)", () => {
 		filter.catch(new Error("boom"), h5.host)
 		expect(h5.res.body).toMatchObject({ statusCode: 500, message: "boom" })
 
+		const h5b = mockHost({ headers: {} })
+		filter.catch("raw non-error", h5b.host)
+		expect(h5b.res.body).toMatchObject({
+			statusCode: 500,
+			message: "Internal server error"
+		})
+
 		vi.stubEnv("NODE_ENV", "production")
 		const h6 = mockHost({ headers: {} })
 		filter.catch(new Error("secret db crash"), h6.host)
@@ -498,15 +505,31 @@ describe("packages/common & microservices (100% coverage)", () => {
 			})
 		).resolves.toMatchObject({ key: "avatars/u1.png" })
 
-		const auditSvc = new AuditService()
+		const auditSvc = new AuditService(2)
 		const auditCtrl = new AuditController(auditSvc)
 		expect(auditCtrl.health().service).toBe(SERVICE_NAMES.AUDIT)
+		const evt = (action: string) => ({
+			eventId: action,
+			topic: EVENT_TOPICS.AUDIT_RECORDED,
+			source: SERVICE_NAMES.DEMO,
+			traceId: action,
+			timestamp: new Date().toISOString(),
+			payload: { action, resource: "demo" }
+		})
+		await auditSvc.record(evt("A1"))
+		await auditSvc.record(evt("A2"))
+		await auditSvc.record(evt("A3"))
+		const listCopy = auditSvc.list()
+		expect(listCopy.map(r => r.eventId)).toEqual(["A2", "A3"])
+		listCopy.pop()
+		expect(auditSvc.list()).toHaveLength(2)
 
 		const demoCtrl = new DemoController(new LogEventBusService())
 		expect(demoCtrl.health().service).toBe(SERVICE_NAMES.DEMO)
 		const ev = await demoCtrl.pingEvent()
 		await auditSvc.record(ev as any)
-		expect(auditCtrl.records()).toHaveLength(1)
+		expect(auditCtrl.records()).toHaveLength(2)
+		expect(new AuditService().list()).toEqual([])
 	})
 
 	it("covers Gateway header sanitization, reverse proxy, timeout (504), and error (502)", async () => {

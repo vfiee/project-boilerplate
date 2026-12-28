@@ -16,14 +16,13 @@ export class SmtpMailProvider implements IMailProvider {
 	constructor(private readonly configService: ConfigService) {
 		this.from =
 			this.configService.get<string>("mail.from") || "noreply@example.com"
+		const user = this.configService.get<string>("mail.smtp.user") || ""
+		const pass = this.configService.get<string>("mail.smtp.pass") || ""
 		this.transporter = nodemailer.createTransport({
 			host: this.configService.get<string>("mail.smtp.host") || "127.0.0.1",
 			port: this.configService.get<number>("mail.smtp.port") || 587,
 			secure: Boolean(this.configService.get<boolean>("mail.smtp.secure")),
-			auth: {
-				user: this.configService.get<string>("mail.smtp.user") || "",
-				pass: this.configService.get<string>("mail.smtp.pass") || ""
-			}
+			...(user ? { auth: { user, pass } } : {})
 		})
 	}
 

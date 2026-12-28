@@ -1,17 +1,32 @@
-import { Controller, Get, Injectable, Logger, Module } from "@nestjs/common"
+import { InternalKeyGuard } from "@boilerplate/common"
 import {
 	EVENT_TOPICS,
 	IAuditRecordedEvent,
 	IEventEnvelope,
 	SERVICE_NAMES
 } from "@boilerplate/contracts"
+import {
+	Controller,
+	Get,
+	Injectable,
+	Logger,
+	Module,
+	UseGuards
+} from "@nestjs/common"
+
+export const MAX_AUDIT_RECORDS = 1000
 
 @Injectable()
 export class AuditService {
 	private readonly logger = new Logger(AuditService.name)
 	private readonly records: IEventEnvelope<IAuditRecordedEvent>[] = []
 
+	constructor(private readonly maxRecords = MAX_AUDIT_RECORDS) {}
+
 	async record(event: IEventEnvelope<IAuditRecordedEvent>): Promise<void> {
+		if (this.records.length >= this.maxRecords) {
+			this.records.shift()
+		}
 		this.records.push(event)
 		this.logger.log(
 			`[Audit] action=${event.payload.action} resource=${event.payload.resource} traceId=${event.traceId}`
@@ -19,7 +34,7 @@ export class AuditService {
 	}
 
 	list(): IEventEnvelope<IAuditRecordedEvent>[] {
-		return this.records
+		return [...this.records]
 	}
 }
 
@@ -36,6 +51,7 @@ export class AuditController {
 		}
 	}
 
+	@UseGuards(InternalKeyGuard)
 	@Get("records")
 	records() {
 		return this.auditService.list()

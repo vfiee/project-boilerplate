@@ -60,15 +60,18 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
 			detail = exception.stack
 		}
 
-		// Redact internal URLs/hosts/stack traces on 5xx in production
+		const isError = exception instanceof Error
+		const rawLogMessage = isError ? exception.message : message
+		this.logger.error(
+			`[${statusCode}] ${request?.method ?? "UNKNOWN"} ${request?.url ?? ""} traceId=${traceId ?? "-"} message=${rawLogMessage}`,
+			isError ? exception.stack : undefined
+		)
+
+		// Redact internal URLs/hosts/stack traces only in client-facing 5xx responses
 		if (isProduction && statusCode >= 500) {
 			message = "Internal server error"
 			detail = undefined
 		}
-
-		this.logger.error(
-			`[${statusCode}] ${request?.method ?? "UNKNOWN"} ${request?.url ?? ""} traceId=${traceId ?? "-"} message=${message}`
-		)
 
 		const payload: IErrorResponseBody = {
 			statusCode,
