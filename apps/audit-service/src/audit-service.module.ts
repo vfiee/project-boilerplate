@@ -4,7 +4,7 @@ import {
 	IAuditRecordedEvent,
 	IEventEnvelope,
 	SERVICE_NAMES
-} from "../../../packages/contracts/src"
+} from "@boilerplate/contracts"
 
 @Injectable()
 export class AuditService {

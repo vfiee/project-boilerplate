@@ -1,6 +1,14 @@
-import { Controller, Get, Module, UnauthorizedException } from "@nestjs/common"
-import { CONTEXT_HEADERS, SERVICE_NAMES } from "../../../packages/contracts/src"
-import { normalizeBaseUrl } from "../../../packages/common/src/utils"
+import { normalizeBaseUrl } from "@boilerplate/common"
+import { CONTEXT_HEADERS, SERVICE_NAMES } from "@boilerplate/contracts"
+import {
+	Controller,
+	Get,
+	MiddlewareConsumer,
+	Module,
+	NestModule,
+	UnauthorizedException
+} from "@nestjs/common"
+import { request as httpRequest } from "http"
 
 export interface IGatewayRouteRule {
 	prefix: string
@@ -95,6 +103,53 @@ export function createGatewayAuthMiddleware() {
 	}
 }
 
+export function createGatewayProxyMiddleware() {
+	return (req: any, res: any, next: () => void) => {
+		const rawUrl: string = req.originalUrl || req.url || ""
+		const [path, query] = rawUrl.split("?")
+		const route = matchGatewayRoute(path)
+		if (!route) {
+			return next()
+		}
+
+		const targetUrl = new URL(
+			`${buildUpstreamUrl(route, path)}${query ? `?${query}` : ""}`
+		)
+		const requester = httpRequest
+
+		const upstreamReq = requester(
+			targetUrl,
+			{
+				method: req.method,
+				headers: {
+					...req.headers,
+					host: targetUrl.host
+				}
+			},
+			upstreamRes => {
+				res.writeHead(upstreamRes.statusCode as number, upstreamRes.headers)
+				upstreamRes.pipe(res, { end: true })
+			}
+		)
+
+		upstreamReq.on("error", err => {
+			if (!res.headersSent) {
+				res.statusCode = 502
+				res.setHeader("content-type", "application/json")
+				res.end(
+					JSON.stringify({
+						statusCode: 502,
+						message: `Bad Gateway: ${route.service} unavailable`,
+						detail: err.message
+					})
+				)
+			}
+		})
+
+		req.pipe(upstreamReq, { end: true })
+	}
+}
+
 @Controller("health")
 export class GatewayHealthController {
 	@Get("live")
@@ -118,4 +173,10 @@ export class GatewayHealthController {
 @Module({
 	controllers: [GatewayHealthController]
 })
-export class GatewayModule {}
+export class GatewayModule implements NestModule {
+	configure(consumer: MiddlewareConsumer) {
+		consumer
+			.apply(createGatewayAuthMiddleware(), createGatewayProxyMiddleware())
+			.forRoutes("*")
+	}
+}

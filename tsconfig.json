@@ -22,6 +22,18 @@
 		"strictNullChecks": false,
 		"noImplicitAny": false,
 		"paths": {
+			"@boilerplate/common": [
+				"packages/common/src/index.ts"
+			],
+			"@boilerplate/common/*": [
+				"packages/common/src/*"
+			],
+			"@boilerplate/contracts": [
+				"packages/contracts/src/index.ts"
+			],
+			"@boilerplate/contracts/*": [
+				"packages/contracts/src/*"
+			],
 			"@app/*": [
 				"src/*"
 			],

@@ -5,8 +5,10 @@ import { defineConfig } from "vitest/config"
 export default defineConfig({
 	resolve: {
 		alias: {
-			src: resolve(__dirname, "src"),
-			"@app": resolve(__dirname, "src")
+			"@boilerplate/common": resolve(import.meta.dirname, "packages/common/src"),
+			"@boilerplate/contracts": resolve(import.meta.dirname, "packages/contracts/src"),
+			src: resolve(import.meta.dirname, "src"),
+			"@app": resolve(import.meta.dirname, "src")
 		}
 	},
 	plugins: [

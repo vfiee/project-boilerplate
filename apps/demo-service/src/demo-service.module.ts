@@ -1,6 +1,6 @@
+import { EVENT_BUS, IEventBus, LogEventBusService } from "@boilerplate/common"
+import { EVENT_TOPICS, SERVICE_NAMES } from "@boilerplate/contracts"
 import { Controller, Get, Inject, Module } from "@nestjs/common"
-import { EVENT_TOPICS, SERVICE_NAMES } from "../../../packages/contracts/src"
-import { EVENT_BUS, IEventBus, LogEventBusService } from "../../../packages/common/src"
 
 @Controller("demo")
 export class DemoController {

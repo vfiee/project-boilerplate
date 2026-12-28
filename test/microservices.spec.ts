@@ -10,7 +10,10 @@ import {
 	InMemoryIdempotencyStore,
 	InternalKeyGuard,
 	LogEventBusService,
+	REDIS_RELEASE_LOCK_SCRIPT,
 	RabbitMqEventBusService,
+	RedisDistributedLock,
+	RedisIdempotencyStore,
 	SERVICE_NAMES,
 	ServiceClient,
 	ensureArray,
@@ -22,9 +25,11 @@ import {
 } from "../packages/common/src"
 import {
 	GatewayHealthController,
+	GatewayModule,
 	GATEWAY_ROUTES,
 	buildUpstreamUrl,
 	createGatewayAuthMiddleware,
+	createGatewayProxyMiddleware,
 	isWhitelistedPath,
 	matchGatewayRoute
 } from "../apps/gateway/src/gateway.module"
@@ -98,6 +103,45 @@ describe("packages/common & microservices (100% coverage)", () => {
 		await store.set("expired", 10)
 		vi.spyOn(Date, "now").mockReturnValue(2000)
 		await expect(store.has("expired")).resolves.toBe(false)
+	})
+
+	it("covers RedisDistributedLock and RedisIdempotencyStore", async () => {
+		const kv = new Map<string, string>()
+		const redisLock = new RedisDistributedLock({
+			set: async (key, val, opts) => {
+				if (opts?.NX && kv.has(key)) return null
+				kv.set(key, val)
+				return "OK"
+			},
+			eval: async (script, { keys, arguments: args }) => {
+				expect(script).toBe(REDIS_RELEASE_LOCK_SCRIPT)
+				if (kv.get(keys[0]) === args[0]) {
+					kv.delete(keys[0])
+					return 1
+				}
+				return 0
+			}
+		})
+
+		const tok = await redisLock.acquire("rk", 1000)
+		expect(tok).toBeTruthy()
+		await expect(redisLock.acquire("rk", 1000)).resolves.toBeNull()
+		await expect(redisLock.release("rk", "wrong")).resolves.toBe(false)
+		await expect(redisLock.release("rk", tok!)).resolves.toBe(true)
+		await expect(redisLock.withLock("rk2", 1000, async () => "done")).resolves.toBe("done")
+		await redisLock.acquire("rk3", 1000)
+		await expect(redisLock.withLock("rk3", 1000, async () => "no")).rejects.toThrow(/Failed to acquire lock/)
+
+		const idemSet = new Set<string>()
+		const redisIdem = new RedisIdempotencyStore({
+			exists: async key => (idemSet.has(key) ? 1 : 0),
+			set: async key => {
+				idemSet.add(key)
+				return "OK"
+			}
+		})
+		await expect(redisIdem.executeOnce("ev1", 1000, async () => "first")).resolves.toBe("first")
+		await expect(redisIdem.executeOnce("ev1", 1000, async () => "second")).resolves.toBeNull()
 	})
 
 	it("covers EventBus, DLX naming, and EventBusModule.forRoot", async () => {
@@ -256,5 +300,82 @@ describe("packages/common & microservices (100% coverage)", () => {
 		const ev = await demoCtrl.pingEvent()
 		await auditSvc.record(ev as any)
 		expect(auditCtrl.records()).toHaveLength(1)
+	})
+
+	it("covers Gateway reverse proxy middleware, success pipe, error handling, and configure()", async () => {
+		const consumer = { apply: vi.fn().mockReturnValue({ forRoutes: vi.fn() }) }
+		new GatewayModule().configure(consumer as any)
+		expect(consumer.apply).toHaveBeenCalledTimes(1)
+
+		const proxy = createGatewayProxyMiddleware()
+		const next = vi.fn()
+		proxy({ url: "/health/live", headers: {} }, {}, next)
+		expect(next).toHaveBeenCalledTimes(1)
+		proxy({ headers: {} }, {}, vi.fn())
+
+		const { createServer } = await import("http")
+		const { Readable, Writable } = await import("stream")
+		const upstream = createServer((_req, res) => {
+			res.writeHead(200, { "content-type": "application/json" })
+			res.end(JSON.stringify({ proxied: true }))
+		})
+		await new Promise<void>(resolve => upstream.listen(0, "127.0.0.1", resolve))
+		const addr = upstream.address() as any
+
+		const prev = process.env.DEMO_SERVICE_URL
+		process.env.DEMO_SERVICE_URL = `http://127.0.0.1:${addr.port}`
+		try {
+			let body = ""
+			const resOk: any = new Writable({
+				write(chunk, _enc, cb) {
+					body += chunk.toString()
+					cb()
+				}
+			})
+			resOk.writeHead = vi.fn()
+			const reqOk = Readable.from([]) as any
+			reqOk.originalUrl = "/api/demo/demo/health"
+			reqOk.method = "GET"
+			reqOk.headers = {}
+
+			await new Promise<void>(resolve => {
+				resOk.on("finish", resolve)
+				proxy(reqOk, resOk, vi.fn())
+			})
+			expect(JSON.parse(body)).toEqual({ proxied: true })
+
+			// Upstream error -> 502 Bad Gateway
+			process.env.DEMO_SERVICE_URL = "http://127.0.0.1:1"
+			const resErr: any = {
+				headersSent: false,
+				statusCode: 200,
+				setHeader: vi.fn(),
+				end: vi.fn()
+			}
+			const reqErr = Readable.from([]) as any
+			reqErr.url = "/api/demo/demo/health?foo=1"
+			reqErr.method = "GET"
+			reqErr.headers = {}
+
+			await new Promise<void>(resolve => {
+				resErr.end.mockImplementation(() => resolve())
+				proxy(reqErr, resErr, vi.fn())
+			})
+			expect(resErr.statusCode).toBe(502)
+
+			// Upstream error when headers already sent
+			const resSent: any = { headersSent: true, setHeader: vi.fn(), end: vi.fn() }
+			const reqSent = Readable.from([]) as any
+			reqSent.url = "/api/demo/demo/health"
+			reqSent.method = "GET"
+			reqSent.headers = {}
+			proxy(reqSent, resSent, vi.fn())
+			await new Promise(r => setTimeout(r, 30))
+			expect(resSent.end).not.toHaveBeenCalled()
+		} finally {
+			upstream.close()
+			if (prev === undefined) delete process.env.DEMO_SERVICE_URL
+			else process.env.DEMO_SERVICE_URL = prev
+		}
 	})
 })

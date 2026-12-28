@@ -1,6 +1,6 @@
+import { SERVICE_NAMES } from "@boilerplate/contracts"
 import { Controller, Get, Module } from "@nestjs/common"
 import { ConfigModule } from "@nestjs/config"
-import { SERVICE_NAMES } from "../../../packages/contracts/src"
 import { StorageModule } from "../../../src/modules/storage/storage.module"
 import { MailModule } from "../../../src/modules/mail/mail.module"
 import { MessagingModule } from "../../../src/modules/messaging/messaging.module"

@@ -1,5 +1,5 @@
-import { bootstrapMicroservice } from "../../../packages/common/src/bootstrap"
-import { SERVICE_NAMES } from "../../../packages/contracts/src"
+import { bootstrapMicroservice } from "@boilerplate/common"
+import { SERVICE_NAMES } from "@boilerplate/contracts"
 import { AuditServiceModule } from "./audit-service.module"
 
 async function main() {
