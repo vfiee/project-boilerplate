@@ -1,5 +1,5 @@
 import { Injectable, UnsupportedMediaTypeException } from "@nestjs/common"
-import { PipeTransform } from "@nestjs/common/interfaces"
+import { PipeTransform } from "@nestjs/common"
 import {
 	ENUM_FILE_MIME,
 	ENUM_FILE_MIME_EXCEL

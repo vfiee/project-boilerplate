@@ -1,4 +1,4 @@
-import { INestApplication } from "@nestjs/common"
+import { NestNodeApplication, NodeAdapter } from "@nestjs/platform-node"
 import { Test } from "@nestjs/testing"
 import request from "supertest"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
@@ -7,13 +7,13 @@ import { CONTEXT_HEADERS, SERVICE_NAMES } from "../../packages/contracts/src"
 import { GatewayModule } from "../../apps/gateway/src/gateway.module"
 
 describe("Gateway E2E", () => {
-	let app: INestApplication
+	let app: NestNodeApplication
 
 	beforeAll(async () => {
 		const mod = await Test.createTestingModule({
 			imports: [GatewayModule]
 		}).compile()
-		app = mod.createNestApplication()
+		app = mod.createNestApplication<NestNodeApplication>(new NodeAdapter())
 		app.use(createTraceIdMiddleware())
 		await app.init()
 	})

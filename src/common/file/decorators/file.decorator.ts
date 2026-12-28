@@ -8,7 +8,7 @@ import {
 	FileFieldsInterceptor,
 	FileInterceptor,
 	FilesInterceptor
-} from "@nestjs/platform-express"
+} from "@nestjs/platform-node"
 import { FILE_SIZE_IN_BYTES } from "src/common/file/constants/file.constant"
 import {
 	IFileUploadMultiple,

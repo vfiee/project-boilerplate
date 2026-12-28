@@ -7,7 +7,8 @@ import {
 	InternalServerErrorException,
 	Logger
 } from "@nestjs/common"
-import { HttpArgumentsHost } from "@nestjs/common/interfaces"
+import type { ArgumentsHost as _ArgsHost } from "@nestjs/common"
+type HttpArgumentsHost = ReturnType<_ArgsHost["switchToHttp"]>
 import { ConfigService } from "@nestjs/config"
 import { HttpAdapterHost } from "@nestjs/core"
 import * as Sentry from "@sentry/nestjs"

@@ -1,5 +1,5 @@
 import { Inject, Injectable, mixin, Type } from "@nestjs/common"
-import { PipeTransform, Scope } from "@nestjs/common/interfaces"
+import { PipeTransform, Scope } from "@nestjs/common"
 import { REQUEST } from "@nestjs/core"
 import { PAGINATION_DEFAULT_PER_PAGE } from "src/common/pagination/constants/pagination.constant"
 import { PaginationService } from "src/common/pagination/services/pagination.service"

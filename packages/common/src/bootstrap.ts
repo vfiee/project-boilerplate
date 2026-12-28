@@ -1,5 +1,6 @@
 import { Logger, Type, ValidationPipe } from "@nestjs/common"
 import { NestFactory } from "@nestjs/core"
+import { NestNodeApplication, NodeAdapter } from "@nestjs/platform-node"
 import { CONTEXT_HEADERS } from "../../contracts/src"
 import { GlobalHttpExceptionFilter } from "./exception-filter"
 import { generateTraceId } from "./utils"
@@ -26,9 +27,13 @@ export function createTraceIdMiddleware() {
 export async function bootstrapMicroservice(
 	rootModule: Type<unknown>,
 	options: IBootstrapOptions
-) {
+): Promise<NestNodeApplication> {
 	const logger = new Logger(options.serviceName)
-	const app = await NestFactory.create(rootModule, { abortOnError: true })
+	const app = await NestFactory.create<NestNodeApplication>(
+		rootModule,
+		new NodeAdapter(),
+		{ abortOnError: true }
+	)
 
 	app.enableShutdownHooks()
 	app.enableCors()

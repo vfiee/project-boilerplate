@@ -1,4 +1,4 @@
-import { INestApplication } from "@nestjs/common"
+import { NestNodeApplication, NodeAdapter } from "@nestjs/platform-node"
 import { Test } from "@nestjs/testing"
 import request from "supertest"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
@@ -6,13 +6,13 @@ import { EVENT_TOPICS, SERVICE_NAMES } from "../../packages/contracts/src"
 import { DemoServiceModule } from "../../apps/demo-service/src/demo-service.module"
 
 describe("DemoService E2E", () => {
-	let app: INestApplication
+	let app: NestNodeApplication
 
 	beforeAll(async () => {
 		const mod = await Test.createTestingModule({
 			imports: [DemoServiceModule]
 		}).compile()
-		app = mod.createNestApplication()
+		app = mod.createNestApplication<NestNodeApplication>(new NodeAdapter())
 		await app.init()
 	})
 

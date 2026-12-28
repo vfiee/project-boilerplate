@@ -84,6 +84,7 @@ import { PolicyModule } from "src/modules/policy/policy.module"
 		}),
 		PinoLoggerModule.forRootAsync({
 			imports: [LoggerOptionModule],
+			providers: [],
 			inject: [LoggerOptionService],
 			useFactory: async (loggerOptionService: LoggerOptionService) => {
 				return loggerOptionService.createOptions()

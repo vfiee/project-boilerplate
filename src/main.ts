@@ -1,6 +1,7 @@
 import { Logger, VersioningType } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
-import { NestApplication, NestFactory } from "@nestjs/core"
+import { NestFactory } from "@nestjs/core"
+import { NestNodeApplication, NodeAdapter } from "@nestjs/platform-node"
 import { plainToInstance } from "class-transformer"
 import { useContainer, validate } from "class-validator"
 import compression from "compression"
@@ -13,10 +14,15 @@ import swaggerInit from "src/swagger"
 import { initSentry } from "./instrument"
 
 async function bootstrap() {
-	const app: NestApplication = await NestFactory.create(AppModule, {
-		abortOnError: true,
-		bufferLogs: false
-	})
+	const app: NestNodeApplication =
+		await NestFactory.create<NestNodeApplication>(
+			AppModule,
+			new NodeAdapter(),
+			{
+				abortOnError: true,
+				bufferLogs: false
+			}
+		)
 
 	const configService = app.get(ConfigService)
 	const databaseUri: string = configService.get<string>("database.url")

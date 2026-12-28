@@ -1,5 +1,5 @@
 import { Inject, Injectable, mixin, Type } from "@nestjs/common"
-import { PipeTransform, Scope } from "@nestjs/common/interfaces"
+import { PipeTransform, Scope } from "@nestjs/common"
 import { REQUEST } from "@nestjs/core"
 import { DatabaseService } from "src/common/database/services/database.service"
 import { HelperArrayService } from "src/common/helper/services/helper.array.service"

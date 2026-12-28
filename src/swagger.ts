@@ -1,14 +1,13 @@
-import { Logger } from "@nestjs/common"
+import { INestApplication, Logger } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
-import { NestApplication } from "@nestjs/core"
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger"
 import { writeFileSync } from "fs"
 import { ENUM_APP_ENVIRONMENT } from "src/app/enums/app.enum"
 
-export default async function (app: NestApplication): Promise<void> {
+export default async function (app: INestApplication): Promise<void> {
 	const configService = app.get(ConfigService)
 	const env: string = configService.get<string>("app.env")!
-	const logger = new Logger("A11Y-QSL-Swagger")
+	const logger = new Logger("NestJS-Boilerplate-Swagger")
 
 	const docName: string = configService.get<string>("doc.name")!
 	const docDesc: string = configService.get<string>("doc.description")!

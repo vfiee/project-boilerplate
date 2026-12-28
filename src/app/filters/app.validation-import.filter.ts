@@ -1,5 +1,6 @@
 import { ExceptionFilter, Catch, ArgumentsHost, Logger } from "@nestjs/common"
-import { HttpArgumentsHost } from "@nestjs/common/interfaces"
+import type { ArgumentsHost as _ArgsHost } from "@nestjs/common"
+type HttpArgumentsHost = ReturnType<_ArgsHost["switchToHttp"]>
 import { ConfigService } from "@nestjs/config"
 import { Response } from "express"
 import { IAppImportException } from "src/app/interfaces/app.interface"

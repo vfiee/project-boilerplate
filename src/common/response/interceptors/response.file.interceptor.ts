@@ -5,7 +5,8 @@ import {
 	NestInterceptor,
 	StreamableFile
 } from "@nestjs/common"
-import { HttpArgumentsHost } from "@nestjs/common/interfaces"
+import type { ArgumentsHost as _ArgsHost } from "@nestjs/common"
+type HttpArgumentsHost = ReturnType<_ArgsHost["switchToHttp"]>
 import { Reflector } from "@nestjs/core"
 import { Response } from "express"
 import { Observable } from "rxjs"
