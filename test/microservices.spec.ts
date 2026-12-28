@@ -154,10 +154,20 @@ describe("packages/common & microservices (100% coverage)", () => {
 		const e1 = await logBus.publish(EVENT_TOPICS.AUDIT_RECORDED, { action: "A", resource: "R" })
 		expect(e1.source).toBe(SERVICE_NAMES.DEMO)
 
-		const rmqBus = new RabbitMqEventBusService("amqp://localhost:5672")
+		const transportSend = vi.fn().mockResolvedValue(undefined)
+		const rmqBus = new RabbitMqEventBusService("amqp://localhost:5672", {
+			send: transportSend
+		})
 		expect(rmqBus.getConnectionUrl()).toBe("amqp://localhost:5672")
 		const e2 = await rmqBus.publish(EVENT_TOPICS.MAIL_SEND, { to: "a@b.com", subject: "hi" }, { source: SERVICE_NAMES.IDENTITY, traceId: "t-1" })
 		expect(e2.traceId).toBe("t-1")
+		expect(transportSend).toHaveBeenCalledWith(
+			EVENT_TOPICS.MAIL_SEND,
+			e2,
+			{ dlq: "mail.send.dlq", maxRetries: DEFAULT_RETRY_LIMIT }
+		)
+		const rmqNoTransport = new RabbitMqEventBusService("amqp://localhost:5672")
+		await expect(rmqNoTransport.publish(EVENT_TOPICS.MAIL_SEND, { to: "a@b.com", subject: "hi" })).resolves.toBeDefined()
 
 		const modLog = EventBusModule.forRoot("")
 		expect((modLog.providers![0] as any).useFactory()).toBeInstanceOf(LogEventBusService)
@@ -294,6 +304,21 @@ describe("packages/common & microservices (100% coverage)", () => {
 		const next5 = vi.fn()
 		mw({ url: "", headers: {} }, {}, next5)
 		expect(next5).toHaveBeenCalledWith()
+
+		const mwVerified = createGatewayAuthMiddleware(token => {
+			if (token === "good") return { userId: "u-1", roles: ["ADMIN", "USER"] }
+			throw new Error("bad sig")
+		})
+		const reqGood = { url: "/api/audit/records", headers: { authorization: "Bearer good" } as Record<string, string> }
+		const nextGood = vi.fn()
+		mwVerified(reqGood, {}, nextGood)
+		expect(nextGood).toHaveBeenCalledWith()
+		expect(reqGood.headers[CONTEXT_HEADERS.USER_ID]).toBe("u-1")
+		expect(reqGood.headers[CONTEXT_HEADERS.USER_ROLES]).toBe("ADMIN,USER")
+
+		const nextBad = vi.fn()
+		mwVerified({ url: "/api/audit/records", headers: { authorization: "Bearer bad" } }, {}, nextBad)
+		expect(nextBad.mock.calls[0][0]).toBeInstanceOf(UnauthorizedException)
 
 		const gwHealth = new GatewayHealthController()
 		expect(gwHealth.live().status).toBe("ok")

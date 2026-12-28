@@ -16,6 +16,10 @@ export interface IEventBus {
 	): Promise<IEventEnvelope<TPayload>>
 }
 
+export interface IEventTransport {
+	send(queue: string, message: IEventEnvelope, options: { dlq: string; maxRetries: number }): Promise<void>
+}
+
 export const EVENT_BUS = Symbol("EVENT_BUS")
 
 export function createEventEnvelope<TPayload>(
@@ -54,7 +58,10 @@ export class LogEventBusService implements IEventBus {
 export class RabbitMqEventBusService implements IEventBus {
 	private readonly logger = new Logger("RabbitMqEventBus")
 
-	constructor(private readonly url: string) {}
+	constructor(
+		private readonly url: string,
+		private readonly transport?: IEventTransport
+	) {}
 
 	getConnectionUrl(): string {
 		return this.url
@@ -66,8 +73,17 @@ export class RabbitMqEventBusService implements IEventBus {
 		options?: { source?: ServiceName; traceId?: string }
 	): Promise<IEventEnvelope<TPayload>> {
 		const envelope = createEventEnvelope(topic, payload, options)
+		const dlq = getDeadLetterQueueName(topic)
+
+		if (this.transport) {
+			await this.transport.send(topic, envelope, {
+				dlq,
+				maxRetries: DEFAULT_RETRY_LIMIT
+			})
+		}
+
 		this.logger.log(
-			`[EventBus:RabbitMQ] topic=${topic} dlq=${getDeadLetterQueueName(topic)} eventId=${envelope.eventId} traceId=${envelope.traceId}`
+			`[EventBus:RabbitMQ] topic=${topic} dlq=${dlq} eventId=${envelope.eventId} traceId=${envelope.traceId}`
 		)
 		return envelope
 	}
@@ -75,7 +91,10 @@ export class RabbitMqEventBusService implements IEventBus {
 
 @Module({})
 export class EventBusModule {
-	static forRoot(rabbitMqUrl = process.env.RABBITMQ_URL): DynamicModule {
+	static forRoot(
+		rabbitMqUrl = process.env.RABBITMQ_URL,
+		transport?: IEventTransport
+	): DynamicModule {
 		const useRabbitMq = Boolean(rabbitMqUrl && rabbitMqUrl.trim().length > 0)
 		return {
 			module: EventBusModule,
@@ -84,7 +103,7 @@ export class EventBusModule {
 					provide: EVENT_BUS,
 					useFactory: () =>
 						useRabbitMq
-							? new RabbitMqEventBusService(rabbitMqUrl!.trim())
+							? new RabbitMqEventBusService(rabbitMqUrl!.trim(), transport)
 							: new LogEventBusService()
 				}
 			],

@@ -111,7 +111,14 @@ export function sanitizeInboundHeaders(
 	return clean
 }
 
-export function createGatewayAuthMiddleware() {
+export interface IGatewayAuthUser {
+	userId: string
+	roles: string[]
+}
+
+export type GatewayJwtVerifier = (token: string) => IGatewayAuthUser
+
+export function createGatewayAuthMiddleware(verifier?: GatewayJwtVerifier) {
 	return (req: any, _res: any, next: (err?: unknown) => void) => {
 		const path: string = (req.originalUrl || req.url || "").split("?")[0]
 		const route = matchGatewayRoute(path)
@@ -131,6 +138,17 @@ export function createGatewayAuthMiddleware() {
 		const authHeader: string = req.headers?.authorization || ""
 		if (!authHeader.startsWith("Bearer ") || authHeader.length <= 7) {
 			return next(new UnauthorizedException("Missing bearer token"))
+		}
+
+		if (verifier) {
+			try {
+				const token = authHeader.slice(7).trim()
+				const identity = verifier(token)
+				req.headers[CONTEXT_HEADERS.USER_ID] = identity.userId
+				req.headers[CONTEXT_HEADERS.USER_ROLES] = identity.roles.join(",")
+			} catch {
+				return next(new UnauthorizedException("Invalid bearer token"))
+			}
 		}
 
 		if (process.env.INTERNAL_API_KEY) {
@@ -159,9 +177,14 @@ export function createGatewayProxyMiddleware(
 			...sanitized,
 			host: targetUrl.host
 		}
-		if (req.headers?.[CONTEXT_HEADERS.INTERNAL_KEY]) {
-			forwardHeaders[CONTEXT_HEADERS.INTERNAL_KEY] =
-				req.headers[CONTEXT_HEADERS.INTERNAL_KEY]
+		for (const trustedHeader of [
+			CONTEXT_HEADERS.INTERNAL_KEY,
+			CONTEXT_HEADERS.USER_ID,
+			CONTEXT_HEADERS.USER_ROLES
+		]) {
+			if (req.headers?.[trustedHeader]) {
+				forwardHeaders[trustedHeader] = req.headers[trustedHeader]
+			}
 		}
 		if (req.socket?.remoteAddress) {
 			forwardHeaders["x-forwarded-for"] = req.socket.remoteAddress
