@@ -1,51 +1,13 @@
-# Quality Guidelines
+# 后端质量与测试规范
 
-> Code quality standards for backend development.
-
----
-
-## Overview
-
-<!--
-Document your project's quality standards here.
-
-Questions to answer:
-- What patterns are forbidden?
-- What linting rules do you enforce?
-- What are your testing requirements?
-- What code review standards apply?
--->
-
-(To be filled by the team)
-
----
-
-## Forbidden Patterns
-
-<!-- Patterns that should never be used and why -->
-
-(To be filled by the team)
-
----
-
-## Required Patterns
-
-<!-- Patterns that must always be used -->
-
-(To be filled by the team)
-
----
-
-## Testing Requirements
-
-<!-- What level of testing is expected -->
-
-(To be filled by the team)
-
----
-
-## Code Review Checklist
-
-<!-- What reviewers should check -->
-
-(To be filled by the team)
+- **测试框架**：统一使用 **Vitest**（`unplugin-swc` 支持 NestJS 装饰器元数据）。
+- **覆盖率门禁**：核心重构范围（`packages/common`、`packages/contracts`、`apps/*`、`storage`/`mail`/`messaging`、`policy/guards`）严格执行 **100% 覆盖率**（`lines` / `functions` / `branches` / `statements`）。
+- **提交前必须通过**：
+  - `pnpm typecheck`
+  - `pnpm test:cov`
+  - `pnpm test:e2e`
+  - `pnpm build`
+- **多角色 RBAC 约定**：
+  - `PolicyRoleGuard` 采用 **OR** 语义（任一启用角色命中即放行）。
+  - `PolicyAbilityGuard` 合并所有启用角色权限取并集，`SUPER_ADMIN` 短路放行。
+- **双模驱动原则**：外部依赖（RabbitMQ / S3 / SMTP / Messaging）均通过抽象接口注入，默认本地驱动零外部凭证即可运行与测试。

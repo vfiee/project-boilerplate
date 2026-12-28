@@ -22,11 +22,11 @@
     },
     "minify": false,
     "exclude": [
-        "node_modules",
-        "dist",
-        "coverage",
-        "templates",
+        "node_modules/",
+        "^dist/",
+        "^coverage/",
+        "templates/",
         "src/metadata.ts",
-        "logs"
+        "^logs/"
     ]
 }

@@ -1,19 +1,52 @@
-FROM node:lts-alpine
+# syntax=docker/dockerfile:1.7
 
-LABEL maintainer="vyronfiee@gmail.com"
+ARG SERVICE=gateway
 
-ARG NODE_ENV
+FROM node:22-alpine AS base
+WORKDIR /app
+RUN corepack enable
 
-ENV NODE_ENV=${NODE_ENV}
+# Stage 1: Install all dependencies for build
+FROM base AS deps
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/common/package.json ./packages/common/package.json
+COPY packages/contracts/package.json ./packages/contracts/package.json
+COPY apps/gateway/package.json ./apps/gateway/package.json
+RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
+    pnpm install --frozen-lockfile
+
+# Stage 2: Build application
+FROM deps AS builder
+COPY . .
+RUN pnpm build
+
+# Stage 3: Minimal production runtime
+FROM node:22-alpine AS runner
+ARG SERVICE=gateway
+ENV NODE_ENV=production \
+    SERVICE=${SERVICE} \
+    PORT=7002
 
 WORKDIR /app
-EXPOSE 3000
+RUN corepack enable
 
-COPY package.json pnpm-lock.yaml ./
-RUN touch .env
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/common/package.json ./packages/common/package.json
+COPY packages/contracts/package.json ./packages/contracts/package.json
+COPY apps/gateway/package.json ./apps/gateway/package.json
+RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
+    pnpm install --prod --frozen-lockfile --ignore-scripts && \
+    pnpm store prune && \
+    rm -rf /root/.local/share/pnpm
 
-RUN corepack enable && pnpm install --frozen-lockfile
+COPY --from=builder --chown=node:node /app/dist ./dist
+COPY --from=builder --chown=node:node /app/src/templates ./src/templates
+COPY --from=builder --chown=node:node /app/src/languages ./src/languages
 
-COPY . .
+USER node
+EXPOSE 7002
 
-CMD [ "pnpm", "debug" ]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- "http://127.0.0.1:${PORT}/health/live" || exit 1
+
+CMD ["node", "dist/main.js"]

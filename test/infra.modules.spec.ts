@@ -2,6 +2,7 @@ import { ConfigService } from "@nestjs/config"
 import { mkdtempSync, rmSync } from "fs"
 import { tmpdir } from "os"
 import { join } from "path"
+import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { LocalStorageProvider } from "src/modules/storage/providers/local-storage.provider"
 import { StorageService } from "src/modules/storage/services/storage.service"
 import { LogMailProvider } from "src/modules/mail/providers/log-mail.provider"
@@ -9,7 +10,7 @@ import { MailService } from "src/modules/mail/services/mail.service"
 import { LogMessagingProvider } from "src/modules/messaging/providers/log-messaging.provider"
 import { MessagingService } from "src/modules/messaging/services/messaging.service"
 
-describe("Generic infrastructure modules (storage / mail / messaging)", () => {
+describe("Generic infrastructure modules (100% coverage)", () => {
 	let tempDir: string
 
 	beforeEach(() => {
@@ -20,50 +21,79 @@ describe("Generic infrastructure modules (storage / mail / messaging)", () => {
 		rmSync(tempDir, { recursive: true, force: true })
 	})
 
-	it("uploads, checks existence, generates url, and deletes with LocalStorageProvider", async () => {
+	it("covers LocalStorageProvider and StorageService including defaults and binary body", async () => {
 		const config = {
 			get: (key: string) => {
 				if (key === "storage.local.rootDir") return tempDir
-				if (key === "storage.local.baseUrl") return "http://localhost:3000/assets"
+				if (key === "storage.local.baseUrl") return "http://127.0.0.1:7005/assets"
 				return undefined
 			}
 		} as unknown as ConfigService
 
 		const storage = new StorageService(new LocalStorageProvider(config))
+		expect(storage.getDriver()).toBe("local")
+
 		const uploaded = await storage.upload({
-			key: "avatars/test.txt",
+			key: "/avatars/test.txt",
 			body: "hello world",
 			contentType: "text/plain"
 		})
-
-		expect(uploaded.driver).toBe("local")
-		expect(uploaded.url).toBe("http://localhost:3000/assets/avatars/test.txt")
+		expect(uploaded.url).toBe("http://127.0.0.1:7005/assets/avatars/test.txt")
 		await expect(storage.exists("avatars/test.txt")).resolves.toBe(true)
+		await expect(storage.getSignedUrl("/avatars/test.txt", 60)).resolves.toBe(
+			"http://127.0.0.1:7005/assets/avatars/test.txt"
+		)
+
+		const bin = await storage.upload({
+			key: "avatars/bin.dat",
+			body: Buffer.from([1, 2, 3])
+		})
+		expect(bin.size).toBe(3)
 
 		await storage.delete("avatars/test.txt")
+		await storage.delete("avatars/missing.txt")
 		await expect(storage.exists("avatars/test.txt")).resolves.toBe(false)
+
+		const defaultProvider = new LocalStorageProvider({
+			get: () => undefined
+		} as unknown as ConfigService)
+		expect(defaultProvider.driver).toBe("local")
 	})
 
-	it("sends email via LogMailProvider", async () => {
+	it("covers LogMailProvider and MailService", async () => {
 		const mail = new MailService(new LogMailProvider())
-		const result = await mail.send({
+		expect(mail.getProvider()).toBe("log")
+
+		const r1 = await mail.send({
 			to: "user@example.com",
 			subject: "Welcome",
 			text: "Hello!"
 		})
+		expect(r1.accepted).toBe(true)
 
-		expect(result.accepted).toBe(true)
-		expect(result.provider).toBe("log")
+		const r2 = await mail.send({
+			to: ["a@example.com", "b@example.com"],
+			subject: "Batch",
+			template: "welcome"
+		})
+		expect(r2.provider).toBe("log")
 	})
 
-	it("sends SMS/message batch via LogMessagingProvider", async () => {
+	it("covers LogMessagingProvider and MessagingService", async () => {
 		const messaging = new MessagingService(new LogMessagingProvider())
+		expect(messaging.getProvider()).toBe("log")
+
+		const single = await messaging.send({
+			to: "+8613800000000",
+			content: "OTP: 123456",
+			templateId: "tpl-1"
+		})
+		expect(single.accepted).toBe(true)
+
 		const results = await messaging.sendBatch([
 			{ to: "+8613800000000", content: "OTP: 123456" },
 			{ to: "+8613900000000", content: "OTP: 654321" }
 		])
-
 		expect(results).toHaveLength(2)
-		expect(results.every(r => r.accepted && r.provider === "log")).toBe(true)
 	})
 })

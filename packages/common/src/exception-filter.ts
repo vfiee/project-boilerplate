@@ -1,0 +1,79 @@
+import {
+	ArgumentsHost,
+	Catch,
+	ExceptionFilter,
+	HttpException,
+	HttpStatus,
+	Logger
+} from "@nestjs/common"
+import { CONTEXT_HEADERS } from "../../contracts/src"
+
+export interface IErrorResponseBody {
+	statusCode: number
+	message: string
+	traceId?: string
+	timestamp: string
+	detail?: unknown
+}
+
+@Catch()
+export class GlobalHttpExceptionFilter implements ExceptionFilter {
+	private readonly logger = new Logger(GlobalHttpExceptionFilter.name)
+
+	catch(exception: unknown, host: ArgumentsHost): void {
+		const ctx = host.switchToHttp()
+		const response = ctx.getResponse()
+		const request = ctx.getRequest()
+
+		const isProduction = process.env.NODE_ENV === "production"
+		const traceId = request?.headers?.[CONTEXT_HEADERS.TRACE_ID] as
+			| string
+			| undefined
+
+		let statusCode = HttpStatus.INTERNAL_SERVER_ERROR
+		let message = "Internal server error"
+		let detail: unknown
+
+		if (exception instanceof HttpException) {
+			statusCode = exception.getStatus()
+			const res = exception.getResponse()
+			if (typeof res === "string") {
+				message = res
+			} else if (res && typeof res === "object") {
+				const body = res as Record<string, unknown>
+				message =
+					typeof body.message === "string"
+						? body.message
+						: Array.isArray(body.message)
+							? body.message.join("; ")
+							: message
+				if (!isProduction && body.error !== undefined) {
+					detail = body.error
+				}
+			}
+		} else if (!isProduction && exception instanceof Error) {
+			message = exception.message
+			detail = exception.stack
+		}
+
+		// Redact internal URLs/hosts in production error messages
+		if (isProduction && statusCode >= 500) {
+			message = "Internal server error"
+			detail = undefined
+		}
+
+		this.logger.error(
+			`[${statusCode}] ${request?.method ?? "UNKNOWN"} ${request?.url ?? ""} traceId=${traceId ?? "-"} message=${message}`
+		)
+
+		const payload: IErrorResponseBody = {
+			statusCode,
+			message,
+			...(traceId ? { traceId } : {}),
+			timestamp: new Date().toISOString(),
+			...(detail !== undefined ? { detail } : {})
+		}
+
+		response.status(statusCode).json(payload)
+	}
+}

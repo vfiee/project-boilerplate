@@ -1,0 +1,49 @@
+import { Logger, Type, ValidationPipe } from "@nestjs/common"
+import { NestFactory } from "@nestjs/core"
+import { CONTEXT_HEADERS } from "../../contracts/src"
+import { GlobalHttpExceptionFilter } from "./exception-filter"
+import { generateTraceId } from "./utils"
+
+export interface IBootstrapOptions {
+	serviceName: string
+	port: number
+	host?: string
+}
+
+export function createTraceIdMiddleware() {
+	return (req: any, res: any, next: () => void) => {
+		const incoming = req.headers?.[CONTEXT_HEADERS.TRACE_ID]
+		const traceId =
+			typeof incoming === "string" && incoming.length > 0
+				? incoming
+				: generateTraceId()
+		req.headers[CONTEXT_HEADERS.TRACE_ID] = traceId
+		res.setHeader(CONTEXT_HEADERS.TRACE_ID, traceId)
+		next()
+	}
+}
+
+export async function bootstrapMicroservice(
+	rootModule: Type<unknown>,
+	options: IBootstrapOptions
+) {
+	const logger = new Logger(options.serviceName)
+	const app = await NestFactory.create(rootModule, { abortOnError: true })
+
+	app.enableShutdownHooks()
+	app.enableCors()
+	app.use(createTraceIdMiddleware())
+	app.useGlobalFilters(new GlobalHttpExceptionFilter())
+	app.useGlobalPipes(
+		new ValidationPipe({
+			transform: true,
+			whitelist: true,
+			forbidNonWhitelisted: false
+		})
+	)
+
+	const host = options.host ?? "0.0.0.0"
+	await app.listen(options.port, host)
+	logger.log(`${options.serviceName} listening on http://${host}:${options.port}`)
+	return app
+}

@@ -2,20 +2,24 @@ import { Module } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import { STORAGE_PROVIDER } from "src/modules/storage/interfaces/storage.provider.interface"
 import { LocalStorageProvider } from "src/modules/storage/providers/local-storage.provider"
+import { S3StorageProvider } from "src/modules/storage/providers/s3-storage.provider"
 import { StorageService } from "src/modules/storage/services/storage.service"
 
 @Module({
 	providers: [
 		LocalStorageProvider,
+		S3StorageProvider,
 		{
 			provide: STORAGE_PROVIDER,
-			inject: [ConfigService, LocalStorageProvider],
+			inject: [ConfigService, LocalStorageProvider, S3StorageProvider],
 			useFactory: (
-				_configService: ConfigService,
-				localProvider: LocalStorageProvider
+				configService: ConfigService,
+				localProvider: LocalStorageProvider,
+				s3Provider: S3StorageProvider
 			) => {
-				// Default local disk driver; S3-compatible provider can be plugged in via STORAGE_DRIVER=s3
-				return localProvider
+				return configService.get<string>("storage.driver") === "s3"
+					? s3Provider
+					: localProvider
 			}
 		},
 		StorageService

@@ -1,34 +1,32 @@
 name: Linter
 on:
-    workflow_dispatch:
-    pull_request:
-        branches:
-          - main
-          - development
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+      - development
 
 jobs:
-    linter:
-        runs-on: ubuntu-latest
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-        strategy:
-            matrix:
-                node-version: ['lts/*']
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
 
-        steps:
-            - name: Git checkout
-              uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
 
-            - name: Setup pnpm
-              uses: pnpm/action-setup@v4
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
-            - name: Setup node version ${{ matrix.node-version }}
-              uses: actions/setup-node@v4
-              with:
-                  node-version: ${{ matrix.node-version }}
-                  cache: 'pnpm'
+      - name: Typecheck
+        run: pnpm typecheck
 
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
-
-            - name: Linter
-              run: pnpm lint
+      - name: Lint
+        run: pnpm lint

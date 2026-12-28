@@ -1,0 +1,30 @@
+{
+  "id": "production-ready-microservices",
+  "name": "production-ready-microservices",
+  "title": "微服务模板生产化收口",
+  "description": "将当前的微服务骨架升级为真正可独立启动、可联调、具备真实基础设施驱动与 E2E/CI 门禁的生产级 NestJS 模板",
+  "status": "planning",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P1",
+  "creator": "vyron",
+  "assignee": "vyron",
+  "createdAt": "2026-12-28",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "main",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "12-28-runnable-services-and-gateway",
+    "12-28-real-providers-and-cleanup",
+    "12-28-e2e-ci-and-specs"
+  ],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {}
+}
