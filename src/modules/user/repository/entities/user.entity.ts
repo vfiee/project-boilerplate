@@ -72,11 +72,12 @@ export class UserEntity extends DatabaseEntityBase {
 
 	@DatabaseProp({
 		required: true,
+		type: [String],
 		ref: RoleEntity.name,
 		index: true,
-		trim: true
+		default: []
 	})
-	role: string
+	roles: string[]
 
 	@DatabaseProp({
 		required: true,

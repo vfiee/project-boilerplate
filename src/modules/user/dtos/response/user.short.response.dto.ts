@@ -6,7 +6,7 @@ import { UserListResponseDto } from "src/modules/user/dtos/response/user.list.re
 import { AwsS3ResponseDto } from "src/modules/aws/dtos/response/aws.s3-response.dto"
 
 export class UserShortResponseDto extends OmitType(UserListResponseDto, [
-	"role",
+	"roles",
 	"status",
 	"photo",
 	"createdAt",
@@ -14,7 +14,7 @@ export class UserShortResponseDto extends OmitType(UserListResponseDto, [
 ]) {
 	@ApiHideProperty()
 	@Exclude()
-	role: RoleListResponseDto
+	roles: RoleListResponseDto[]
 
 	@ApiHideProperty()
 	@Exclude()

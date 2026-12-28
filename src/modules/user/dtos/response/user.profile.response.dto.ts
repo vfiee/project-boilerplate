@@ -5,16 +5,16 @@ import { UserGetResponseDto } from "src/modules/user/dtos/response/user.get.resp
 import { UserMobileNumberResponseDto } from "src/modules/user/dtos/response/user.mobile-number.response.dto"
 
 export class UserProfileResponseDto extends OmitType(UserGetResponseDto, [
-	"role",
+	"roles",
 	"mobileNumber"
 ] as const) {
 	@ApiProperty({
 		required: true,
-		type: RoleGetResponseDto,
-		oneOf: [{ $ref: getSchemaPath(RoleGetResponseDto) }]
+		type: [RoleGetResponseDto],
+		isArray: true
 	})
 	@Type(() => RoleGetResponseDto)
-	role: RoleGetResponseDto
+	roles: RoleGetResponseDto[]
 
 	@ApiProperty({
 		required: false,

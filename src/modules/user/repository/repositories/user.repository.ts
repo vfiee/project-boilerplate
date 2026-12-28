@@ -15,11 +15,11 @@ export class UserRepository extends DatabaseRepositoryBase<
 > {
 	readonly _joinActive: PopulateOptions[] = [
 		{
-			path: "role",
-			localField: "role",
+			path: "roles",
+			localField: "roles",
 			foreignField: "_id",
 			model: RoleEntity.name,
-			justOne: true,
+			justOne: false,
 			match: {
 				isActive: true
 			}
@@ -32,12 +32,20 @@ export class UserRepository extends DatabaseRepositoryBase<
 	) {
 		super(userModel, [
 			{
-				path: "role",
-				localField: "role",
+				path: "roles",
+				localField: "roles",
 				foreignField: "_id",
 				model: RoleEntity.name,
-				justOne: true
+				justOne: false
 			}
 		])
+	}
+
+	async existsByRoleId(roleId: string): Promise<boolean> {
+		const count = await this.userModel.countDocuments({
+			roles: roleId,
+			deleted: false
+		})
+		return count > 0
 	}
 }

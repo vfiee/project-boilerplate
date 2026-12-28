@@ -153,7 +153,7 @@ export class AuthAdminController {
 		}
 
 		const userWithRole: IUserDoc = await this.userService.join(user)
-		if (!userWithRole.role.isActive) {
+		if (!userWithRole.roles?.some(r => r?.isActive)) {
 			throw new ForbiddenException({
 				statusCode: ENUM_ROLE_STATUS_CODE_ERROR.INACTIVE_FORBIDDEN,
 				message: "role.error.inactive"
@@ -233,7 +233,7 @@ export class AuthAdminController {
 		}
 
 		const userWithRole: IUserDoc = await this.userService.join(user)
-		if (!userWithRole.role.isActive) {
+		if (!userWithRole.roles?.some(r => r?.isActive)) {
 			throw new ForbiddenException({
 				statusCode: ENUM_ROLE_STATUS_CODE_ERROR.INACTIVE_FORBIDDEN,
 				message: "role.error.inactive"
@@ -312,7 +312,7 @@ export class AuthAdminController {
 		}
 
 		const userWithRole: IUserDoc = await this.userService.join(user)
-		if (!userWithRole.role.isActive) {
+		if (!userWithRole.roles?.some(r => r?.isActive)) {
 			throw new ForbiddenException({
 				statusCode: ENUM_ROLE_STATUS_CODE_ERROR.INACTIVE_FORBIDDEN,
 				message: "role.error.inactive"

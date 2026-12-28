@@ -216,10 +216,11 @@ export class AuthService implements IAuthService {
 		loginDate: Date,
 		loginFrom: ENUM_AUTH_LOGIN_FROM
 	): IAuthJwtAccessTokenPayload {
+		const activeRoles = (data.roles ?? []).filter(r => r?.isActive !== false)
 		return {
 			user: data._id,
-			type: data.role.type,
-			role: data.role._id,
+			types: activeRoles.map(r => r.type),
+			roles: activeRoles.map(r => r._id),
 			email: data.email,
 			session,
 			loginDate,
@@ -284,7 +285,7 @@ export class AuthService implements IAuthService {
 
 	createToken(user: IUserDoc, session: string): AuthLoginResponseDto {
 		const loginDate = this.helperDateService.create()
-		const roleType = user.role.type
+		const roleType = user.roles?.[0]?.type
 
 		const payloadAccessToken: IAuthJwtAccessTokenPayload =
 			this.createPayloadAccessToken(
@@ -318,7 +319,7 @@ export class AuthService implements IAuthService {
 		user: IUserDoc,
 		refreshTokenFromRequest: string
 	): AuthLoginResponseDto {
-		const roleType = user.role.type
+		const roleType = user.roles?.[0]?.type
 
 		const payloadRefreshToken = this.payload<IAuthJwtRefreshTokenPayload>(
 			refreshTokenFromRequest

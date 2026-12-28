@@ -95,13 +95,10 @@ export class UserService implements IUserService {
 			{
 				$lookup: {
 					from: RoleTableName,
-					as: "role",
+					as: "roles",
 					foreignField: "_id",
-					localField: "role"
+					localField: "roles"
 				}
-			},
-			{
-				$unwind: "$role"
 			},
 			{
 				$match: find
@@ -287,7 +284,7 @@ export class UserService implements IUserService {
 	}
 
 	async create(
-		{ email, name, role, country, gender }: UserCreateRequestDto,
+		{ email, name, roles, country, gender }: UserCreateRequestDto,
 		{ passwordExpired, passwordHash, salt, passwordCreated }: IAuthPassword,
 		signUpFrom: ENUM_USER_SIGN_UP_FROM,
 		options?: IDatabaseCreateOptions
@@ -297,7 +294,7 @@ export class UserService implements IUserService {
 		const create: UserEntity = new UserEntity()
 		create.name = name
 		create.email = email.toLowerCase()
-		create.role = role
+		create.roles = roles
 		create.gender = gender
 		create.status = ENUM_USER_STATUS.ACTIVE
 		create.password = passwordHash
@@ -318,7 +315,7 @@ export class UserService implements IUserService {
 	}
 
 	async signUp(
-		role: string,
+		roles: string[] | string,
 		{ email, name, country }: AuthSignUpRequestDto,
 		{ passwordExpired, passwordHash, salt, passwordCreated }: IAuthPassword,
 		options?: IDatabaseCreateOptions
@@ -328,7 +325,7 @@ export class UserService implements IUserService {
 		const create: UserEntity = new UserEntity()
 		create.name = name
 		create.email = email.toLowerCase()
-		create.role = role
+		create.roles = Array.isArray(roles) ? roles : [roles]
 		create.status = ENUM_USER_STATUS.ACTIVE
 		create.password = passwordHash
 		create.salt = salt
@@ -353,7 +350,7 @@ export class UserService implements IUserService {
 	): Promise<boolean> {
 		return this.userRepository.exists(
 			{
-				role
+				roles: role
 			},
 			options
 		)
@@ -462,12 +459,12 @@ export class UserService implements IUserService {
 
 	async update(
 		repository: UserDoc,
-		{ country, name, role, gender }: UserUpdateRequestDto,
+		{ country, name, roles, gender }: UserUpdateRequestDto,
 		options?: IDatabaseSaveOptions
 	): Promise<UserDoc> {
 		repository.country = country
 		repository.name = name
-		repository.role = role
+		repository.roles = roles
 		repository.gender = gender
 
 		return this.userRepository.save(repository, options)

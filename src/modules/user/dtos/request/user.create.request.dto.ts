@@ -7,7 +7,10 @@ import {
 	MinLength,
 	IsUUID,
 	IsEnum,
-	IsOptional
+	IsOptional,
+	IsArray,
+	ArrayNotEmpty,
+	ArrayUnique
 } from "class-validator"
 import { IsCustomEmail } from "src/common/request/validations/request.custom-email.validation"
 import { ENUM_USER_GENDER } from "src/modules/user/enums/user.enum"
@@ -24,12 +27,15 @@ export class UserCreateRequestDto {
 	email: string
 
 	@ApiProperty({
-		example: faker.string.uuid(),
-		required: true
+		example: [faker.string.uuid()],
+		required: true,
+		type: [String]
 	})
-	@IsNotEmpty()
-	@IsUUID()
-	role: string
+	@IsArray()
+	@ArrayNotEmpty()
+	@ArrayUnique()
+	@IsUUID("4", { each: true })
+	roles: string[]
 
 	@ApiProperty({
 		example: faker.person.fullName(),

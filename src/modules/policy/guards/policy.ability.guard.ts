@@ -36,9 +36,12 @@ export class PolicyAbilityGuard implements CanActivate {
 			})
 		}
 
-		const { type } = user
+		const { types = [] } = user
+		const activeRoles = (__user.roles ?? []).filter(r => r?.isActive !== false)
+		const roleTypes =
+			types.length > 0 ? types : activeRoles.map(r => r.type)
 
-		if (type === ENUM_POLICY_ROLE_TYPE.SUPER_ADMIN) {
+		if (roleTypes.includes(ENUM_POLICY_ROLE_TYPE.SUPER_ADMIN)) {
 			return true
 		} else if (policies.length === 0) {
 			throw new ForbiddenException({
@@ -47,9 +50,11 @@ export class PolicyAbilityGuard implements CanActivate {
 			})
 		}
 
-		const userAbilities = this.policyAbilityFactory.createForUser(
-			__user.role.permissions
-		)
+		// Merge permissions from all active roles (union semantics)
+		const mergedPermissions = activeRoles.flatMap(r => r.permissions ?? [])
+
+		const userAbilities =
+			this.policyAbilityFactory.createForUser(mergedPermissions)
 		const policyHandler = this.policyAbilityFactory.handlerAbilities(
 			userAbilities,
 			policies

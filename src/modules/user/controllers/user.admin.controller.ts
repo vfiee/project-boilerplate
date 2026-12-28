@@ -139,7 +139,7 @@ export class UserAdminController {
 		)
 		status: Record<string, any>,
 		@PaginationQueryFilterInEnum(
-			"role.type",
+			"roles.type",
 			USER_DEFAULT_POLICY_ROLE_TYPE,
 			ENUM_POLICY_ROLE_TYPE,
 			{

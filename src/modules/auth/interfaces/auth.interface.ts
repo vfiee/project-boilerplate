@@ -18,8 +18,8 @@ export interface IAuthJwtAccessTokenPayload {
 	user: string
 	email: string
 	session: string
-	role: string
-	type: ENUM_POLICY_ROLE_TYPE
+	roles: string[]
+	types: ENUM_POLICY_ROLE_TYPE[]
 	iat?: number
 	nbf?: number
 	exp?: number
@@ -30,7 +30,7 @@ export interface IAuthJwtAccessTokenPayload {
 
 export type IAuthJwtRefreshTokenPayload = Omit<
 	IAuthJwtAccessTokenPayload,
-	"role" | "type" | "email"
+	"roles" | "types" | "email"
 >
 
 export interface IAuthSocialGooglePayload

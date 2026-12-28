@@ -44,7 +44,7 @@ export class MigrationUserSeed {
 			const users = await Promise.all([
 				this.userService.create(
 					{
-						role: superAdminRole._id,
+						roles: [superAdminRole._id],
 						name: "superadmin",
 						email: "superadmin@mail.com",
 						country: "CN",
@@ -55,7 +55,7 @@ export class MigrationUserSeed {
 				),
 				this.userService.create(
 					{
-						role: adminRole._id,
+						roles: [adminRole._id],
 						name: "admin",
 						email: "admin@mail.com",
 						country: "CN",
@@ -66,7 +66,7 @@ export class MigrationUserSeed {
 				),
 				this.userService.create(
 					{
-						role: individualRole._id,
+						roles: [individualRole._id],
 						name: "individual",
 						email: "individual@mail.com",
 						country: "CN",
@@ -77,7 +77,7 @@ export class MigrationUserSeed {
 				),
 				this.userService.create(
 					{
-						role: premiumRole._id,
+						roles: [premiumRole._id],
 						name: "premium",
 						email: "premium@mail.com",
 						country: "CN",
@@ -88,9 +88,20 @@ export class MigrationUserSeed {
 				),
 				this.userService.create(
 					{
-						role: businessRole._id,
+						roles: [businessRole._id],
 						name: "business",
 						email: "business@mail.com",
+						country: "CN",
+						gender: ENUM_USER_GENDER.MALE
+					},
+					passwordHash,
+					ENUM_USER_SIGN_UP_FROM.SEED
+				),
+				this.userService.create(
+					{
+						roles: [adminRole._id, individualRole._id],
+						name: "multirole",
+						email: "multirole@mail.com",
 						country: "CN",
 						gender: ENUM_USER_GENDER.MALE
 					},

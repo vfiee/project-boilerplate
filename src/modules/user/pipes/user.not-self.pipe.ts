@@ -18,7 +18,7 @@ export class UserNotSelfPipe implements PipeTransform {
 		const { user } = this.request
 		if (
 			user.user === value &&
-			user.type !== ENUM_POLICY_ROLE_TYPE.SUPER_ADMIN
+			!user.types?.includes(ENUM_POLICY_ROLE_TYPE.SUPER_ADMIN)
 		) {
 			throw new BadRequestException({
 				statusCode: ENUM_USER_STATUS_CODE_ERROR.NOT_SELF,

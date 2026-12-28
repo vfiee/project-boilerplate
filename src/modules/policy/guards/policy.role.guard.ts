@@ -16,8 +16,8 @@ export class PolicyRoleGuard implements CanActivate {
 	constructor(private readonly reflector: Reflector) {}
 
 	async canActivate(context: ExecutionContext): Promise<boolean> {
-		const role =
-			this.reflector.get<ENUM_POLICY_ROLE_TYPE>(
+		const requiredRoles =
+			this.reflector.get<ENUM_POLICY_ROLE_TYPE[]>(
 				POLICY_ROLE_META_KEY,
 				context.getHandler()
 			) || []
@@ -30,16 +30,21 @@ export class PolicyRoleGuard implements CanActivate {
 			})
 		}
 
-		const { type } = user
+		const userRoleTypes: ENUM_POLICY_ROLE_TYPE[] =
+			user.types && user.types.length > 0
+				? user.types
+				: (__user.roles ?? [])
+						.filter(r => r?.isActive !== false)
+						.map(r => r.type)
 
-		if (type === ENUM_POLICY_ROLE_TYPE.SUPER_ADMIN) {
+		if (userRoleTypes.includes(ENUM_POLICY_ROLE_TYPE.SUPER_ADMIN)) {
 			return true
-		} else if (role.length === 0) {
+		} else if (requiredRoles.length === 0) {
 			throw new ForbiddenException({
 				statusCode: ENUM_POLICY_STATUS_CODE_ERROR.ROLE_PREDEFINED_NOT_FOUND,
 				message: "policy.error.rolePredefinedNotFound"
 			})
-		} else if (!role.includes(type)) {
+		} else if (!requiredRoles.some(r => userRoleTypes.includes(r))) {
 			throw new ForbiddenException({
 				statusCode: ENUM_POLICY_STATUS_CODE_ERROR.ROLE_FORBIDDEN,
 				message: "policy.error.roleForbidden"

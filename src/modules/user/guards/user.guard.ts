@@ -45,7 +45,11 @@ export class UserGuard implements CanActivate {
 				statusCode: ENUM_USER_STATUS_CODE_ERROR.INACTIVE_FORBIDDEN,
 				message: "user.error.inactive"
 			})
-		} else if (!userWithRole.role.isActive) {
+		} else if (
+			!userWithRole.roles ||
+			userWithRole.roles.length === 0 ||
+			!userWithRole.roles.some(role => role?.isActive)
+		) {
 			throw new ForbiddenException({
 				statusCode: ENUM_ROLE_STATUS_CODE_ERROR.INACTIVE_FORBIDDEN,
 				message: "role.error.inactive"

@@ -20,17 +20,17 @@ export class UserListResponseDto extends OmitType(UserGetResponseDto, [
 	"signUpDate",
 	"signUpFrom",
 	"gender",
-	"role",
+	"roles",
 	"mobileNumber",
 	"verification"
 ] as const) {
 	@ApiProperty({
 		required: true,
-		type: RoleListResponseDto,
-		oneOf: [{ $ref: getSchemaPath(RoleListResponseDto) }]
+		type: [RoleListResponseDto],
+		isArray: true
 	})
 	@Type(() => RoleListResponseDto)
-	role: RoleListResponseDto
+	roles: RoleListResponseDto[]
 
 	@ApiHideProperty()
 	@Exclude()

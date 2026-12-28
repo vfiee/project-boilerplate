@@ -26,11 +26,11 @@ export class ActivityRepository extends DatabaseRepositoryBase<
 			justOne: true,
 			populate: [
 				{
-					path: "role",
-					localField: "role",
+					path: "roles",
+					localField: "roles",
 					foreignField: "_id",
 					model: RoleEntity.name,
-					justOne: true
+					justOne: false
 				}
 			]
 		})

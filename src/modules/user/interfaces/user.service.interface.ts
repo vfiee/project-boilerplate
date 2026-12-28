@@ -109,13 +109,13 @@ export interface IUserService {
 		options?: IDatabaseOptions
 	): Promise<IUserDoc>
 	create(
-		{ email, name, role, country }: UserCreateRequestDto,
+		{ email, name, roles }: UserCreateRequestDto,
 		{ passwordExpired, passwordHash, salt, passwordCreated }: IAuthPassword,
 		signUpFrom: ENUM_USER_SIGN_UP_FROM,
 		options?: IDatabaseCreateOptions
 	): Promise<UserDoc>
 	signUp(
-		role: string,
+		roles: string[] | string,
 		{ email, name, country }: AuthSignUpRequestDto,
 		{ passwordExpired, passwordHash, salt, passwordCreated }: IAuthPassword,
 		options?: IDatabaseCreateOptions
@@ -164,7 +164,7 @@ export interface IUserService {
 	): Promise<UserDoc>
 	update(
 		repository: UserDoc,
-		{ country, name, role }: UserUpdateRequestDto,
+		{ country, name, roles }: UserUpdateRequestDto,
 		options?: IDatabaseSaveOptions
 	): Promise<UserDoc>
 	updateMobileNumber(

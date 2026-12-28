@@ -43,9 +43,10 @@ export class UserGetResponseDto extends DatabaseDto {
 
 	@ApiProperty({
 		required: true,
-		example: faker.string.uuid()
+		example: [faker.string.uuid()],
+		type: [String]
 	})
-	role: string
+	roles: string[]
 
 	@ApiHideProperty()
 	@Exclude()
@@ -107,10 +108,10 @@ export class UserGetResponseDto extends DatabaseDto {
 	gender?: ENUM_USER_GENDER
 
 	@ApiProperty({
-		example: faker.string.uuid(),
-		required: true
+		example: "CN",
+		required: false
 	})
-	country: string
+	country?: string
 
 	@ApiProperty({
 		example: faker.person.lastName(),
