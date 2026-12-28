@@ -1,7 +1,7 @@
 # 改造为 pnpm Workspace 微服务架构
 
 > 父任务：`12-28-nestjs-template-refinement`
-> 参考架构：`D:\code\zhongdeaspireplatform`（Gateway + 独立领域微服务 + `ServiceDefaults` + `Contracts` + `BCL` 严格单向分层）
+> 架构风格：Gateway + 独立领域微服务 + 公共底座 + 跨服务契约严格单向分层
 
 ## 架构目标
 

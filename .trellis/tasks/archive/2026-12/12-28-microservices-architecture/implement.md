@@ -1,7 +1,7 @@
 # 实施细化清单 — 改造为 pnpm Workspace 微服务架构
 
 > 任务目录：`.trellis/tasks/12-28-microservices-architecture`
-> 参考项目：`D:\code\zhongdeaspireplatform`
+> 架构风格：Gateway + 独立领域微服务 + 公共底座 + 跨服务契约严格单向分层
 > 前置条件：Stage 1 ~ 3 已全部完成并通过 `pnpm typecheck` / `pnpm lint` / `pnpm test` / `pnpm build`。
 
 ## 1. 建立 pnpm Workspace 根结构

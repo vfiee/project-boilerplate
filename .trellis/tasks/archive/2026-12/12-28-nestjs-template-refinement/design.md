@@ -1,6 +1,6 @@
 # 通用 NestJS 微服务模板重构设计（design.md）
 
-> 参考架构：`D:\code\zhongdeaspireplatform`（Gateway + 独立领域微服务 + `ServiceDefaults` + `Contracts` + `BCL`）
+> 架构风格：Gateway + 独立领域微服务 + 公共底座 + 跨服务契约严格单向分层
 
 ## 1. 目标 Monorepo 拓扑（pnpm Workspace）
 

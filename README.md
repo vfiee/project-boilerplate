@@ -1,6 +1,6 @@
 # NestJS Microservices Boilerplate
 
-基于 **NestJS 12 + `@nestjs/platform-node`（直跑 `node:http`）+ TypeScript + pnpm Workspace** 的通用后端微服务模板，参考 `ZhongDeAspirePlatform` 的分层设计思想，采用 **RabbitMQ（跨服务事件总线）+ Redis（缓存/会话/分布式锁/限流）+ MongoDB（副本集）**。
+基于 **NestJS 12 + `@nestjs/platform-node`（直跑 `node:http`）+ TypeScript + pnpm Workspace** 的通用后端微服务模板，采用清晰的单向分层设计，集成 **RabbitMQ（跨服务事件总线）+ Redis（缓存/会话/分布式锁/限流）+ MongoDB（副本集）**。
 
 ## 架构总览
 
@@ -25,16 +25,15 @@
 ```text
 nestjs-boilerplate/
 ├── apps/
-│   ├── gateway/             # API 网关（反向代理 + 上下文透传，不直连 DB）
-│   ├── identity-service/    # 身份与权限微服务（auth, user 多角色, role, policy, session, api-key, reset-password）
-│   ├── audit-service/       # 审计日志微服务（消费 audit.recorded 事件）
-│   ├── infra-service/       # 通用基础设施微服务（storage, mail, messaging）
+│   ├── gateway/             # API 网关（反向代理 / JWT 验签 / 安全头 / Prometheus /metrics，不直连 DB）
+│   ├── identity-service/    # 身份与权限微服务（auth, user 多角色, role, policy, session, api-key, reset-password, database）
+│   ├── audit-service/       # 审计日志微服务（消费 audit.recorded 事件，有界缓存 + InternalKeyGuard）
+│   ├── infra-service/       # 通用基础设施微服务（storage, mail, messaging, Handlebars 模板）
 │   └── demo-service/        # 示例业务微服务（活模板）
 ├── packages/
-│   ├── common/              # 公共能力底座（IEventBus / utils 工具函数 / 日志 / 上下文）
-│   └── contracts/           # 跨服务契约层（SERVICE_NAMES / EVENT_TOPICS / 事件 Payload / 响应契约）
-├── src/                     # 核心身份域与通用模块（storage / mail / messaging / health / layered routes）
-├── test/                    # Vitest 单元测试（100% 覆盖率）与 E2E 测试
+│   ├── common/              # 公共能力底座（bootstrap / event-bus / metrics / lock / idempotency / service-client / utils）
+│   └── contracts/           # 跨服务契约层（SERVICE_NAMES / EVENT_TOPICS / 枚举 / DTO 契约）
+├── test/                    # Vitest 单元测试（核心模块 100% 覆盖率）与 E2E 测试
 └── docker-compose.yml       # MongoDB 副本集 + Redis + RabbitMQ + JWKS Server
 ```
 

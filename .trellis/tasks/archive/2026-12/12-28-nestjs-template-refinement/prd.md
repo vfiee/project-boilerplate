@@ -30,7 +30,7 @@
 | 1. 移除非模板必需模块与遗留耦合 | `12-28-prune-non-template-modules` | 移除 `hello`/`country`/`verification`/`setting`/`password-history` 与遗留痕迹，保障主业务流程闭环 | Stage 1（优先执行） |
 | 2. 支持用户拥有多角色 | `12-28-user-multi-role` | 将 `User.role` 升级为 `User.roles[]`，改造 JWT、CASL 权限合并与 CRUD | Stage 2 |
 | 3. 补齐模板核心缺失模块与工程能力 | `12-28-add-missing-template-modules` | 重构 `storage`/`mail`/`messaging`、挂载完整路由分层、补齐测试/校验/文档 | Stage 3 |
-| 4. 改造为 pnpm Workspace 微服务架构 | `12-28-microservices-architecture` | 参考 `ZhongDeAspirePlatform`，重构为 `apps/*` + `packages/*`（RabbitMQ + Redis），拆分 5 个微服务 | Stage 4（基于前 3 阶段整洁代码进行拆分） |
+| 4. 改造为 pnpm Workspace 微服务架构 | `12-28-microservices-architecture` | 重构为 `apps/*` + `packages/*`（RabbitMQ + Redis），拆分 5 个微服务 | Stage 4（基于前 3 阶段整洁代码进行拆分） |
 
 ## 跨子任务验收标准
 

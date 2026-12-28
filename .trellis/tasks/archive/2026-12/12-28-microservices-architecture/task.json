@@ -2,7 +2,7 @@
   "id": "microservices-architecture",
   "name": "microservices-architecture",
   "title": "改造为 pnpm Workspace 微服务架构",
-  "description": "参考 ZhongDeAspirePlatform，将项目改造为 pnpm Workspace Monorepo 微服务架构（apps/* + packages/*），采用 RabbitMQ 事件总线 + Redis 缓存/锁/限流，拆分 gateway、identity-service、audit-service、infra-service、demo-service",
+  "description": "将项目改造为 pnpm Workspace Monorepo 微服务架构（apps/* + packages/*），采用 RabbitMQ 事件总线 + Redis 缓存/锁/限流，拆分 gateway、identity-service、audit-service、infra-service、demo-service",
   "status": "completed",
   "dev_type": null,
   "scope": null,
