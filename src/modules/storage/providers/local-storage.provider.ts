@@ -3,6 +3,8 @@ import { ConfigService } from "@nestjs/config"
 import { existsSync, mkdirSync, unlinkSync, writeFileSync } from "fs"
 import { dirname, join } from "path"
 import {
+	IStoragePresignPutInput,
+	IStoragePresignPutResult,
 	IStorageProvider,
 	IStorageUploadInput,
 	IStorageUploadResult
@@ -56,5 +58,21 @@ export class LocalStorageProvider implements IStorageProvider {
 
 	async getSignedUrl(key: string): Promise<string> {
 		return `${this.baseUrl.replace(/\/+$/, "")}/${key.replace(/^\/+/, "")}`
+	}
+
+	async presignPutItem(
+		input: IStoragePresignPutInput
+	): Promise<IStoragePresignPutResult> {
+		const normalizedKey = input.key.replace(/^\/+/, "")
+		const extension = normalizedKey.includes(".")
+			? normalizedKey.split(".").pop() || ""
+			: ""
+		return {
+			presignUrl: `${this.baseUrl.replace(/\/+$/, "")}/${normalizedKey}`,
+			key: normalizedKey,
+			expiredIn: input.expiresInSeconds ?? 900,
+			mime: input.contentType,
+			extension
+		}
 	}
 }

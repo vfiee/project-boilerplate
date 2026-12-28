@@ -15,7 +15,7 @@ import {
 } from "src/common/database/interfaces/database.interface"
 import { AuthSignUpRequestDto } from "src/modules/auth/dtos/request/auth.sign-up.request.dto"
 import { IAuthPassword } from "src/modules/auth/interfaces/auth.interface"
-import { AwsS3Dto } from "src/modules/aws/dtos/aws.s3.dto"
+import { StorageFileDto } from "src/modules/storage/dtos/storage-file.dto"
 import { UserCreateRequestDto } from "src/modules/user/dtos/request/user.create.request.dto"
 import { UserUpdateClaimUsernameRequestDto } from "src/modules/user/dtos/request/user.update-claim-username.dto"
 import { UserUpdateMobileNumberRequestDto } from "src/modules/user/dtos/request/user.update-mobile-number.request.dto"
@@ -131,7 +131,7 @@ export interface IUserService {
 	): Promise<boolean>
 	updatePhoto(
 		repository: UserDoc,
-		photo: AwsS3Dto,
+		photo: StorageFileDto,
 		options?: IDatabaseSaveOptions
 	): Promise<UserDoc>
 	updatePassword(

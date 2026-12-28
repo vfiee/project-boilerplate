@@ -44,6 +44,35 @@ describe("Generic infrastructure modules (100% coverage)", () => {
 			"http://127.0.0.1:7005/assets/avatars/test.txt"
 		)
 
+		const presign1 = await storage.presignPutItem({
+			key: "/avatars/photo.png",
+			size: 1024,
+			contentType: "image/png",
+			expiresInSeconds: 120
+		})
+		expect(presign1).toEqual({
+			presignUrl: "http://127.0.0.1:7005/assets/avatars/photo.png",
+			key: "avatars/photo.png",
+			expiredIn: 120,
+			mime: "image/png",
+			extension: "png"
+		})
+
+		const presign2 = await storage.presignPutItem({
+			key: "avatars/noext",
+			size: 512,
+			contentType: "image/jpeg"
+		})
+		expect(presign2.expiredIn).toBe(900)
+		expect(presign2.extension).toBe("")
+
+		const presign3 = await storage.presignPutItem({
+			key: "avatars/trailing.",
+			size: 256,
+			contentType: "image/webp"
+		})
+		expect(presign3.extension).toBe("")
+
 		const bin = await storage.upload({
 			key: "avatars/bin.dat",
 			body: Buffer.from([1, 2, 3])

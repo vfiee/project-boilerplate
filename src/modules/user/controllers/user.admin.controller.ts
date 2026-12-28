@@ -2,8 +2,8 @@ import { ENUM_FILE_MIME_IMAGE } from "@app/common/file/enums/file.enum"
 import { IFile } from "@app/common/file/interfaces/file.interface"
 import { FileRequiredPipe } from "@app/common/file/pipes/file.required.pipe"
 import { FileTypePipe } from "@app/common/file/pipes/file.type.pipe"
-import { AwsS3PresignResponseDto } from "@app/modules/aws/dtos/response/aws.s3-presign.response.dto"
-import { AwsS3Service } from "@app/modules/aws/services/aws.s3.service"
+import { StoragePresignResponseDto } from "@app/modules/storage/dtos/response/storage-presign.response.dto"
+import { StorageService } from "@app/modules/storage/services/storage.service"
 import { UserSharedUploadPhotoProfileDoc } from "@app/modules/user/docs/user.shared.doc"
 import { UserCheckMobileNumberRequestDto } from "@app/modules/user/dtos/request/user.check-mobile-number.dto"
 import {
@@ -119,7 +119,7 @@ export class UserAdminController {
 		private readonly roleService: RoleService,
 		private readonly authService: AuthService,
 		private readonly userService: UserService,
-		private readonly awsS3Service: AwsS3Service,
+		private readonly storageService: StorageService,
 		private readonly activityService: ActivityService,
 		private readonly messageService: MessageService,
 		private readonly sessionService: SessionService
@@ -529,7 +529,7 @@ export class UserAdminController {
 		@AuthJwtPayload<IAuthJwtAccessTokenPayload>("user", UserParsePipe)
 		user: UserDoc,
 		@Body() { mime, size }: UserUploadPhotoProfileRequestDto
-	): Promise<IResponse<AwsS3PresignResponseDto>> {
+	): Promise<IResponse<StoragePresignResponseDto>> {
 		const randomFilename: string = this.userService.createRandomFilenamePhoto(
 			user._id,
 			{
@@ -538,16 +538,15 @@ export class UserAdminController {
 			}
 		)
 
-		const aws: AwsS3PresignResponseDto = await this.awsS3Service.presignPutItem(
-			randomFilename,
-			size,
-			{
-				forceUpdate: true
-			}
-		)
+		const presign: StoragePresignResponseDto =
+			await this.storageService.presignPutItem({
+				key: randomFilename,
+				size,
+				contentType: mime
+			})
 
 		return {
-			data: aws
+			data: presign
 		}
 	}
 }

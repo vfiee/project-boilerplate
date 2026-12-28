@@ -1,10 +1,10 @@
 import { ApiProperty, PickType } from "@nestjs/swagger"
 import { IsEnum, IsNotEmpty, IsString } from "class-validator"
 import { ENUM_FILE_MIME_IMAGE } from "src/common/file/enums/file.enum"
-import { AwsS3PresignRequestDto } from "src/modules/aws/dtos/request/aws.s3-presign.request.dto"
+import { StoragePresignRequestDto } from "src/modules/storage/dtos/request/storage-presign.request.dto"
 
 export class UserUploadPhotoRequestDto extends PickType(
-	AwsS3PresignRequestDto,
+	StoragePresignRequestDto,
 	["size"]
 ) {
 	@ApiProperty({
@@ -19,7 +19,7 @@ export class UserUploadPhotoRequestDto extends PickType(
 }
 
 export class UserUploadPhotoProfileRequestDto extends PickType(
-	AwsS3PresignRequestDto,
+	StoragePresignRequestDto,
 	["size"]
 ) {
 	@ApiProperty({

@@ -7,7 +7,7 @@ import { MigrationUserSeed } from "src/migration/seeds/migration.user.seed"
 import { ActivityModule } from "src/modules/activity/activity.module"
 import { ApiKeyModule } from "src/modules/api-key/api-key.module"
 import { AuthModule } from "src/modules/auth/auth.module"
-import { EmailModule } from "src/modules/email/email.module"
+import { MailModule } from "src/modules/mail/mail.module"
 import { RoleModule } from "src/modules/role/role.module"
 import { SessionModule } from "src/modules/session/session.module"
 import { UserModule } from "src/modules/user/user.module"
@@ -18,7 +18,7 @@ import { MigrationCommand } from "./commands/migration.command"
 		CommonModule,
 		CommandModule,
 		ApiKeyModule,
-		EmailModule,
+		MailModule,
 		AuthModule,
 		RoleModule,
 		UserModule,

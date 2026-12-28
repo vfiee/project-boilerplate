@@ -1,9 +1,8 @@
 import { faker } from "@faker-js/faker"
 import { ApiHideProperty, ApiProperty } from "@nestjs/swagger"
-import { StreamingBlobTypes } from "@smithy/types"
 import { Exclude, Transform, Type } from "class-transformer"
 
-export class AwsS3Dto {
+export class StorageFileDto {
 	@ApiProperty({
 		required: true
 	})
@@ -39,11 +38,7 @@ export class AwsS3Dto {
 
 	@Exclude()
 	@ApiHideProperty()
-	data?: StreamingBlobTypes & {
-		transformToString?: (encode: string) => Promise<string>
-		transformToByteArray?: () => Promise<Buffer>
-		transformToWebStream?: () => Promise<ReadableStream<Buffer>>
-	}
+	data?: Buffer | Uint8Array | string
 
 	@ApiProperty({
 		required: true

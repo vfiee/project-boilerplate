@@ -1,5 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common"
 import {
+	IStoragePresignPutInput,
+	IStoragePresignPutResult,
 	IStorageProvider,
 	IStorageUploadInput,
 	IStorageUploadResult,
@@ -31,5 +33,11 @@ export class StorageService {
 
 	getSignedUrl(key: string, expiresInSeconds?: number): Promise<string> {
 		return this.provider.getSignedUrl(key, expiresInSeconds)
+	}
+
+	presignPutItem(
+		input: IStoragePresignPutInput
+	): Promise<IStoragePresignPutResult> {
+		return this.provider.presignPutItem(input)
 	}
 }

@@ -9,6 +9,8 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner"
 import { Injectable } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import {
+	IStoragePresignPutInput,
+	IStoragePresignPutResult,
 	IStorageProvider,
 	IStorageUploadInput,
 	IStorageUploadResult
@@ -95,5 +97,32 @@ export class S3StorageProvider implements IStorageProvider {
 			Key: key.replace(/^\/+/, "")
 		})
 		return getSignedUrl(this.client, command, { expiresIn: expiresInSeconds })
+	}
+
+	async presignPutItem(
+		input: IStoragePresignPutInput
+	): Promise<IStoragePresignPutResult> {
+		const normalizedKey = input.key.replace(/^\/+/, "")
+		const expiresIn = input.expiresInSeconds ?? 900
+		const command = new PutObjectCommand({
+			Bucket: this.bucket,
+			Key: normalizedKey,
+			ContentType: input.contentType,
+			ContentLength: input.size
+		})
+		const presignUrl = await getSignedUrl(this.client, command, {
+			expiresIn
+		})
+		const extension = normalizedKey.includes(".")
+			? normalizedKey.split(".").pop() || ""
+			: ""
+
+		return {
+			presignUrl,
+			key: normalizedKey,
+			expiredIn: expiresIn,
+			mime: input.contentType,
+			extension
+		}
 	}
 }

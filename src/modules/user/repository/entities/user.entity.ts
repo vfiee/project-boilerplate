@@ -6,9 +6,9 @@ import {
 } from "src/common/database/decorators/database.decorator"
 import { IDatabaseDocument } from "src/common/database/interfaces/database.interface"
 import {
-	AwsS3Entity,
-	AwsS3Schema
-} from "src/modules/aws/repository/entities/aws.s3.entity"
+	StorageFileEntity,
+	StorageFileSchema
+} from "src/modules/storage/repository/entities/storage-file.entity"
 import { RoleEntity } from "src/modules/role/repository/entities/role.entity"
 import {
 	ENUM_USER_GENDER,
@@ -136,9 +136,9 @@ export class UserEntity extends DatabaseEntityBase {
 
 	@DatabaseProp({
 		required: false,
-		schema: AwsS3Schema
+		schema: StorageFileSchema
 	})
-	photo?: AwsS3Entity
+	photo?: StorageFileEntity
 
 	@DatabaseProp({
 		required: false,

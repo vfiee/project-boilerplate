@@ -56,7 +56,7 @@ import {
 	AuthAdminSignUpDoc
 } from "src/modules/auth/docs/auth.admin.doc"
 import { AuthService } from "src/modules/auth/services/auth.service"
-import { ENUM_SEND_EMAIL_PROCESS } from "src/modules/email/enums/email.enum"
+import { ENUM_SEND_EMAIL_PROCESS } from "src/modules/mail/enums/mail.enum"
 import { UserDoc } from "src/modules/user/repository/entities/user.entity"
 import { UserService } from "src/modules/user/services/user.service"
 import { ENUM_WORKER_QUEUES } from "src/worker/enums/worker.enum"

@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker"
 import { ApiProperty } from "@nestjs/swagger"
 
-export class AwsS3PresignResponseDto {
+export class StoragePresignResponseDto {
 	@ApiProperty({
 		required: true,
 		example: faker.internet.url()
@@ -16,8 +16,8 @@ export class AwsS3PresignResponseDto {
 
 	@ApiProperty({
 		required: true,
-		example: 10000,
-		description: "Expired in millisecond for each presign url"
+		example: 900,
+		description: "Expiration time in seconds for the presigned URL"
 	})
 	expiredIn: number
 

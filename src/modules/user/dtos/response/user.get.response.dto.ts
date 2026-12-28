@@ -2,7 +2,7 @@ import { faker } from "@faker-js/faker"
 import { ApiHideProperty, ApiProperty, getSchemaPath } from "@nestjs/swagger"
 import { Exclude, Type } from "class-transformer"
 import { DatabaseDto } from "src/common/database/dtos/database.dto"
-import { AwsS3ResponseDto } from "src/modules/aws/dtos/response/aws.s3-response.dto"
+import { StorageFileResponseDto } from "src/modules/storage/dtos/response/storage-file.response.dto"
 import { UserUpdateMobileNumberRequestDto } from "src/modules/user/dtos/request/user.update-mobile-number.request.dto"
 import { UserVerificationResponseDto } from "src/modules/user/dtos/response/user.verification.response.dto"
 import {
@@ -94,11 +94,11 @@ export class UserGetResponseDto extends DatabaseDto {
 
 	@ApiProperty({
 		required: false,
-		type: AwsS3ResponseDto,
-		oneOf: [{ $ref: getSchemaPath(AwsS3ResponseDto) }]
+		type: StorageFileResponseDto,
+		oneOf: [{ $ref: getSchemaPath(StorageFileResponseDto) }]
 	})
-	@Type(() => AwsS3ResponseDto)
-	photo?: AwsS3ResponseDto
+	@Type(() => StorageFileResponseDto)
+	photo?: StorageFileResponseDto
 
 	@ApiProperty({
 		example: ENUM_USER_GENDER.MALE,

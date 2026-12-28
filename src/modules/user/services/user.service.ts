@@ -21,7 +21,7 @@ import { HelperDateService } from "src/common/helper/services/helper.date.servic
 import { HelperStringService } from "src/common/helper/services/helper.string.service"
 import { AuthSignUpRequestDto } from "src/modules/auth/dtos/request/auth.sign-up.request.dto"
 import { IAuthPassword } from "src/modules/auth/interfaces/auth.interface"
-import { AwsS3Dto } from "src/modules/aws/dtos/aws.s3.dto"
+import { StorageFileDto } from "src/modules/storage/dtos/storage-file.dto"
 import { RoleTableName } from "src/modules/role/repository/entities/role.entity"
 import { UserCreateRequestDto } from "src/modules/user/dtos/request/user.create.request.dto"
 import { UserUpdateClaimUsernameRequestDto } from "src/modules/user/dtos/request/user.update-claim-username.dto"
@@ -380,7 +380,7 @@ export class UserService implements IUserService {
 
 	async updatePhoto(
 		repository: UserDoc,
-		photo: AwsS3Dto,
+		photo: StorageFileDto,
 		options?: IDatabaseSaveOptions
 	): Promise<UserDoc> {
 		repository.photo = {

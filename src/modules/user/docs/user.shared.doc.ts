@@ -6,8 +6,8 @@ import {
 	DocResponse
 } from "src/common/doc/decorators/doc.decorator"
 import { ENUM_DOC_REQUEST_BODY_TYPE } from "src/common/doc/enums/doc.enum"
-import { AwsS3PresignRequestDto } from "src/modules/aws/dtos/request/aws.s3-presign.request.dto"
-import { AwsS3PresignResponseDto } from "src/modules/aws/dtos/response/aws.s3-presign.response.dto"
+import { StoragePresignRequestDto } from "src/modules/storage/dtos/request/storage-presign.request.dto"
+import { StoragePresignResponseDto } from "src/modules/storage/dtos/response/storage-presign.response.dto"
 import { UserUpdateProfileRequestDto } from "src/modules/user/dtos/request/user.update-profile.dto"
 import { UserProfileResponseDto } from "src/modules/user/dtos/response/user.profile.response.dto"
 
@@ -51,8 +51,8 @@ export function UserSharedUploadPhotoProfileDoc(): MethodDecorator {
 		DocAuth({
 			jwtAccessToken: true
 		}),
-		DocResponse<AwsS3PresignResponseDto>("user.uploadPhotoProfile", {
-			dto: AwsS3PresignResponseDto
+		DocResponse<StoragePresignResponseDto>("user.uploadPhotoProfile", {
+			dto: StoragePresignResponseDto
 		})
 	)
 }
@@ -68,7 +68,7 @@ export function UserSharedUpdatePhotoProfileDoc(): MethodDecorator {
 		}),
 		DocRequest({
 			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
-			dto: AwsS3PresignRequestDto
+			dto: StoragePresignRequestDto
 		}),
 		DocResponse("user.updatePhotoProfile")
 	)

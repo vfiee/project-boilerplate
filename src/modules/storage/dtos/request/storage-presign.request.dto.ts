@@ -2,11 +2,11 @@ import { faker } from "@faker-js/faker"
 import { ApiProperty } from "@nestjs/swagger"
 import { IsInt, IsNotEmpty, IsString, Min } from "class-validator"
 
-export class AwsS3PresignRequestDto {
+export class StoragePresignRequestDto {
 	@ApiProperty({
 		required: true,
 		example: faker.system.filePath(),
-		description: "key of aws s3"
+		description: "Object key in storage"
 	})
 	@IsString()
 	@IsNotEmpty()

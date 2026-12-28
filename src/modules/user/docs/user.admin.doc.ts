@@ -1,6 +1,6 @@
 import { FileSingleDto } from "@app/common/file/dtos/file.single.dto"
-import { AwsS3PresignRequestDto } from "@app/modules/aws/dtos/request/aws.s3-presign.request.dto"
-import { AwsS3PresignResponseDto } from "@app/modules/aws/dtos/response/aws.s3-presign.response.dto"
+import { StoragePresignRequestDto } from "@app/modules/storage/dtos/request/storage-presign.request.dto"
+import { StoragePresignResponseDto } from "@app/modules/storage/dtos/response/storage-presign.response.dto"
 import { UserCheckMobileNumberRequestDto } from "@app/modules/user/dtos/request/user.check-mobile-number.dto"
 import {
 	UserCheckEmailRequestDto,
@@ -219,8 +219,8 @@ export function UserAdminUploadPhotoProfileDoc(): MethodDecorator {
 		DocAuth({
 			jwtAccessToken: true
 		}),
-		DocResponse<AwsS3PresignResponseDto>("user.uploadPhotoProfile", {
-			dto: AwsS3PresignResponseDto
+		DocResponse<StoragePresignResponseDto>("user.uploadPhotoProfile", {
+			dto: StoragePresignResponseDto
 		})
 	)
 }
@@ -236,7 +236,7 @@ export function UserAdminUpdatePhotoProfileDoc(): MethodDecorator {
 		}),
 		DocRequest({
 			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
-			dto: AwsS3PresignRequestDto
+			dto: StoragePresignRequestDto
 		}),
 		DocResponse("user.updatePhotoProfile")
 	)

@@ -6,7 +6,7 @@ import {
 } from "src/common/database/decorators/database.decorator"
 
 @DatabaseEntity({ timestamps: false, _id: false })
-export class AwsS3Entity {
+export class StorageFileEntity {
 	@DatabaseProp({
 		required: true,
 		type: String
@@ -50,4 +50,4 @@ export class AwsS3Entity {
 	size: Types.Decimal128
 }
 
-export const AwsS3Schema = DatabaseSchema(AwsS3Entity)
+export const StorageFileSchema = DatabaseSchema(StorageFileEntity)
