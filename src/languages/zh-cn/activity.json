@@ -1,0 +1,12 @@
+{
+	"list": "欢迎！这是您的活动历史记录。",
+	"user": {
+		"createByAdmin": "欢迎！您的账户已由管理员成功设置。",
+		"updateByAdmin": "您的账户信息已由管理员更新。",
+		"inactiveByAdmin": "您的账户已被管理员暂时停用。",
+		"activeByAdmin": "好消息！您的账户已被管理员重新激活。",
+		"blockedByAdmin": "您的账户访问权限已被管理员暂时限制。",
+		"changePassword": "太好了！您的密码已成功更新。",
+		"uploadProfile": "完美！您的新头像已上传。"
+	}
+}

@@ -1,0 +1,24 @@
+{
+	"list": "这是您的完整 API 密钥列表。",
+	"get": "这是您请求的 API 密钥详情。",
+	"create": "太好了！您的新 API 密钥已成功创建。",
+	"reset": "完美！您的 API 密钥已重置并可以使用。",
+	"update": "您的 API 密钥已成功更新。",
+	"inactive": "您的 API 密钥已设置为非活动状态。",
+	"active": "您的 API 密钥现在处于活动状态并可以使用。",
+	"updateDate": "API 密钥日期已成功刷新。",
+	"delete": "您的 API 密钥已安全删除。",
+	"error": {
+		"xApiKey": {
+			"required": "请提供您的 API 密钥以继续。",
+			"notFound": "我们在系统中找不到此 API 密钥。",
+			"inactive": "此 API 密钥当前处于非活动状态。",
+			"expired": "此 API 密钥已过期。请生成新的密钥。",
+			"invalid": "抱歉，此 API 密钥似乎无效。",
+			"forbidden": "您没有权限使用此 API 密钥。"
+		},
+		"expired": "此 API 密钥已过期。您要创建新的密钥吗？",
+		"isActiveInvalid": "API 密钥状态似乎有问题。",
+		"notFound": "我们找不到此 API 密钥。请检查后重试。"
+	}
+}

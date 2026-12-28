@@ -1,0 +1,14 @@
+{
+	"getEmail": "请查看您的邮箱获取验证码。",
+	"getMobileNumber": "请查看您的手机获取验证码。",
+	"resendEmail": "验证码已重新发送到您的邮箱。",
+	"resendMobileNumber": "验证码已重新发送到您的手机。",
+	"verifyEmail": "邮箱验证成功。",
+	"verifyMobileNumber": "手机号验证成功。",
+	"error": {
+		"notFound": "未找到验证信息。",
+		"otpNotMatch": "验证码不匹配。",
+		"userEmailVerified": "该邮箱已经验证过。",
+		"userMobileNumberVerified": "该手机号已经验证过。"
+	}
+}

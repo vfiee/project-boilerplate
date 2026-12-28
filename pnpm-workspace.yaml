@@ -1,0 +1,6 @@
+allowBuilds:
+  '@scarf/scarf': false
+  '@sentry-internal/node-cpu-profiler': true
+  '@swc/core': true
+  esbuild: true
+  msgpackr-extract: true

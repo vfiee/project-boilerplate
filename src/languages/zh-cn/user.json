@@ -1,0 +1,26 @@
+{
+	"list": "成功获取用户列表。",
+	"get": "成功获取用户详情。",
+	"create": "成功创建新用户。",
+	"updateStatus": "用户状态已更新为 {status}。",
+	"profile": "成功获取用户个人资料。",
+	"updateProfile": "用户个人资料更新成功。",
+	"uploadPhotoProfile": "个人照片上传请求成功。",
+	"updatePhotoProfile": "个人照片上传成功。",
+	"deleteSelf": "用户删除成功。",
+	"updateMobileNumber": "手机号码更新成功。",
+	"updateClaimUsername": "用户名认领成功。",
+	"error": {
+		"mobileNumberExist": "该手机号码已存在。",
+		"emailExist": "该电子邮件已存在。",
+		"blocked": "该用户已被封禁。",
+		"deleted": "该用户已被删除。",
+		"inactive": "该用户处于非活动状态。",
+		"mobileNumberNotAllowed": "该手机号码不被允许。",
+		"blockedInvalid": "无效的封禁状态。",
+		"notFound": "抱歉，我们找不到您请求的用户。",
+		"statusInvalid": "无效的用户状态。",
+		"usernameExist": "该用户名已被使用。",
+		"emailNotVerified": "电子邮件未验证。"
+	}
+}

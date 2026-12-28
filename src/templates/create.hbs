@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<title>Account Created - {{homeName}}</title>
+	<style>
+		body {
+			font-family: Arial, sans-serif;
+			color: #222;
+		}
+
+		.container {
+			max-width: 600px;
+			margin: 0 auto;
+			padding: 24px;
+			background: #f9f9f9;
+			border-radius: 8px;
+		}
+
+		p {
+			line-height: 1.7;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="container">
+		<h2>Hi {{name}},</h2>
+		<p>Your account has been created for <strong>{{homeName}}</strong>.</p>
+		<p>Email: <strong>{{email}}</strong></p>
+		<p>Password: <strong>{{password}}</strong></p>
+		<p>Password Expiry: {{passwordExpiredAt}}</p>
+		<p>Support: <a href="mailto:{{supportEmail}}">{{supportEmail}}</a></p>
+		<p>Visit: <a href="{{homeUrl}}">{{homeUrl}}</a></p>
+		<p style="margin-top:32px;">By: {{homeName}}</p>
+	</div>
+</body>
+
+</html>

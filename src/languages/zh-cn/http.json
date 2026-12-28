@@ -1,0 +1,61 @@
+{
+	"success": {
+		"ok": "成功",
+		"created": "已创建",
+		"accepted": "已接受",
+		"noContent": "无内容"
+	},
+	"redirection": {
+		"movePermanently": "永久移动",
+		"found": "已找到",
+		"notModified": "未修改",
+		"temporaryRedirect": "临时重定向",
+		"permanentRedirect": "永久重定向"
+	},
+	"clientError": {
+		"badRequest": "错误请求",
+		"unauthorized": "未授权",
+		"forbidden": "禁止访问",
+		"notFound": "未找到",
+		"methodNotAllowed": "方法不允许",
+		"notAcceptable": "不可接受",
+		"payloadToLarge": "请求体过大",
+		"uriToLarge": "URI 过长",
+		"unsupportedMediaType": "不支持的媒体类型",
+		"unprocessableEntity": "无法处理的实体",
+		"tooManyRequest": "请求过多",
+		"requestTimeOut": "请求超时"
+	},
+	"serverError": {
+		"internalServerError": "服务器内部错误",
+		"notImplemented": "未实现",
+		"badGateway": "网关错误",
+		"serviceUnavailable": "服务不可用",
+		"gatewayTimeout": "网关超时"
+	},
+	"200": "成功",
+	"201": "已创建",
+	"202": "已接受",
+	"204": "无内容",
+	"301": "永久移动",
+	"302": "已找到",
+	"304": "未修改",
+	"307": "临时重定向",
+	"308": "永久重定向",
+	"400": "错误请求",
+	"401": "未授权",
+	"403": "禁止访问",
+	"404": "未找到",
+	"405": "方法不允许",
+	"406": "不可接受",
+	"413": "请求体过大",
+	"414": "URI 过长",
+	"415": "不支持的媒体类型",
+	"422": "无法处理的实体",
+	"429": "请求过多",
+	"500": "服务器内部错误",
+	"501": "未实现",
+	"502": "网关错误",
+	"503": "服务不可用",
+	"504": "网关超时"
+}

@@ -1,0 +1,8 @@
+{
+	"error": {
+		"validationDto": "提供的数据不符合验证标准。",
+		"mimeInvalid": "文件的 MIME 类型无效。",
+		"requiredParseFirst": "请先解析数据。",
+		"required": "此字段为必填项，不能为空。"
+	}
+}
