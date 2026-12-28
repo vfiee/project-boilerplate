@@ -15,17 +15,20 @@ COPY apps/gateway/package.json ./apps/gateway/package.json
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile
 
-# Stage 2: Build application
+# Stage 2: Build application and selected microservice entrypoint
 FROM deps AS builder
+ARG SERVICE=gateway
 COPY . .
-RUN pnpm build
+RUN pnpm build && \
+    npx tsc --outDir /app/dist-svc --module commonjs --target es2022 --experimentalDecorators --emitDecoratorMetadata --esModuleInterop --skipLibCheck --moduleResolution node --baseUrl . "apps/${SERVICE}/src/main.ts"
 
 # Stage 3: Minimal production runtime
 FROM node:22-alpine AS runner
 ARG SERVICE=gateway
+ARG PORT=7002
 ENV NODE_ENV=production \
     SERVICE=${SERVICE} \
-    PORT=7002
+    PORT=${PORT}
 
 WORKDIR /app
 RUN corepack enable
@@ -39,14 +42,14 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
     pnpm store prune && \
     rm -rf /root/.local/share/pnpm
 
-COPY --from=builder --chown=node:node /app/dist ./dist
+COPY --from=builder --chown=node:node /app/dist-svc ./dist-svc
 COPY --from=builder --chown=node:node /app/src/templates ./src/templates
 COPY --from=builder --chown=node:node /app/src/languages ./src/languages
 
 USER node
-EXPOSE 7002
+EXPOSE ${PORT}
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD wget -qO- "http://127.0.0.1:${PORT}/health/live" || exit 1
 
-CMD ["node", "dist/main.js"]
+CMD ["sh", "-c", "node dist-svc/apps/${SERVICE}/src/main.js"]

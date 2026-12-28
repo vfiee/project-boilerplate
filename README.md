@@ -1,6 +1,6 @@
 # NestJS Microservices Boilerplate
 
-基于 **NestJS 11 + TypeScript + pnpm Workspace** 的通用后端微服务模板，参考 `ZhongDeAspirePlatform` 的分层设计思想，采用 **RabbitMQ（跨服务事件总线）+ Redis（缓存/会话/分布式锁/限流）+ MongoDB（副本集）**。
+基于 **NestJS 12 + `@nestjs/platform-node`（直跑 `node:http`）+ TypeScript + pnpm Workspace** 的通用后端微服务模板，参考 `ZhongDeAspirePlatform` 的分层设计思想，采用 **RabbitMQ（跨服务事件总线）+ Redis（缓存/会话/分布式锁/限流）+ MongoDB（副本集）**。
 
 ## 架构总览
 
@@ -50,23 +50,36 @@ nestjs-boilerplate/
 - **完整 4 层路由挂载**：`system`（含 `/system/health`）、`public`、`shared`、`admin`。
 - **精简克制**：已移除原模板中的业务与冗余模块（`bible`、`version`、`hello`、`country`、`verification`、`setting`、`password-history`），并保证用户/认证/改密/重置密码主链路闭环。
 
+## 端口与服务表
+
+| 服务 | 默认端口 | 健康检查 |
+|---|---|---|
+| `gateway` | `7002` | `GET /health/live` & `/health/ready` |
+| `identity-service` | `7003` | `GET /system/health/live` & `/system/health/ready` |
+| `audit-service` | `7004` | `GET /audit/health` |
+| `infra-service` | `7005` | `GET /infra/health` |
+| `demo-service` | `7006` | `GET /demo/health` |
+
 ## 快速开始
 
 ```powershell
-# 1. 复制环境变量
+# 1. 复制环境变量（.env 已被 Git 忽略）
 cp .env.example .env
 
-# 2. 启动基础依赖（MongoDB 副本集 / Redis / RabbitMQ / JWKS）
+# 2. 启动基础依赖（MongoDB 副本集 / Redis / RabbitMQ / JWKS，无额外 mongo-init 容器）
 docker compose up -d
 
 # 3. 安装依赖
 pnpm install
 
-# 4. 开发 / 校验 / 构建 / 测试
-pnpm dev
+# 4. 启动全部 5 个微服务（或使用 dev:gateway / dev:identity 等单独启动）
+pnpm dev:all
+
+# 5. 校验 / 构建 / Vitest（100% 覆盖率门禁）/ E2E
 pnpm typecheck
 pnpm build
-pnpm test
+pnpm test:cov
+pnpm test:e2e
 pnpm lint
 ```
 

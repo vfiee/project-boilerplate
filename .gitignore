@@ -49,10 +49,6 @@ lerna-debug.log*
 
 # environment
 .env*
-!.env
-!.env-local
-!.env.release
-!.env.production
 !.env.example
 config.yaml
 config.yml

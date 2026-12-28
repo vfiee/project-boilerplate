@@ -1,6 +1,18 @@
 import { Injectable } from "@nestjs/common"
-import { AES, enc, mode, pad } from "crypto-js"
+import { createCipheriv, createDecipheriv, createHash } from "crypto"
 import { IHelperEncryptionService } from "src/common/helper/interfaces/helper.encryption-service.interface"
+
+function deriveKey(key: string): Buffer {
+	return createHash("sha256").update(key, "utf8").digest()
+}
+
+function deriveIv(iv: string): Buffer {
+	const raw = Buffer.from(iv, "utf8")
+	if (raw.length === 16) return raw
+	const buf = Buffer.alloc(16)
+	raw.copy(buf, 0, 0, Math.min(raw.length, 16))
+	return buf
+}
 
 @Injectable()
 export class HelperEncryptionService implements IHelperEncryptionService {
@@ -23,14 +35,16 @@ export class HelperEncryptionService implements IHelperEncryptionService {
 		key: string,
 		iv: string
 	): string {
-		const cIv = enc.Utf8.parse(iv)
-		const cipher = AES.encrypt(JSON.stringify(data), key, {
-			mode: mode.CBC,
-			padding: pad.Pkcs7,
-			iv: cIv
-		})
-
-		return cipher.toString()
+		const cipher = createCipheriv(
+			"aes-256-cbc",
+			deriveKey(key),
+			deriveIv(iv)
+		)
+		const encrypted = Buffer.concat([
+			cipher.update(JSON.stringify(data), "utf8"),
+			cipher.final()
+		])
+		return encrypted.toString("base64")
 	}
 
 	aes256Decrypt<T = Record<string, any>>(
@@ -38,14 +52,16 @@ export class HelperEncryptionService implements IHelperEncryptionService {
 		key: string,
 		iv: string
 	): T {
-		const cIv = enc.Utf8.parse(iv)
-		const cipher = AES.decrypt(encrypted, key, {
-			mode: mode.CBC,
-			padding: pad.Pkcs7,
-			iv: cIv
-		})
-
-		return JSON.parse(cipher.toString(enc.Utf8))
+		const decipher = createDecipheriv(
+			"aes-256-cbc",
+			deriveKey(key),
+			deriveIv(iv)
+		)
+		const decrypted = Buffer.concat([
+			decipher.update(Buffer.from(encrypted, "base64")),
+			decipher.final()
+		])
+		return JSON.parse(decrypted.toString("utf8"))
 	}
 
 	aes256Compare(aes1: string, aes2: string): boolean {

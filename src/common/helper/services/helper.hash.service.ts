@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import { compareSync, genSaltSync, hashSync } from "bcryptjs"
-import { SHA256, enc } from "crypto-js"
+import { createHash } from "crypto"
 import { IHelperHashService } from "src/common/helper/interfaces/helper.hash-service.interface"
 
 @Injectable()
@@ -17,8 +17,8 @@ export class HelperHashService implements IHelperHashService {
 		return compareSync(passwordString, passwordHashed)
 	}
 
-	sha256(string: string): string {
-		return SHA256(string).toString(enc.Hex)
+	sha256(value: string): string {
+		return createHash("sha256").update(value, "utf8").digest("hex")
 	}
 
 	sha256Compare(hashOne: string, hashTwo: string): boolean {
