@@ -3,8 +3,6 @@ import { ApiKeyModule } from "@app/modules/api-key/api-key.module"
 import { ApiKeyAdminController } from "@app/modules/api-key/controllers/api-key.admin.controller"
 import { AuthModule } from "@app/modules/auth/auth.module"
 import { AuthAdminController } from "@app/modules/auth/controllers/auth.admin.controller"
-import { MailModule } from "@boilerplate/infra-core"
-import { StorageModule } from "@boilerplate/infra-core"
 import { RoleAdminController } from "@app/modules/role/controllers/role.admin.controller"
 import { RoleModule } from "@app/modules/role/role.module"
 import { SessionModule } from "@app/modules/session/session.module"
@@ -25,9 +23,7 @@ import { Module } from "@nestjs/common"
 	exports: [],
 	imports: [
 		UserModule,
-		MailModule,
 		AuthModule,
-		StorageModule,
 		SessionModule,
 		ActivityModule,
 		ApiKeyModule,

@@ -15,7 +15,7 @@ import {
 } from "src/common/database/interfaces/database.interface"
 import { AuthSignUpRequestDto } from "src/modules/auth/dtos/request/auth.sign-up.request.dto"
 import { IAuthPassword } from "src/modules/auth/interfaces/auth.interface"
-import { StorageFileDto } from "@boilerplate/infra-core"
+import { StorageFileDto } from "src/modules/user/dtos/storage/storage-file.dto"
 import { UserCreateRequestDto } from "src/modules/user/dtos/request/user.create.request.dto"
 import { UserUpdateClaimUsernameRequestDto } from "src/modules/user/dtos/request/user.update-claim-username.dto"
 import { UserUpdateMobileNumberRequestDto } from "src/modules/user/dtos/request/user.update-mobile-number.request.dto"

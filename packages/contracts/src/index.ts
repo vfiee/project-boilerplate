@@ -76,3 +76,29 @@ export interface IApiResponse<T = unknown> {
 	data?: T
 	traceId?: string
 }
+
+export enum ENUM_SEND_EMAIL_PROCESS {
+	CHANGE_PASSWORD = "CHANGE_PASSWORD",
+	TEMPORARY_PASSWORD = "TEMPORARY_PASSWORD",
+	WELCOME = "WELCOME",
+	CREATE = "CREATE",
+	RESET_PASSWORD = "RESET_PASSWORD",
+	VERIFICATION = "VERIFICATION",
+	EMAIL_VERIFIED = "EMAIL_VERIFIED",
+	MOBILE_NUMBER_VERIFIED = "MOBILE_NUMBER_VERIFIED"
+}
+
+export interface IStoragePresignPutInput {
+	key: string
+	size: number
+	contentType: string
+	expiresInSeconds?: number
+}
+
+export interface IStoragePresignPutResult {
+	presignUrl: string
+	key: string
+	expiredIn: number
+	mime: string
+	extension: string
+}

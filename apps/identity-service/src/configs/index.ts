@@ -1,21 +1,16 @@
 import AppConfig from "src/configs/app.config"
 import AuthConfig from "src/configs/auth.config"
 import DatabaseConfig from "src/configs/database.config"
-import HelperConfig from "src/configs/helper.config"
-import UserConfig from "src/configs/user.config"
-import MiddlewareConfig from "src/configs/middleware.config"
-import DocConfig from "src/configs/doc.config"
-import MessageConfig from "src/configs/message.config"
-import RedisConfig from "src/configs/redis.config"
 import DebugConfig from "src/configs/debug.config"
-import ResetPasswordConfig from "src/configs/reset-password.config"
+import DocConfig from "src/configs/doc.config"
+import HelperConfig from "src/configs/helper.config"
 import HomeConfig from "src/configs/home.config"
+import MessageConfig from "src/configs/message.config"
+import MiddlewareConfig from "src/configs/middleware.config"
+import RedisConfig from "src/configs/redis.config"
+import ResetPasswordConfig from "src/configs/reset-password.config"
 import SessionConfig from "src/configs/session.config"
-import {
-	mailConfig as MailConfig,
-	messagingConfig as MessagingConfig,
-	storageConfig as StorageConfig
-} from "@boilerplate/infra-core"
+import UserConfig from "src/configs/user.config"
 
 export default [
 	AppConfig,
@@ -30,8 +25,5 @@ export default [
 	DebugConfig,
 	ResetPasswordConfig,
 	HomeConfig,
-	SessionConfig,
-	StorageConfig,
-	MailConfig,
-	MessagingConfig
+	SessionConfig
 ]

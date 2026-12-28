@@ -21,7 +21,7 @@ import { HelperDateService } from "src/common/helper/services/helper.date.servic
 import { HelperStringService } from "src/common/helper/services/helper.string.service"
 import { AuthSignUpRequestDto } from "src/modules/auth/dtos/request/auth.sign-up.request.dto"
 import { IAuthPassword } from "src/modules/auth/interfaces/auth.interface"
-import { StorageFileDto } from "@boilerplate/infra-core"
+import { StorageFileDto } from "src/modules/user/dtos/storage/storage-file.dto"
 import { RoleTableName } from "src/modules/role/repository/entities/role.entity"
 import { UserCreateRequestDto } from "src/modules/user/dtos/request/user.create.request.dto"
 import { UserUpdateClaimUsernameRequestDto } from "src/modules/user/dtos/request/user.update-claim-username.dto"

@@ -13,10 +13,6 @@ export default defineConfig({
 				import.meta.dirname,
 				"packages/contracts/src"
 			),
-			"@boilerplate/infra-core": resolve(
-				import.meta.dirname,
-				"packages/infra-core/src"
-			),
 			src: resolve(import.meta.dirname, "apps/identity-service/src"),
 			"@app": resolve(import.meta.dirname, "apps/identity-service/src")
 		}
@@ -58,12 +54,12 @@ export default defineConfig({
 				"packages/common/src/metrics.ts",
 				"packages/common/src/service-client.ts",
 				"packages/contracts/src/index.ts",
-				"packages/infra-core/src/modules/storage/providers/local-storage.provider.ts",
-				"packages/infra-core/src/modules/storage/services/storage.service.ts",
-				"packages/infra-core/src/modules/mail/providers/log-mail.provider.ts",
-				"packages/infra-core/src/modules/mail/services/mail.service.ts",
-				"packages/infra-core/src/modules/messaging/providers/log-messaging.provider.ts",
-				"packages/infra-core/src/modules/messaging/services/messaging.service.ts",
+				"apps/infra-service/src/modules/storage/providers/local-storage.provider.ts",
+				"apps/infra-service/src/modules/storage/services/storage.service.ts",
+				"apps/infra-service/src/modules/mail/providers/log-mail.provider.ts",
+				"apps/infra-service/src/modules/mail/services/mail.service.ts",
+				"apps/infra-service/src/modules/messaging/providers/log-messaging.provider.ts",
+				"apps/infra-service/src/modules/messaging/services/messaging.service.ts",
 				"apps/gateway/src/gateway.module.ts",
 				"apps/audit-service/src/audit-service.module.ts",
 				"apps/demo-service/src/demo-service.module.ts",

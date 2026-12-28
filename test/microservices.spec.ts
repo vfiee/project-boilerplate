@@ -441,12 +441,28 @@ describe("packages/common & microservices (100% coverage)", () => {
 		expect(gwHealth.live().status).toBe("ok")
 		expect(gwHealth.ready().routes).toHaveLength(4)
 
-		const infraHealth = new InfraHealthController()
+		const mockStorage = {
+			presignPutItem: vi.fn().mockResolvedValue({
+				presignUrl: "http://127.0.0.1:7005/assets/avatars/u1.png",
+				key: "avatars/u1.png",
+				expiredIn: 900,
+				mime: "image/png",
+				extension: "png"
+			})
+		}
+		const infraHealth = new InfraHealthController(mockStorage as any)
 		expect(infraHealth.health().modules).toEqual([
 			"storage",
 			"mail",
 			"messaging"
 		])
+		await expect(
+			infraHealth.presignPut({
+				key: "avatars/u1.png",
+				size: 1024,
+				contentType: "image/png"
+			})
+		).resolves.toMatchObject({ key: "avatars/u1.png" })
 
 		const auditSvc = new AuditService()
 		const auditCtrl = new AuditController(auditSvc)

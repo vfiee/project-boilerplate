@@ -11,7 +11,6 @@ FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/common/package.json ./packages/common/package.json
 COPY packages/contracts/package.json ./packages/contracts/package.json
-COPY packages/infra-core/package.json ./packages/infra-core/package.json
 COPY apps/gateway/package.json ./apps/gateway/package.json
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile
@@ -39,7 +38,6 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/common/package.json ./packages/common/package.json
 COPY packages/contracts/package.json ./packages/contracts/package.json
-COPY packages/infra-core/package.json ./packages/infra-core/package.json
 COPY apps/gateway/package.json ./apps/gateway/package.json
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
     pnpm install --prod --frozen-lockfile --ignore-scripts && \
@@ -48,7 +46,7 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
 
 COPY --from=builder --chown=node:node /app/dist-svc ./dist-svc
 COPY --from=builder --chown=node:node /app/scripts/runtime-paths.js ./dist-svc/runtime-paths.js
-COPY --from=builder --chown=node:node /app/packages/infra-core/src/templates ./packages/infra-core/src/templates
+COPY --from=builder --chown=node:node /app/apps/infra-service/src/templates ./apps/infra-service/src/templates
 COPY --from=builder --chown=node:node /app/apps/identity-service/src/languages ./apps/identity-service/src/languages
 
 USER node

@@ -17,7 +17,7 @@
 				"outDir": "dist"
 			},
 			{
-				"include": "../../../packages/infra-core/src/templates/*",
+				"include": "../../infra-service/src/templates/*",
 				"outDir": "dist/templates"
 			}
 		],

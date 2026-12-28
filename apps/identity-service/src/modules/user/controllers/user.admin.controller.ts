@@ -2,8 +2,8 @@ import { ENUM_FILE_MIME_IMAGE } from "@app/common/file/enums/file.enum"
 import { IFile } from "@app/common/file/interfaces/file.interface"
 import { FileRequiredPipe } from "@app/common/file/pipes/file.required.pipe"
 import { FileTypePipe } from "@app/common/file/pipes/file.type.pipe"
-import { StoragePresignResponseDto } from "@boilerplate/infra-core"
-import { StorageService } from "@boilerplate/infra-core"
+import { ServiceClient } from "@boilerplate/common"
+import { StoragePresignResponseDto } from "@app/modules/user/dtos/storage/storage-presign.response.dto"
 import { UserSharedUploadPhotoProfileDoc } from "@app/modules/user/docs/user.shared.doc"
 import { UserCheckMobileNumberRequestDto } from "@app/modules/user/dtos/request/user.check-mobile-number.dto"
 import {
@@ -118,7 +118,6 @@ export class UserAdminController {
 		private readonly roleService: RoleService,
 		private readonly authService: AuthService,
 		private readonly userService: UserService,
-		private readonly storageService: StorageService,
 		private readonly activityService: ActivityService,
 		private readonly messageService: MessageService,
 		private readonly sessionService: SessionService
@@ -537,12 +536,20 @@ export class UserAdminController {
 			}
 		)
 
-		const presign: StoragePresignResponseDto =
-			await this.storageService.presignPutItem({
-				key: randomFilename,
-				size,
-				contentType: mime
-			})
+		const infraClient = new ServiceClient(
+			process.env.INFRA_SERVICE_URL || "http://127.0.0.1:7005"
+		)
+		const presign: StoragePresignResponseDto = await infraClient.request(
+			"/infra/storage/presign-put",
+			{
+				method: "POST",
+				body: {
+					key: randomFilename,
+					size,
+					contentType: mime
+				}
+			}
+		)
 
 		return {
 			data: presign

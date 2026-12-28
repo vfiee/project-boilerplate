@@ -29,4 +29,15 @@ describe("infra-service e2e", () => {
 		expect(res.body.service).toBe("infra-service")
 		expect(res.body.modules).toEqual(["storage", "mail", "messaging"])
 	})
+
+	it("POST /infra/storage/presign-put returns presigned upload info", async () => {
+		const res = await request(app.getHttpServer())
+			.post("/infra/storage/presign-put")
+			.send({ key: "avatars/u1.png", size: 1024, contentType: "image/png" })
+			.expect(201)
+		expect(res.body.key).toBe("avatars/u1.png")
+		expect(res.body.mime).toBe("image/png")
+		expect(res.body.extension).toBe("png")
+		expect(res.body.presignUrl).toContain("avatars/u1.png")
+	})
 })

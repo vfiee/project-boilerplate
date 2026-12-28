@@ -1,14 +1,19 @@
-import { SERVICE_NAMES } from "@boilerplate/contracts"
 import {
-	MailModule,
-	MessagingModule,
-	StorageModule
-} from "@boilerplate/infra-core"
-import { Controller, Get, Module } from "@nestjs/common"
+	IStoragePresignPutInput,
+	IStoragePresignPutResult,
+	SERVICE_NAMES
+} from "@boilerplate/contracts"
+import { Body, Controller, Get, Module, Post } from "@nestjs/common"
 import { ConfigModule } from "@nestjs/config"
+import { MailModule } from "./modules/mail/mail.module"
+import { MessagingModule } from "./modules/messaging/messaging.module"
+import { StorageService } from "./modules/storage/services/storage.service"
+import { StorageModule } from "./modules/storage/storage.module"
 
 @Controller("infra")
 export class InfraHealthController {
+	constructor(private readonly storageService: StorageService) {}
+
 	@Get("health")
 	health() {
 		return {
@@ -16,6 +21,13 @@ export class InfraHealthController {
 			service: SERVICE_NAMES.INFRA,
 			modules: ["storage", "mail", "messaging"]
 		}
+	}
+
+	@Post("storage/presign-put")
+	presignPut(
+		@Body() body: IStoragePresignPutInput
+	): Promise<IStoragePresignPutResult> {
+		return this.storageService.presignPutItem(body)
 	}
 }
 

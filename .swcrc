@@ -11,8 +11,6 @@
 			"@boilerplate/common/*": ["packages/common/src/*"],
 			"@boilerplate/contracts": ["packages/contracts/src/index.ts"],
 			"@boilerplate/contracts/*": ["packages/contracts/src/*"],
-			"@boilerplate/infra-core": ["packages/infra-core/src/index.ts"],
-			"@boilerplate/infra-core/*": ["packages/infra-core/src/*"],
 			"@app/*": ["apps/identity-service/src/*"],
 			"src/*": ["apps/identity-service/src/*"]
 		},

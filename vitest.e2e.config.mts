@@ -13,10 +13,6 @@ export default defineConfig({
 				import.meta.dirname,
 				"packages/contracts/src"
 			),
-			"@boilerplate/infra-core": resolve(
-				import.meta.dirname,
-				"packages/infra-core/src"
-			),
 			src: resolve(import.meta.dirname, "apps/identity-service/src"),
 			"@app": resolve(import.meta.dirname, "apps/identity-service/src")
 		}

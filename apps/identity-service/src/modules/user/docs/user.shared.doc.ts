@@ -6,8 +6,8 @@ import {
 	DocResponse
 } from "src/common/doc/decorators/doc.decorator"
 import { ENUM_DOC_REQUEST_BODY_TYPE } from "src/common/doc/enums/doc.enum"
-import { StoragePresignRequestDto } from "@boilerplate/infra-core"
-import { StoragePresignResponseDto } from "@boilerplate/infra-core"
+import { StoragePresignRequestDto } from "src/modules/user/dtos/storage/storage-presign.request.dto"
+import { StoragePresignResponseDto } from "src/modules/user/dtos/storage/storage-presign.response.dto"
 import { UserUpdateProfileRequestDto } from "src/modules/user/dtos/request/user.update-profile.dto"
 import { UserProfileResponseDto } from "src/modules/user/dtos/response/user.profile.response.dto"
 
