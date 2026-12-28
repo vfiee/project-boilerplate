@@ -15,12 +15,11 @@ COPY apps/gateway/package.json ./apps/gateway/package.json
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile
 
-# Stage 2: Build application and selected microservice entrypoint
+# Stage 2: Build application and all workspace services/packages
 FROM deps AS builder
 ARG SERVICE=gateway
 COPY . .
-RUN pnpm build && \
-    npx tsc --outDir /app/dist-svc --module commonjs --target es2022 --experimentalDecorators --emitDecoratorMetadata --esModuleInterop --skipLibCheck --moduleResolution node --baseUrl . "apps/${SERVICE}/src/main.ts"
+RUN npx tsc -p tsconfig.docker.json
 
 # Stage 3: Minimal production runtime
 FROM node:22-alpine AS runner

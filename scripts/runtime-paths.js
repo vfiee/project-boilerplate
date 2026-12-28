@@ -4,6 +4,7 @@ const path = require("path")
 
 const root = __dirname
 const aliases = {
+	"package.json": path.join(root, "..", "package.json"),
 	"@boilerplate/common": path.join(root, "packages/common/src"),
 	"@boilerplate/contracts": path.join(root, "packages/contracts/src"),
 	"@app/": path.join(root, "apps/identity-service/src") + path.sep,
