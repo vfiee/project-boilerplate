@@ -1,6 +1,6 @@
 {
 	"collection": "@nestjs/schematics",
-	"sourceRoot": "src",
+	"sourceRoot": "apps/identity-service/src",
 	"compilerOptions": {
 		"builder": {
 			"type": "swc",
@@ -17,8 +17,8 @@
 				"outDir": "dist"
 			},
 			{
-				"include": "**/**/templates/*",
-				"outDir": "dist"
+				"include": "../../../packages/infra-core/src/templates/*",
+				"outDir": "dist/templates"
 			}
 		],
 		"deleteOutDir": true,

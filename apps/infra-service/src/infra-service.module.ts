@@ -1,9 +1,11 @@
 import { SERVICE_NAMES } from "@boilerplate/contracts"
+import {
+	MailModule,
+	MessagingModule,
+	StorageModule
+} from "@boilerplate/infra-core"
 import { Controller, Get, Module } from "@nestjs/common"
 import { ConfigModule } from "@nestjs/config"
-import { StorageModule } from "../../../src/modules/storage/storage.module"
-import { MailModule } from "../../../src/modules/mail/mail.module"
-import { MessagingModule } from "../../../src/modules/messaging/messaging.module"
 
 @Controller("infra")
 export class InfraHealthController {

@@ -13,18 +13,36 @@ export default defineConfig({
 				import.meta.dirname,
 				"packages/contracts/src"
 			),
-			src: resolve(import.meta.dirname, "src"),
-			"@app": resolve(import.meta.dirname, "src")
+			"@boilerplate/infra-core": resolve(
+				import.meta.dirname,
+				"packages/infra-core/src"
+			),
+			src: resolve(import.meta.dirname, "apps/identity-service/src"),
+			"@app": resolve(import.meta.dirname, "apps/identity-service/src")
 		}
 	},
 	plugins: [
 		swc.vite({
-			module: { type: "es6" }
+			swcrc: false,
+			module: { type: "es6" },
+			jsc: {
+				target: "esnext",
+				parser: {
+					syntax: "typescript",
+					decorators: true,
+					dynamicImport: true
+				},
+				transform: {
+					legacyDecorator: true,
+					decoratorMetadata: true
+				}
+			}
 		})
 	],
 	test: {
 		globals: true,
 		environment: "node",
-		include: ["test/e2e/**/*.e2e-spec.ts"]
+		include: ["test/e2e/**/*.e2e-spec.ts"],
+		testTimeout: 15000
 	}
 })

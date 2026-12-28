@@ -13,13 +13,30 @@ export default defineConfig({
 				import.meta.dirname,
 				"packages/contracts/src"
 			),
-			src: resolve(import.meta.dirname, "src"),
-			"@app": resolve(import.meta.dirname, "src")
+			"@boilerplate/infra-core": resolve(
+				import.meta.dirname,
+				"packages/infra-core/src"
+			),
+			src: resolve(import.meta.dirname, "apps/identity-service/src"),
+			"@app": resolve(import.meta.dirname, "apps/identity-service/src")
 		}
 	},
 	plugins: [
 		swc.vite({
-			module: { type: "es6" }
+			swcrc: false,
+			module: { type: "es6" },
+			jsc: {
+				target: "esnext",
+				parser: {
+					syntax: "typescript",
+					decorators: true,
+					dynamicImport: true
+				},
+				transform: {
+					legacyDecorator: true,
+					decoratorMetadata: true
+				}
+			}
 		})
 	],
 	test: {
@@ -41,18 +58,18 @@ export default defineConfig({
 				"packages/common/src/metrics.ts",
 				"packages/common/src/service-client.ts",
 				"packages/contracts/src/index.ts",
+				"packages/infra-core/src/modules/storage/providers/local-storage.provider.ts",
+				"packages/infra-core/src/modules/storage/services/storage.service.ts",
+				"packages/infra-core/src/modules/mail/providers/log-mail.provider.ts",
+				"packages/infra-core/src/modules/mail/services/mail.service.ts",
+				"packages/infra-core/src/modules/messaging/providers/log-messaging.provider.ts",
+				"packages/infra-core/src/modules/messaging/services/messaging.service.ts",
 				"apps/gateway/src/gateway.module.ts",
 				"apps/audit-service/src/audit-service.module.ts",
 				"apps/demo-service/src/demo-service.module.ts",
 				"apps/infra-service/src/infra-service.module.ts",
-				"src/modules/storage/providers/local-storage.provider.ts",
-				"src/modules/storage/services/storage.service.ts",
-				"src/modules/mail/providers/log-mail.provider.ts",
-				"src/modules/mail/services/mail.service.ts",
-				"src/modules/messaging/providers/log-messaging.provider.ts",
-				"src/modules/messaging/services/messaging.service.ts",
-				"src/modules/policy/guards/policy.role.guard.ts",
-				"src/modules/policy/guards/policy.ability.guard.ts"
+				"apps/identity-service/src/modules/policy/guards/policy.role.guard.ts",
+				"apps/identity-service/src/modules/policy/guards/policy.ability.guard.ts"
 			],
 			thresholds: {
 				lines: 100,

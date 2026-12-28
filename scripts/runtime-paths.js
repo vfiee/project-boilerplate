@@ -6,8 +6,9 @@ const root = __dirname
 const aliases = {
 	"@boilerplate/common": path.join(root, "packages/common/src"),
 	"@boilerplate/contracts": path.join(root, "packages/contracts/src"),
-	"@app/": path.join(root, "src") + path.sep,
-	"src/": path.join(root, "src") + path.sep
+	"@boilerplate/infra-core": path.join(root, "packages/infra-core/src"),
+	"@app/": path.join(root, "apps/identity-service/src") + path.sep,
+	"src/": path.join(root, "apps/identity-service/src") + path.sep
 }
 
 const originalResolve = Module._resolveFilename

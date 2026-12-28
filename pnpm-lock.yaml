@@ -463,6 +463,8 @@ importers:
 
   packages/contracts: {}
 
+  packages/infra-core: {}
+
 packages:
 
   '@angular-devkit/core@19.2.24':

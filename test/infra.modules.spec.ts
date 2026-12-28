@@ -3,12 +3,12 @@ import { mkdtempSync, rmSync } from "fs"
 import { tmpdir } from "os"
 import { join } from "path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { LocalStorageProvider } from "src/modules/storage/providers/local-storage.provider"
-import { StorageService } from "src/modules/storage/services/storage.service"
-import { LogMailProvider } from "src/modules/mail/providers/log-mail.provider"
-import { MailService } from "src/modules/mail/services/mail.service"
-import { LogMessagingProvider } from "src/modules/messaging/providers/log-messaging.provider"
-import { MessagingService } from "src/modules/messaging/services/messaging.service"
+import { LocalStorageProvider } from "@boilerplate/infra-core"
+import { StorageService } from "@boilerplate/infra-core"
+import { LogMailProvider } from "@boilerplate/infra-core"
+import { MailService } from "@boilerplate/infra-core"
+import { LogMessagingProvider } from "@boilerplate/infra-core"
+import { MessagingService } from "@boilerplate/infra-core"
 
 describe("Generic infrastructure modules (100% coverage)", () => {
 	let tempDir: string

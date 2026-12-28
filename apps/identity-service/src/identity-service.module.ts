@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common"
-import { AppModule } from "../../../src/app/app.module"
+import { AppModule } from "./app/app.module"
 
 /**
  * Identity & RBAC microservice entrypoint.
