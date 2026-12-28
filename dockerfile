@@ -39,9 +39,7 @@ COPY packages/common/package.json ./packages/common/package.json
 COPY packages/contracts/package.json ./packages/contracts/package.json
 COPY apps/gateway/package.json ./apps/gateway/package.json
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
-    pnpm install --prod --frozen-lockfile --ignore-scripts && \
-    pnpm store prune && \
-    rm -rf /root/.local/share/pnpm
+    pnpm install --prod --frozen-lockfile --ignore-scripts
 
 COPY --from=builder --chown=node:node /app/dist-svc ./dist-svc
 COPY --from=builder --chown=node:node /app/scripts/runtime-paths.js ./dist-svc/runtime-paths.js
