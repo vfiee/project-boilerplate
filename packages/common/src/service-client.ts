@@ -1,4 +1,9 @@
-import { CONTEXT_HEADERS, type SupportedLanguage } from "../../contracts/src"
+import {
+	CONTEXT_HEADERS,
+	DEFAULT_LANGUAGE,
+	type SupportedLanguage
+} from "../../contracts/src"
+import { translateCommon } from "./i18n"
 import { normalizeBaseUrl } from "./utils"
 
 export interface IServiceRequestOptions {
@@ -85,7 +90,7 @@ export class ServiceClient {
 			}
 
 			throw new Error(
-				`ServiceClient request failed: ${response.status} ${method} ${normalizedPath}`
+				`${translateCommon("serviceRequestFailed", options.lang ?? DEFAULT_LANGUAGE)}: ${response.status} ${method} ${normalizedPath}`
 			)
 		}
 

@@ -18,7 +18,11 @@ export const COMMON_MESSAGES: Record<
 		invalidBearerToken: "无效的访问令牌",
 		invalidInternalKey: "无效的内部服务密钥",
 		badGateway: "上游服务不可用",
-		gatewayTimeout: "上游服务响应超时"
+		gatewayTimeout: "上游服务响应超时",
+		serviceRequestFailed: "跨服务请求失败",
+		invalidStorageKey: "无效的存储路径键",
+		lockAcquireFailed: "获取分布式锁失败",
+		missingRequiredEnv: "缺少必需的环境变量"
 	},
 	en: {
 		internalError: "Internal server error",
@@ -30,7 +34,11 @@ export const COMMON_MESSAGES: Record<
 		invalidBearerToken: "Invalid bearer token",
 		invalidInternalKey: "Invalid internal service key",
 		badGateway: "Bad Gateway: upstream service unavailable",
-		gatewayTimeout: "Gateway Timeout: upstream service timed out"
+		gatewayTimeout: "Gateway Timeout: upstream service timed out",
+		serviceRequestFailed: "ServiceClient request failed",
+		invalidStorageKey: "Invalid storage key",
+		lockAcquireFailed: "Failed to acquire lock for key",
+		missingRequiredEnv: "Missing required environment variables"
 	}
 }
 

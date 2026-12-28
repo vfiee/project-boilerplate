@@ -88,10 +88,10 @@ describe("Generic infrastructure modules (100% coverage)", () => {
 
 		// Path traversal & invalid key guards
 		await expect(storage.upload({ key: "", body: "x" })).rejects.toThrow(
-			/Invalid storage key/
+			/无效的存储路径键/
 		)
 		await expect(storage.upload({ key: "a\0b", body: "x" })).rejects.toThrow(
-			/Invalid storage key/
+			/无效的存储路径键/
 		)
 		await expect(
 			storage.upload({ key: "../../escape.txt", body: "x" })

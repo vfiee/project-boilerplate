@@ -1,3 +1,5 @@
+import { DEFAULT_LANGUAGE } from "../../contracts/src"
+import { translateCommon } from "./i18n"
 import { generateTraceId } from "./utils"
 
 export interface IDistributedLock {
@@ -62,7 +64,9 @@ export class InMemoryDistributedLock implements IDistributedLock {
 	): Promise<T> {
 		const token = await this.acquire(key, ttlMs)
 		if (!token) {
-			throw new Error(`Failed to acquire lock for key: ${key}`)
+			throw new Error(
+				`${translateCommon("lockAcquireFailed", DEFAULT_LANGUAGE)}: ${key}`
+			)
 		}
 		try {
 			return await fn()
@@ -96,7 +100,9 @@ export class RedisDistributedLock implements IDistributedLock {
 	): Promise<T> {
 		const token = await this.acquire(key, ttlMs)
 		if (!token) {
-			throw new Error(`Failed to acquire lock for key: ${key}`)
+			throw new Error(
+				`${translateCommon("lockAcquireFailed", DEFAULT_LANGUAGE)}: ${key}`
+			)
 		}
 		try {
 			return await fn()

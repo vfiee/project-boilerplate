@@ -1,3 +1,6 @@
+import { DEFAULT_LANGUAGE } from "../../contracts/src"
+import { translateCommon } from "./i18n"
+
 export function validateRequiredEnv(
 	serviceName: string,
 	requiredKeys: string[],
@@ -9,7 +12,7 @@ export function validateRequiredEnv(
 	})
 	if (missing.length > 0) {
 		throw new Error(
-			`[${serviceName}] Missing required environment variables: ${missing.join(", ")}`
+			`[${serviceName}] ${translateCommon("missingRequiredEnv", DEFAULT_LANGUAGE)}: ${missing.join(", ")}`
 		)
 	}
 }

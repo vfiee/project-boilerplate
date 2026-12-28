@@ -121,7 +121,7 @@ describe("packages/common & microservices (100% coverage)", () => {
 		)
 		await lock.acquire("k3", 1000)
 		await expect(lock.withLock("k3", 1000, async () => "nope")).rejects.toThrow(
-			/Failed to acquire lock/
+			/获取分布式锁失败/
 		)
 	})
 
@@ -186,7 +186,7 @@ describe("packages/common & microservices (100% coverage)", () => {
 		await redisLock.acquire("rk3", 1000)
 		await expect(
 			redisLock.withLock("rk3", 1000, async () => "no")
-		).rejects.toThrow(/Failed to acquire lock/)
+		).rejects.toThrow(/获取分布式锁失败/)
 
 		const idemSet = new Set<string>()
 		const redisIdem = new RedisIdempotencyStore({

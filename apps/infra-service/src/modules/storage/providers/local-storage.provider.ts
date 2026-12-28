@@ -1,3 +1,5 @@
+import { translateCommon } from "@boilerplate/common"
+import { DEFAULT_LANGUAGE } from "@boilerplate/contracts"
 import { Injectable } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import { access, mkdir, unlink, writeFile } from "fs/promises"
@@ -32,7 +34,7 @@ export class LocalStorageProvider implements IStorageProvider {
 		fullPath: string
 	} {
 		if (!key || key.includes("\0")) {
-			throw new Error("Invalid storage key")
+			throw new Error(translateCommon("invalidStorageKey", DEFAULT_LANGUAGE))
 		}
 		const normalizedKey = key.replace(/\\/g, "/").replace(/^\/+/, "")
 		const fullPath = resolve(this.baseDir, normalizedKey)
@@ -40,7 +42,9 @@ export class LocalStorageProvider implements IStorageProvider {
 			? this.baseDir
 			: `${this.baseDir}${sep}`
 		if (!fullPath.startsWith(allowedPrefix)) {
-			throw new Error(`Invalid storage key (path traversal): ${key}`)
+			throw new Error(
+				`${translateCommon("invalidStorageKey", DEFAULT_LANGUAGE)} (path traversal): ${key}`
+			)
 		}
 		return { normalizedKey, fullPath }
 	}

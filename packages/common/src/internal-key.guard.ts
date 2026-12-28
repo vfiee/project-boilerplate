@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common"
 import { createHash, timingSafeEqual } from "crypto"
 import { CONTEXT_HEADERS } from "../../contracts/src"
+import { getRequestLanguage, translateCommon } from "./i18n"
 
 /**
  * Constant-time comparison using SHA-256 digests so neither byte content
@@ -37,7 +38,9 @@ export class InternalKeyGuard implements CanActivate {
 			typeof providedKey !== "string" ||
 			!safeCompareSecret(providedKey, expectedKey)
 		) {
-			throw new ForbiddenException("Invalid internal service key")
+			throw new ForbiddenException(
+				translateCommon("invalidInternalKey", getRequestLanguage(request))
+			)
 		}
 
 		return true
