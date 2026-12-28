@@ -30,7 +30,7 @@ import { PolicyModule } from "src/modules/policy/policy.module"
 			load: configs,
 			isGlobal: true,
 			cache: true,
-			envFilePath: [".env-local"],
+			envFilePath: [".env", ".env-local"],
 			expandVariables: false
 		}),
 		MongooseModule.forRootAsync({

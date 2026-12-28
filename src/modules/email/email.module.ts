@@ -11,17 +11,21 @@ import { EmailService } from "src/modules/email/services/email.service"
 			imports: [ConfigModule],
 			inject: [ConfigService],
 			useFactory: (configService: ConfigService) => {
+				const smtp = configService.get("mail.smtp") || {}
 				const { host, port, secure, auth } =
 					configService.get("email.transport") || {}
-				const fromEmail = configService.get("email.fromEmail")
+				const fromEmail =
+					configService.get("email.fromEmail") ||
+					configService.get("mail.from") ||
+					"noreply@example.com"
 				return {
 					transport: {
-						host,
-						port,
-						secure,
+						host: host || smtp.host || "127.0.0.1",
+						port: port || smtp.port || 587,
+						secure: secure ?? smtp.secure ?? false,
 						auth: {
-							user: auth.user,
-							pass: auth.pass
+							user: auth?.user || smtp.user || "",
+							pass: auth?.pass || smtp.pass || ""
 						}
 					},
 					defaults: { from: fromEmail },

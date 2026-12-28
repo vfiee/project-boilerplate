@@ -85,6 +85,9 @@ export class AwsS3Service implements OnModuleInit, IAwsS3Service {
 	}
 
 	onModuleInit(): void {
+		if (!this.config?.public || !this.config?.private) {
+			return
+		}
 		this.config.public.client = new S3Client({
 			endpoint: this.config.public.baseUrl,
 			credentials: {
