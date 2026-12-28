@@ -29,6 +29,7 @@
 		"lint:fix": "vp lint --fix",
 		"check": "vp check",
 		"check:fix": "vp check --fix",
+		"verify": "pnpm check && pnpm typecheck && pnpm test:cov && pnpm test:e2e && pnpm build",
 		"prebuild": "rimraf dist",
 		"clean": "rimraf dist && rimraf node_modules && pnpm store prune",
 		"format": "vp fmt",

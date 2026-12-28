@@ -301,8 +301,20 @@ export class GatewayModule implements NestModule {
 	configure(consumer: MiddlewareConsumer) {
 		consumer
 			.apply(
-				(_req: any, _res: any, next: () => void) => {
-					gatewayMetrics.incrementRequests()
+				(_req: any, res: any, next: () => void) => {
+					res.setHeader?.("x-content-type-options", "nosniff")
+					res.setHeader?.("x-frame-options", "DENY")
+					res.setHeader?.("referrer-policy", "no-referrer")
+					gatewayMetrics.beginRequest()
+					let finished = false
+					const done = () => {
+						if (!finished) {
+							finished = true
+							gatewayMetrics.endRequest()
+						}
+					}
+					res.on?.("finish", done)
+					res.on?.("close", done)
 					next()
 				},
 				createGatewayAuthMiddleware(createJwtVerifierFromEnv()),

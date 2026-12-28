@@ -491,12 +491,35 @@ describe("packages/common & microservices (100% coverage)", () => {
 		const metricsMw = consumer.apply.mock.calls[0][0]
 		const beforeCount = gatewayMetrics.getRequestsTotal()
 		const mwNext = vi.fn()
-		metricsMw({}, {}, mwNext)
+		const handlers: Record<string, () => void> = {}
+		const mockRes = {
+			setHeader: vi.fn(),
+			on: (event: string, cb: () => void) => {
+				handlers[event] = cb
+			}
+		}
+		metricsMw({}, mockRes, mwNext)
 		expect(mwNext).toHaveBeenCalledTimes(1)
-		expect(gatewayMetrics.getRequestsTotal()).toBe(beforeCount + 1)
-		expect(new GatewayMetricsController().metrics()).toContain(
-			`http_requests_total{service="${SERVICE_NAMES.GATEWAY}"}`
+		expect(mockRes.setHeader).toHaveBeenCalledWith(
+			"x-content-type-options",
+			"nosniff"
 		)
+		expect(mockRes.setHeader).toHaveBeenCalledWith("x-frame-options", "DENY")
+		expect(mockRes.setHeader).toHaveBeenCalledWith(
+			"referrer-policy",
+			"no-referrer"
+		)
+		expect(gatewayMetrics.getRequestsTotal()).toBe(beforeCount + 1)
+		expect(gatewayMetrics.getRequestsInFlight()).toBe(1)
+		handlers.finish()
+		handlers.close()
+		expect(gatewayMetrics.getRequestsInFlight()).toBe(0)
+		expect(new GatewayMetricsController().metrics()).toContain(
+			`http_requests_in_flight{service="${SERVICE_NAMES.GATEWAY}"} 0`
+		)
+		// Also cover optional chaining when res has no setHeader/on
+		metricsMw({}, {}, vi.fn())
+		gatewayMetrics.endRequest()
 
 		const proxy = createGatewayProxyMiddleware(50)
 		const next = vi.fn()
@@ -622,9 +645,53 @@ describe("packages/common & microservices (100% coverage)", () => {
 
 		const registry = new MetricsRegistry()
 		expect(registry.getRequestsTotal()).toBe(0)
+		expect(registry.getRequestsInFlight()).toBe(0)
 		registry.incrementRequests()
+		registry.beginRequest()
+		expect(registry.getRequestsInFlight()).toBe(1)
+		registry.endRequest()
+		registry.endRequest()
+		expect(registry.getRequestsInFlight()).toBe(0)
 		const text = renderPrometheusMetrics(registry.snapshot("test-svc"))
-		expect(text).toContain('http_requests_total{service="test-svc"} 1')
+		expect(text).toContain('http_requests_total{service="test-svc"} 2')
+		expect(text).toContain('http_requests_in_flight{service="test-svc"} 0')
+
+		// ServiceClient resilience: traceId, 204 No Content, retry on 503 then ok
+		const origFetch = globalThis.fetch
+		try {
+			const mockFetch = vi
+				.fn()
+				.mockResolvedValueOnce(new Response(null, { status: 503 }))
+				.mockResolvedValueOnce(
+					new Response(JSON.stringify({ ok: true }), {
+						status: 200,
+						headers: { "content-type": "application/json" }
+					})
+				)
+				.mockResolvedValueOnce(new Response(null, { status: 204 }))
+			globalThis.fetch = mockFetch as any
+
+			const resilientClient = new ServiceClient("http://127.0.0.1:7005")
+			const okRes = await resilientClient.request<{ ok: boolean }>("/ping", {
+				traceId: "trace-abc",
+				retries: 1,
+				retryDelayMs: 1
+			})
+			expect(okRes).toEqual({ ok: true })
+			expect(mockFetch).toHaveBeenCalledTimes(2)
+			expect(
+				(mockFetch.mock.calls[0][1].headers as Record<string, string>)[
+					CONTEXT_HEADERS.TRACE_ID
+				]
+			).toBe("trace-abc")
+
+			const noContent = await resilientClient.request("/empty", {
+				method: "DELETE"
+			})
+			expect(noContent).toBeUndefined()
+		} finally {
+			globalThis.fetch = origFetch
+		}
 
 		// JWT verifier branches
 		expect(createJwtVerifierFromEnv({})).toBeUndefined()

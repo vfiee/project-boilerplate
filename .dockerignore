@@ -7,9 +7,12 @@
 .vscode
 node_modules
 dist
+dist-svc
 coverage
 uploads
 logs
+keys
+ci
 test
 docs
 *.md
@@ -17,4 +20,12 @@ docs
 !.env.example
 docker-compose*.yml
 dockerfile
-vitest*.config.ts
+vitest*.mts
+vite.config.ts
+.editorconfig
+.gitattributes
+.commitlintrc
+cspell.json
+scripts/build-docker.*
+scripts/dev-all.mjs
+scripts/gen-service.mjs

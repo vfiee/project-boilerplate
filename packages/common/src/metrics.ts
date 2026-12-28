@@ -5,17 +5,34 @@ export interface IMetricSample {
 	heapUsedBytes: number
 	heapTotalBytes: number
 	requestsTotal: number
+	requestsInFlight: number
 }
 
 export class MetricsRegistry {
 	private requestsTotal = 0
+	private requestsInFlight = 0
 
 	incrementRequests(): void {
 		this.requestsTotal += 1
 	}
 
+	beginRequest(): void {
+		this.requestsTotal += 1
+		this.requestsInFlight += 1
+	}
+
+	endRequest(): void {
+		if (this.requestsInFlight > 0) {
+			this.requestsInFlight -= 1
+		}
+	}
+
 	getRequestsTotal(): number {
 		return this.requestsTotal
+	}
+
+	getRequestsInFlight(): number {
+		return this.requestsInFlight
 	}
 
 	snapshot(serviceName: string): IMetricSample {
@@ -26,7 +43,8 @@ export class MetricsRegistry {
 			rssBytes: mem.rss,
 			heapUsedBytes: mem.heapUsed,
 			heapTotalBytes: mem.heapTotal,
-			requestsTotal: this.requestsTotal
+			requestsTotal: this.requestsTotal,
+			requestsInFlight: this.requestsInFlight
 		}
 	}
 }
@@ -49,6 +67,9 @@ export function renderPrometheusMetrics(sample: IMetricSample): string {
 		"# HELP http_requests_total Total HTTP requests observed.",
 		"# TYPE http_requests_total counter",
 		`http_requests_total{${label}} ${sample.requestsTotal}`,
+		"# HELP http_requests_in_flight Current in-flight HTTP requests.",
+		"# TYPE http_requests_in_flight gauge",
+		`http_requests_in_flight{${label}} ${sample.requestsInFlight}`,
 		""
 	].join("\n")
 }
