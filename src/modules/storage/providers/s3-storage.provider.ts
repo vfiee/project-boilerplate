@@ -24,10 +24,14 @@ export class S3StorageProvider implements IStorageProvider {
 	private readonly client: S3Client
 
 	constructor(private readonly configService: ConfigService) {
-		const region = this.configService.get<string>("storage.s3.region") || "us-east-1"
-		const endpoint = this.configService.get<string>("storage.s3.endpoint") || undefined
-		const accessKeyId = this.configService.get<string>("storage.s3.accessKeyId") || ""
-		const secretAccessKey = this.configService.get<string>("storage.s3.secretAccessKey") || ""
+		const region =
+			this.configService.get<string>("storage.s3.region") || "us-east-1"
+		const endpoint =
+			this.configService.get<string>("storage.s3.endpoint") || undefined
+		const accessKeyId =
+			this.configService.get<string>("storage.s3.accessKeyId") || ""
+		const secretAccessKey =
+			this.configService.get<string>("storage.s3.secretAccessKey") || ""
 
 		this.bucket = this.configService.get<string>("storage.s3.bucket") || ""
 		this.endpoint = endpoint

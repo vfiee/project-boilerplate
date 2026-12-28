@@ -25,7 +25,8 @@ describe("Generic infrastructure modules (100% coverage)", () => {
 		const config = {
 			get: (key: string) => {
 				if (key === "storage.local.rootDir") return tempDir
-				if (key === "storage.local.baseUrl") return "http://127.0.0.1:7005/assets"
+				if (key === "storage.local.baseUrl")
+					return "http://127.0.0.1:7005/assets"
 				return undefined
 			}
 		} as unknown as ConfigService

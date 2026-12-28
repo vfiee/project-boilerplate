@@ -90,7 +90,7 @@ export function UserAdminCreateDoc(): MethodDecorator {
 
 export function UserAdminUpdateStatusDoc(): MethodDecorator {
 	return applyDecorators(
-		Doc({summary: "更新用户状态"}),
+		Doc({ summary: "更新用户状态" }),
 		DocRequest({
 			params: UserDocParamsId,
 			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,

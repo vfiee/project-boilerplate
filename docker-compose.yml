@@ -66,8 +66,7 @@ services:
       - app-network
     healthcheck:
       test: >
-        mongosh --quiet --eval
-        'try { rs.status().ok } catch (e) { rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "mongo:27017", priority: 1 }] }).ok }'
+        mongosh --quiet --eval 'try { rs.status().ok } catch (e) { rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "mongo:27017", priority: 1 }] }).ok }'
       interval: 10s
       timeout: 5s
       retries: 5

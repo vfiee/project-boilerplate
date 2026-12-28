@@ -1,8 +1,8 @@
 {
 	"name": "nestjs-boilerplate",
 	"version": "0.0.1",
-	"description": "NestJS Backend Boilerplate",
 	"private": true,
+	"description": "NestJS Backend Boilerplate",
 	"license": "MIT",
 	"scripts": {
 		"start": "nest start",
@@ -23,12 +23,15 @@
 		"test:e2e": "vitest run --config vitest.e2e.config.mts",
 		"gen:service": "node scripts/gen-service.mjs",
 		"release": "bumpp --all -y",
-		"lint": "eslint",
+		"fmt": "vp fmt",
+		"fmt:check": "vp fmt --check",
+		"lint": "vp lint",
+		"lint:fix": "vp lint --fix",
+		"check": "vp check",
+		"check:fix": "vp check --fix",
 		"prebuild": "rimraf dist",
-		"lint:staged": "lint-staged",
-		"lint:fix": "eslint --fix",
 		"clean": "rimraf dist && rimraf node_modules && pnpm store prune",
-		"format": "prettier --write '{src,test}/**/*.{ts,json,yml,yaml}' && prettier --write '*.{ts,json,yml,yaml,mjs}'",
+		"format": "vp fmt",
 		"deadcode": "ts-prune --project tsconfig.json --unusedInModule --skip *.json",
 		"spell": "cspell lint --config cspell.json '{src,test}/**/*.ts' --color --gitignore --no-must-find-files --no-summary --no-progress || true",
 		"package:check": "npx npm-check-updates -i",
@@ -97,7 +100,6 @@
 	"devDependencies": {
 		"@commitlint/cli": "^19.8.0",
 		"@commitlint/config-conventional": "^19.8.0",
-		"@eslint/js": "^9.23.0",
 		"@nestjs/cli": "^11.0.5",
 		"@nestjs/schematics": "^11.0.2",
 		"@nestjs/testing": "12.0.0",
@@ -120,13 +122,8 @@
 		"@types/supertest": "^6.0.3",
 		"@types/uuid": "^10.0.0",
 		"@vitest/coverage-v8": "^5.1.2",
-		"@vyron/prettier-config": "^0.1.0",
 		"bumpp": "^10.1.1",
 		"cspell": "^8.18.1",
-		"eslint": "^9.23.0",
-		"eslint-config-prettier": "^10.1.1",
-		"lint-staged": "^15.5.0",
-		"prettier": "^3.5.3",
 		"rimraf": "^6.0.1",
 		"stop-only": "^3.4.2",
 		"supertest": "^7.1.0",
@@ -134,24 +131,15 @@
 		"ts-prune": "^0.10.3",
 		"tsconfig-paths": "^4.2.0",
 		"typescript": "^5.8.2",
-		"typescript-eslint": "^8.29.0",
 		"unplugin-swc": "^2.0.0",
+		"vite-plus": "^1.12.0",
 		"vitest": "^5.1.2"
 	},
-	"lint-staged": {
-		"**/*.ts": [
-			"eslint",
-			"stop-only --file"
-		],
-		"*.{json,yaml}": [
-			"prettier --write"
-		]
-	},
-	"packageManager": "pnpm@12.26.0",
 	"engines": {
+		"node": ">= 20.11.0",
 		"npm": "please-use-pnpm",
-		"yarn": "please-use-pnpm",
 		"pnpm": ">= 9.0.0",
-		"node": ">= 20.11.0"
-	}
+		"yarn": "please-use-pnpm"
+	},
+	"packageManager": "pnpm@12.26.0"
 }

@@ -19,9 +19,9 @@ import { RESPONSE_FILE_EXCEL_TYPE_META_KEY } from "src/common/response/constants
 import { IResponseFileExcel } from "src/common/response/interfaces/response.interface"
 
 @Injectable()
-export class ResponseFileExcelInterceptor
-	implements NestInterceptor<Promise<any>>
-{
+export class ResponseFileExcelInterceptor implements NestInterceptor<
+	Promise<any>
+> {
 	constructor(
 		private readonly reflector: Reflector,
 		private readonly fileService: FileService,

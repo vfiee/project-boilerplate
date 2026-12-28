@@ -21,7 +21,9 @@ export interface IMessageValidationImportErrorParam {
 	errors: ValidationError[]
 }
 
-export interface IMessageValidationImportError
-	extends Omit<IMessageValidationImportErrorParam, "error"> {
+export interface IMessageValidationImportError extends Omit<
+	IMessageValidationImportErrorParam,
+	"error"
+> {
 	errors: IMessageValidationError[]
 }

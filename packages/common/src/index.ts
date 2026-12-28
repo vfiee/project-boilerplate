@@ -8,4 +8,8 @@ export * from "./internal-key.guard"
 export * from "./metrics"
 export * from "./service-client"
 export * from "./utils"
-export { CONTEXT_HEADERS, EVENT_TOPICS, SERVICE_NAMES } from "../../contracts/src"
+export {
+	CONTEXT_HEADERS,
+	EVENT_TOPICS,
+	SERVICE_NAMES
+} from "../../contracts/src"

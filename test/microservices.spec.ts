@@ -1,4 +1,11 @@
-import { ArgumentsHost, ExecutionContext, ForbiddenException, HttpException, HttpStatus, UnauthorizedException } from "@nestjs/common"
+import {
+	ArgumentsHost,
+	ExecutionContext,
+	ForbiddenException,
+	HttpException,
+	HttpStatus,
+	UnauthorizedException
+} from "@nestjs/common"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import {
 	CONTEXT_HEADERS,
@@ -41,7 +48,10 @@ import {
 	matchGatewayRoute,
 	sanitizeInboundHeaders
 } from "../apps/gateway/src/gateway.module"
-import { AuditController, AuditService } from "../apps/audit-service/src/audit-service.module"
+import {
+	AuditController,
+	AuditService
+} from "../apps/audit-service/src/audit-service.module"
 import { DemoController } from "../apps/demo-service/src/demo-service.module"
 import { InfraHealthController } from "../apps/infra-service/src/infra-service.module"
 
@@ -75,7 +85,9 @@ describe("packages/common & microservices (100% coverage)", () => {
 
 	it("covers utils helpers", () => {
 		expect(generateTraceId()).toMatch(/^[0-9a-f-]{36}$/i)
-		expect(normalizeBaseUrl("http://localhost:7002///")).toBe("http://localhost:7002")
+		expect(normalizeBaseUrl("http://localhost:7002///")).toBe(
+			"http://localhost:7002"
+		)
 		expect(maskSecret("abcdef1234")).toBe("***1234")
 		expect(maskSecret("abc")).toBe("***")
 		expect(ensureArray("a")).toEqual(["a"])
@@ -83,8 +95,12 @@ describe("packages/common & microservices (100% coverage)", () => {
 	})
 
 	it("validates required env variables", () => {
-		expect(() => validateRequiredEnv("svc", ["FOO"], { FOO: "bar" })).not.toThrow()
-		expect(() => validateRequiredEnv("svc", ["FOO", "BAR"], { FOO: " " })).toThrow(/FOO, BAR/)
+		expect(() =>
+			validateRequiredEnv("svc", ["FOO"], { FOO: "bar" })
+		).not.toThrow()
+		expect(() =>
+			validateRequiredEnv("svc", ["FOO", "BAR"], { FOO: " " })
+		).toThrow(/FOO, BAR/)
 	})
 
 	it("covers InMemoryDistributedLock", async () => {
@@ -96,16 +112,22 @@ describe("packages/common & microservices (100% coverage)", () => {
 		await expect(lock.release("k1", token!)).resolves.toBe(true)
 		await expect(lock.release("k1", token!)).resolves.toBe(false)
 
-		await expect(lock.withLock("k2", 1000, async () => "ok")).resolves.toBe("ok")
+		await expect(lock.withLock("k2", 1000, async () => "ok")).resolves.toBe(
+			"ok"
+		)
 		await lock.acquire("k3", 1000)
-		await expect(lock.withLock("k3", 1000, async () => "nope")).rejects.toThrow(/Failed to acquire lock/)
+		await expect(lock.withLock("k3", 1000, async () => "nope")).rejects.toThrow(
+			/Failed to acquire lock/
+		)
 	})
 
 	it("covers InMemoryIdempotencyStore", async () => {
 		const store = new InMemoryIdempotencyStore()
 		await expect(store.has("e1")).resolves.toBe(false)
 		await expect(store.executeOnce("e1", 500, async () => 42)).resolves.toBe(42)
-		await expect(store.executeOnce("e1", 500, async () => 99)).resolves.toBeNull()
+		await expect(
+			store.executeOnce("e1", 500, async () => 99)
+		).resolves.toBeNull()
 
 		vi.spyOn(Date, "now").mockReturnValue(1000)
 		await store.set("expired", 10)
@@ -136,9 +158,13 @@ describe("packages/common & microservices (100% coverage)", () => {
 		await expect(redisLock.acquire("rk", 1000)).resolves.toBeNull()
 		await expect(redisLock.release("rk", "wrong")).resolves.toBe(false)
 		await expect(redisLock.release("rk", tok!)).resolves.toBe(true)
-		await expect(redisLock.withLock("rk2", 1000, async () => "done")).resolves.toBe("done")
+		await expect(
+			redisLock.withLock("rk2", 1000, async () => "done")
+		).resolves.toBe("done")
 		await redisLock.acquire("rk3", 1000)
-		await expect(redisLock.withLock("rk3", 1000, async () => "no")).rejects.toThrow(/Failed to acquire lock/)
+		await expect(
+			redisLock.withLock("rk3", 1000, async () => "no")
+		).rejects.toThrow(/Failed to acquire lock/)
 
 		const idemSet = new Set<string>()
 		const redisIdem = new RedisIdempotencyStore({
@@ -148,8 +174,12 @@ describe("packages/common & microservices (100% coverage)", () => {
 				return "OK"
 			}
 		})
-		await expect(redisIdem.executeOnce("ev1", 1000, async () => "first")).resolves.toBe("first")
-		await expect(redisIdem.executeOnce("ev1", 1000, async () => "second")).resolves.toBeNull()
+		await expect(
+			redisIdem.executeOnce("ev1", 1000, async () => "first")
+		).resolves.toBe("first")
+		await expect(
+			redisIdem.executeOnce("ev1", 1000, async () => "second")
+		).resolves.toBeNull()
 	})
 
 	it("covers EventBus, DLX naming, and EventBusModule.forRoot", async () => {
@@ -157,7 +187,10 @@ describe("packages/common & microservices (100% coverage)", () => {
 		expect(getDeadLetterQueueName("audit.recorded")).toBe("audit.recorded.dlq")
 
 		const logBus = new LogEventBusService()
-		const e1 = await logBus.publish(EVENT_TOPICS.AUDIT_RECORDED, { action: "A", resource: "R" })
+		const e1 = await logBus.publish(EVENT_TOPICS.AUDIT_RECORDED, {
+			action: "A",
+			resource: "R"
+		})
 		expect(e1.source).toBe(SERVICE_NAMES.DEMO)
 
 		const transportSend = vi.fn().mockResolvedValue(undefined)
@@ -165,21 +198,33 @@ describe("packages/common & microservices (100% coverage)", () => {
 			send: transportSend
 		})
 		expect(rmqBus.getConnectionUrl()).toBe("amqp://localhost:5672")
-		const e2 = await rmqBus.publish(EVENT_TOPICS.MAIL_SEND, { to: "a@b.com", subject: "hi" }, { source: SERVICE_NAMES.IDENTITY, traceId: "t-1" })
-		expect(e2.traceId).toBe("t-1")
-		expect(transportSend).toHaveBeenCalledWith(
+		const e2 = await rmqBus.publish(
 			EVENT_TOPICS.MAIL_SEND,
-			e2,
-			{ dlq: "mail.send.dlq", maxRetries: DEFAULT_RETRY_LIMIT }
+			{ to: "a@b.com", subject: "hi" },
+			{ source: SERVICE_NAMES.IDENTITY, traceId: "t-1" }
 		)
+		expect(e2.traceId).toBe("t-1")
+		expect(transportSend).toHaveBeenCalledWith(EVENT_TOPICS.MAIL_SEND, e2, {
+			dlq: "mail.send.dlq",
+			maxRetries: DEFAULT_RETRY_LIMIT
+		})
 		const rmqNoTransport = new RabbitMqEventBusService("amqp://localhost:5672")
-		await expect(rmqNoTransport.publish(EVENT_TOPICS.MAIL_SEND, { to: "a@b.com", subject: "hi" })).resolves.toBeDefined()
+		await expect(
+			rmqNoTransport.publish(EVENT_TOPICS.MAIL_SEND, {
+				to: "a@b.com",
+				subject: "hi"
+			})
+		).resolves.toBeDefined()
 
 		const modLog = EventBusModule.forRoot("")
-		expect((modLog.providers![0] as any).useFactory()).toBeInstanceOf(LogEventBusService)
+		expect((modLog.providers![0] as any).useFactory()).toBeInstanceOf(
+			LogEventBusService
+		)
 
 		const modRmq = EventBusModule.forRoot("amqp://localhost:5672")
-		expect((modRmq.providers![0] as any).useFactory()).toBeInstanceOf(RabbitMqEventBusService)
+		expect((modRmq.providers![0] as any).useFactory()).toBeInstanceOf(
+			RabbitMqEventBusService
+		)
 	})
 
 	it("covers InternalKeyGuard with constant-time comparison", () => {
@@ -189,36 +234,58 @@ describe("packages/common & microservices (100% coverage)", () => {
 
 		const guard = new InternalKeyGuard()
 		const ctx = (headers: Record<string, string>) =>
-			({ switchToHttp: () => ({ getRequest: () => ({ headers }) }) }) as unknown as ExecutionContext
+			({
+				switchToHttp: () => ({ getRequest: () => ({ headers }) })
+			}) as unknown as ExecutionContext
 
 		vi.stubEnv("INTERNAL_API_KEY", "")
 		expect(guard.canActivate(ctx({}))).toBe(true)
 
 		vi.stubEnv("INTERNAL_API_KEY", "secret-123")
-		expect(guard.canActivate(ctx({ [CONTEXT_HEADERS.INTERNAL_KEY]: "secret-123" }))).toBe(true)
-		expect(() => guard.canActivate(ctx({ [CONTEXT_HEADERS.INTERNAL_KEY]: "bad" }))).toThrow(ForbiddenException)
+		expect(
+			guard.canActivate(ctx({ [CONTEXT_HEADERS.INTERNAL_KEY]: "secret-123" }))
+		).toBe(true)
+		expect(() =>
+			guard.canActivate(ctx({ [CONTEXT_HEADERS.INTERNAL_KEY]: "bad" }))
+		).toThrow(ForbiddenException)
 	})
 
 	it("covers GlobalHttpExceptionFilter in dev, production, and headersSent", () => {
 		const filter = new GlobalHttpExceptionFilter()
 		const sentRes = { headersSent: true, status: vi.fn() }
 		filter.catch(new Error("ignored"), {
-			switchToHttp: () => ({ getRequest: () => ({}), getResponse: () => sentRes })
+			switchToHttp: () => ({
+				getRequest: () => ({}),
+				getResponse: () => sentRes
+			})
 		} as unknown as ArgumentsHost)
 		expect(sentRes.status).not.toHaveBeenCalled()
 
 		vi.stubEnv("NODE_ENV", "development")
-		const h1 = mockHost({ headers: { [CONTEXT_HEADERS.TRACE_ID]: "tr-1" }, method: "GET", url: "/x" })
+		const h1 = mockHost({
+			headers: { [CONTEXT_HEADERS.TRACE_ID]: "tr-1" },
+			method: "GET",
+			url: "/x"
+		})
 		filter.catch(new HttpException("plain", HttpStatus.BAD_REQUEST), h1.host)
 		expect(h1.res.statusCode).toBe(400)
 		expect(h1.res.body).toMatchObject({ message: "plain", traceId: "tr-1" })
 
 		const h2 = mockHost({ headers: {} })
-		filter.catch(new HttpException({ message: ["a", "b"], error: "Bad" }, HttpStatus.UNPROCESSABLE_ENTITY), h2.host)
+		filter.catch(
+			new HttpException(
+				{ message: ["a", "b"], error: "Bad" },
+				HttpStatus.UNPROCESSABLE_ENTITY
+			),
+			h2.host
+		)
 		expect(h2.res.body).toMatchObject({ message: "a; b", detail: "Bad" })
 
 		const h3 = mockHost({ headers: {} })
-		filter.catch(new HttpException({ message: "obj" }, HttpStatus.BAD_REQUEST), h3.host)
+		filter.catch(
+			new HttpException({ message: "obj" }, HttpStatus.BAD_REQUEST),
+			h3.host
+		)
 		expect(h3.res.body).toMatchObject({ message: "obj" })
 
 		const h4 = mockHost({ headers: {} })
@@ -226,7 +293,10 @@ describe("packages/common & microservices (100% coverage)", () => {
 		expect(h4.res.body).toMatchObject({ message: "Internal server error" })
 
 		const h4b = mockHost({ headers: {} })
-		filter.catch(new HttpException(123 as any, HttpStatus.BAD_REQUEST), h4b.host)
+		filter.catch(
+			new HttpException(123 as any, HttpStatus.BAD_REQUEST),
+			h4b.host
+		)
 		expect(h4b.res.body).toMatchObject({ message: "Internal server error" })
 
 		const h5 = mockHost({ headers: {} })
@@ -257,8 +327,15 @@ describe("packages/common & microservices (100% coverage)", () => {
 		expect(data).toEqual({ ok: true })
 		expect(fetchMock).toHaveBeenCalledTimes(1)
 
-		vi.spyOn(globalThis, "fetch").mockResolvedValueOnce({ ok: false, status: 502 } as Response)
-		await expect(client.request("/fail", { headers: { [CONTEXT_HEADERS.INTERNAL_KEY]: "override" } })).rejects.toThrow(/502/)
+		vi.spyOn(globalThis, "fetch").mockResolvedValueOnce({
+			ok: false,
+			status: 502
+		} as Response)
+		await expect(
+			client.request("/fail", {
+				headers: { [CONTEXT_HEADERS.INTERNAL_KEY]: "override" }
+			})
+		).rejects.toThrow(/502/)
 
 		vi.stubEnv("INTERNAL_API_KEY", "")
 		vi.spyOn(globalThis, "fetch").mockResolvedValueOnce({
@@ -275,21 +352,34 @@ describe("packages/common & microservices (100% coverage)", () => {
 			"/api/infra",
 			"/api/demo"
 		])
-		expect(matchGatewayRoute("/api/audit/records")?.service).toBe(SERVICE_NAMES.AUDIT)
+		expect(matchGatewayRoute("/api/audit/records")?.service).toBe(
+			SERVICE_NAMES.AUDIT
+		)
 		expect(matchGatewayRoute("/unknown")).toBeUndefined()
 		expect(isWhitelistedPath("/health/live")).toBe(true)
 		expect(isWhitelistedPath("/api/audit/records")).toBe(false)
-		expect(buildUpstreamUrl(GATEWAY_ROUTES[0], "/api/identity/auth/login")).toBe("http://127.0.0.1:7003/auth/login")
+		expect(
+			buildUpstreamUrl(GATEWAY_ROUTES[0], "/api/identity/auth/login")
+		).toBe("http://127.0.0.1:7003/auth/login")
 		vi.stubEnv("IDENTITY_SERVICE_URL", "http://identity-host:7003/")
-		expect(buildUpstreamUrl(GATEWAY_ROUTES[0], "/api/identity/auth/login")).toBe("http://identity-host:7003/auth/login")
+		expect(
+			buildUpstreamUrl(GATEWAY_ROUTES[0], "/api/identity/auth/login")
+		).toBe("http://identity-host:7003/auth/login")
 		vi.stubEnv("IDENTITY_SERVICE_URL", "")
-		expect(buildUpstreamUrl(GATEWAY_ROUTES[0], "/api/identity")).toBe("http://127.0.0.1:7003/")
-		expect(buildUpstreamUrl({ ...GATEWAY_ROUTES[0], prefix: "/x" }, "/xfoo")).toBe("http://127.0.0.1:7003/foo")
+		expect(buildUpstreamUrl(GATEWAY_ROUTES[0], "/api/identity")).toBe(
+			"http://127.0.0.1:7003/"
+		)
+		expect(
+			buildUpstreamUrl({ ...GATEWAY_ROUTES[0], prefix: "/x" }, "/xfoo")
+		).toBe("http://127.0.0.1:7003/foo")
 
 		vi.stubEnv("INTERNAL_API_KEY", "gw-key")
 		const mw = createGatewayAuthMiddleware()
 		const next1 = vi.fn()
-		const req1 = { originalUrl: "/health/live", headers: {} as Record<string, string> }
+		const req1 = {
+			originalUrl: "/health/live",
+			headers: {} as Record<string, string>
+		}
 		mw(req1, {}, next1)
 		expect(next1).toHaveBeenCalledWith()
 		expect(req1.headers[CONTEXT_HEADERS.INTERNAL_KEY]).toBe("gw-key")
@@ -299,12 +389,26 @@ describe("packages/common & microservices (100% coverage)", () => {
 		expect(next2.mock.calls[0][0]).toBeInstanceOf(UnauthorizedException)
 
 		const next3 = vi.fn()
-		mw({ url: "/api/audit/records?page=1", headers: { authorization: "Bearer valid.jwt" } }, {}, next3)
+		mw(
+			{
+				url: "/api/audit/records?page=1",
+				headers: { authorization: "Bearer valid.jwt" }
+			},
+			{},
+			next3
+		)
 		expect(next3).toHaveBeenCalledWith()
 
 		const next4 = vi.fn()
 		vi.stubEnv("INTERNAL_API_KEY", "")
-		mw({ url: "/api/audit/records", headers: { authorization: "Bearer valid.jwt" } }, {}, next4)
+		mw(
+			{
+				url: "/api/audit/records",
+				headers: { authorization: "Bearer valid.jwt" }
+			},
+			{},
+			next4
+		)
 		expect(next4).toHaveBeenCalledWith()
 
 		const next5 = vi.fn()
@@ -315,7 +419,10 @@ describe("packages/common & microservices (100% coverage)", () => {
 			if (token === "good") return { userId: "u-1", roles: ["ADMIN", "USER"] }
 			throw new Error("bad sig")
 		})
-		const reqGood = { url: "/api/audit/records", headers: { authorization: "Bearer good" } as Record<string, string> }
+		const reqGood = {
+			url: "/api/audit/records",
+			headers: { authorization: "Bearer good" } as Record<string, string>
+		}
 		const nextGood = vi.fn()
 		mwVerified(reqGood, {}, nextGood)
 		expect(nextGood).toHaveBeenCalledWith()
@@ -323,7 +430,11 @@ describe("packages/common & microservices (100% coverage)", () => {
 		expect(reqGood.headers[CONTEXT_HEADERS.USER_ROLES]).toBe("ADMIN,USER")
 
 		const nextBad = vi.fn()
-		mwVerified({ url: "/api/audit/records", headers: { authorization: "Bearer bad" } }, {}, nextBad)
+		mwVerified(
+			{ url: "/api/audit/records", headers: { authorization: "Bearer bad" } },
+			{},
+			nextBad
+		)
 		expect(nextBad.mock.calls[0][0]).toBeInstanceOf(UnauthorizedException)
 
 		const gwHealth = new GatewayHealthController()
@@ -331,7 +442,11 @@ describe("packages/common & microservices (100% coverage)", () => {
 		expect(gwHealth.ready().routes).toHaveLength(4)
 
 		const infraHealth = new InfraHealthController()
-		expect(infraHealth.health().modules).toEqual(["storage", "mail", "messaging"])
+		expect(infraHealth.health().modules).toEqual([
+			"storage",
+			"mail",
+			"messaging"
+		])
 
 		const auditSvc = new AuditService()
 		const auditCtrl = new AuditController(auditSvc)
@@ -383,7 +498,9 @@ describe("packages/common & microservices (100% coverage)", () => {
 			// intentionally never responds to trigger 504 timeout
 		})
 		await new Promise<void>(resolve => upstream.listen(0, "127.0.0.1", resolve))
-		await new Promise<void>(resolve => slowUpstream.listen(0, "127.0.0.1", resolve))
+		await new Promise<void>(resolve =>
+			slowUpstream.listen(0, "127.0.0.1", resolve)
+		)
 		const addr = upstream.address() as any
 		const slowAddr = slowUpstream.address() as any
 
@@ -448,7 +565,11 @@ describe("packages/common & microservices (100% coverage)", () => {
 			expect(resErr.statusCode).toBe(502)
 
 			// Upstream error when headers already sent
-			const resSent: any = { headersSent: true, setHeader: vi.fn(), end: vi.fn() }
+			const resSent: any = {
+				headersSent: true,
+				setHeader: vi.fn(),
+				end: vi.fn()
+			}
 			const reqSent = Readable.from([]) as any
 			reqSent.url = "/api/demo/demo/health"
 			reqSent.method = "GET"
@@ -501,7 +622,9 @@ describe("packages/common & microservices (100% coverage)", () => {
 		const hsVerifier = createJwtVerifierFromEnv({
 			GATEWAY_JWT_SECRET: "super-secret"
 		})!
-		expect(hsVerifier(sign({ sub: "u-1", roles: ["ADMIN"] }, "super-secret"))).toEqual({
+		expect(
+			hsVerifier(sign({ sub: "u-1", roles: ["ADMIN"] }, "super-secret"))
+		).toEqual({
 			userId: "u-1",
 			roles: ["ADMIN"]
 		})

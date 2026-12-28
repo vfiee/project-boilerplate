@@ -5,10 +5,12 @@ Middleware functions are functions that have access to the request object (req),
 The middleware is configured in `src/app/app.middleware.module.ts` and applied globally to all routes using the pattern `{*wildcard}`. The middleware is executed in the order they are applied.
 
 This documentation explains the features and usage of:
+
 - **App Middleware Module**: Located at `src/app/app.middleware.module.ts`
 - **Middleware Module**: Located at `src/app/middlewares/*.middleware.ts`
 
 # Table of Contents
+
 - [Overview](#overview)
 - [Table of Contents](#table-of-contents)
   - [Middleware Modules](#middleware-modules)
@@ -27,6 +29,7 @@ This documentation explains the features and usage of:
 All middleware is registered in the `AppMiddlewareModule` using the `configure` method:
 
 ### Request ID Middleware
+
 **File**: `src/app/middlewares/app.request-id.middleware.ts`
 
 Assigns a unique UUID to each incoming request, making it easier to track requests through logs and debugging.
@@ -34,16 +37,17 @@ Assigns a unique UUID to each incoming request, making it easier to track reques
 ```typescript
 @Injectable()
 export class AppRequestIdMiddleware implements NestMiddleware {
-    use(req: Request, _res: Response, next: NextFunction): void {
-        req.id = uuid();
-        next();
-    }
+	use(req: Request, _res: Response, next: NextFunction): void {
+		req.id = uuid()
+		next()
+	}
 }
 ```
 
 This middleware creates a UUID v4 for each request and attaches it to the request object, which can then be used by loggers and other components to correlate logs for a single request.
 
 ### Helmet Middleware
+
 **File**: `src/app/middlewares/app.helmet.middleware.ts`
 
 Secures the application by setting various HTTP headers to help protect against common web vulnerabilities like XSS attacks, content type sniffing, etc.
@@ -51,13 +55,14 @@ Secures the application by setting various HTTP headers to help protect against 
 ```typescript
 @Injectable()
 export class AppHelmetMiddleware implements NestMiddleware {
-    use(req: Request, res: Response, next: NextFunction): void {
-        helmet()(req, res, next);
-    }
+	use(req: Request, res: Response, next: NextFunction): void {
+		helmet()(req, res, next)
+	}
 }
 ```
 
 This middleware adds the following security headers by default:
+
 - Content-Security-Policy
 - X-DNS-Prefetch-Control
 - Expect-CT
@@ -75,9 +80,11 @@ This middleware adds the following security headers by default:
 - Cross-Origin-Embedder-Policy
 
 ### Body Parser Middleware
+
 **File**: `src/app/middlewares/app.body-parser.middleware.ts`
 
 Parses incoming request bodies in different formats:
+
 - `AppJsonBodyParserMiddleware` - Parses JSON requests
 - `AppTextBodyParserMiddleware` - Parses text requests
 - `AppRawBodyParserMiddleware` - Parses raw binary data
@@ -95,9 +102,11 @@ body: {
 ```
 
 ### CORS Middleware
+
 **File**: `src/app/middlewares/app.cors.middleware.ts`
 
 Enables Cross-Origin Resource Sharing (CORS) with configurable options:
+
 - Allowed origins
 - Allowed methods
 - Allowed headers
@@ -106,27 +115,29 @@ Enables Cross-Origin Resource Sharing (CORS) with configurable options:
 Configuration is managed through environment variables and defaults in `middleware.config.ts`.
 
 ### URL Version Middleware
+
 **File**: `src/app/middlewares/app.url-version.middleware.ts`
 
-Extracts API version information from the URL path and makes it available in the request object.
-This enables version-based routing throughout the application.
+Extracts API version information from the URL path and makes it available in the request object. This enables version-based routing throughout the application.
 
 ### Response Time Middleware
+
 **File**: `src/app/middlewares/app.response-time.middleware.ts`
 
 Measures and records the response time for each request, which helps with performance monitoring.
 
 ### Custom Language Middleware
+
 **File**: `src/app/middlewares/app.custom-language.middleware.ts`
 
-Detects and sets the preferred language for the request based on the `x-custom-lang` header.
-This enables i18n support throughout the application.
+Detects and sets the preferred language for the request based on the `x-custom-lang` header. This enables i18n support throughout the application.
 
 ## Global Guards and Filters
 
 In addition to middleware, the application uses global guards and filters:
 
 ### ThrottlerGuard
+
 Prevents abuse through rate limiting. Configuration is defined in `middleware.config.ts`:
 
 ```typescript

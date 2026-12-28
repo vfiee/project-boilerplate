@@ -28,8 +28,7 @@ This guide covers both standard installation and Docker-based setup of the ACK N
 
 ### Prerequisites
 
-Before starting, you need to install the following packages and tools.
-I recommend using the LTS versions for all tools and packages.
+Before starting, you need to install the following packages and tools. I recommend using the LTS versions for all tools and packages.
 
 > Always verify that the tools have been installed successfully.
 
@@ -76,6 +75,7 @@ cp .env.example .env
 ```
 
 When configuring your `.env` file, pay particular attention to:
+
 - The URL where you've hosted the `jwks.json` file
 - The `kid` (Key ID) values for both access token and refresh token
 - Database connection settings
@@ -151,21 +151,23 @@ Docker provides an easy way to set up the entire application environment with mi
 Before running with Docker, you need to complete two important steps:
 
 1. Generate JWT keys as described in the [Generate Keys](#generate-keys) section:
+
    ```bash
    yarn generate:keys
    ```
 
    When using Docker, there's no need to upload the JWKS file to an external server. The Docker setup includes a dedicated NGINX container that serves the JWKS file. After generating the keys, you should:
-   
+
    - Make sure the `jwks.json` file is in the `/keys` directory
    - In your `.env` file, set `AUTH_JWT_JWKS_URI` to `http://jwks-server:3011/.well-known/jwks.json` for internal container communication
    - From outside Docker, the JWKS file will be accessible at `http://localhost:3011/.well-known/jwks.json`
 
 2. Create and configure your environment file:
+
    ```bash
    cp .env.example .env
    ```
-   
+
    When editing your `.env` file for Docker usage, ensure that:
    - Database connections point to the Docker service names (e.g., `mongodb` instead of `localhost`)
    - Redis connections point to the Docker service name (e.g., `redis` instead of `localhost`)
@@ -185,6 +187,7 @@ docker-compose up -d
 ### Accessing the Application
 
 Once the containers are running, you can access:
+
 - The main application at `http://localhost:3000`
 - Swagger documentation at `http://localhost:3000/docs`
 - BullMQ board at `http://localhost:3010`

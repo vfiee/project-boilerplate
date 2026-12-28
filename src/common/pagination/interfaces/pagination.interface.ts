@@ -23,7 +23,6 @@ export interface IPaginationFilterDateBetweenOptions {
 	queryFieldEnd?: string
 }
 
-export interface IPaginationFilterEqualOptions
-	extends IPaginationFilterOptions {
+export interface IPaginationFilterEqualOptions extends IPaginationFilterOptions {
 	isNumber?: boolean
 }

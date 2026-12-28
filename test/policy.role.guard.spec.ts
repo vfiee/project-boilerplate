@@ -23,7 +23,9 @@ describe("PolicyRoleGuard (multi-role OR semantics, 100% coverage)", () => {
 
 	it("rejects when user or __user is missing", async () => {
 		vi.spyOn(reflector, "get").mockReturnValue([])
-		await expect(guard.canActivate(createMockContext({}))).rejects.toThrow(ForbiddenException)
+		await expect(guard.canActivate(createMockContext({}))).rejects.toThrow(
+			ForbiddenException
+		)
 	})
 
 	it("allows SUPER_ADMIN regardless of required roles", async () => {

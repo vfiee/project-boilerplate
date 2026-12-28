@@ -21,12 +21,16 @@ describe("DemoService E2E", () => {
 	})
 
 	it("GET /demo/health returns ok", async () => {
-		const res = await request(app.getHttpServer()).get("/demo/health").expect(200)
+		const res = await request(app.getHttpServer())
+			.get("/demo/health")
+			.expect(200)
 		expect(res.body).toEqual({ status: "ok", service: SERVICE_NAMES.DEMO })
 	})
 
 	it("GET /demo/ping-event publishes audit.recorded envelope", async () => {
-		const res = await request(app.getHttpServer()).get("/demo/ping-event").expect(200)
+		const res = await request(app.getHttpServer())
+			.get("/demo/ping-event")
+			.expect(200)
 		expect(res.body.topic).toBe(EVENT_TOPICS.AUDIT_RECORDED)
 		expect(res.body.source).toBe(SERVICE_NAMES.DEMO)
 		expect(res.body.eventId).toBeTruthy()

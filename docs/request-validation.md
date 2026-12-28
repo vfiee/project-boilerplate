@@ -5,6 +5,7 @@ Request validation is a critical part of any robust API, ensuring that incoming 
 The boilerplate uses [class-validator](https://github.com/typestack/class-validator) and [class-transformer](https://github.com/typestack/class-transformer) libraries to implement validation, with custom validators extending the basic functionality to handle complex business rules.
 
 This documentation explains the features and usage of:
+
 - **Request Module**: Located at `src/common/request`
 
 # Table of Contents
@@ -35,7 +36,7 @@ The request validation system in `/common/request` consists of several key compo
 The `/common/request/validations/` directory contains custom validators for complex validation scenarios:
 
 | Validator | Description | File Path |
-|-----------|-------------|------|
+| --- | --- | --- |
 | `@IsPassword()` | Validates password strength using HelperStringService | `request.is-password.validation.ts` |
 | `@IsCustomEmail()` | Validates emails with custom business rules | `request.custom-email.validation.ts` |
 | `@DateGreaterThan()` | Validates that a date is greater than another date | `request.date-greater-than.validation.ts` |
@@ -53,26 +54,24 @@ Example of custom validator implementation (IsPassword):
 @ValidatorConstraint({ async: true })
 @Injectable()
 export class IsPasswordConstraint implements ValidatorConstraintInterface {
-    constructor(protected readonly helperStringService: HelperStringService) {}
+	constructor(protected readonly helperStringService: HelperStringService) {}
 
-    validate(value: string): boolean {
-        return value
-            ? this.helperStringService.checkPasswordStrength(value)
-            : false;
-    }
+	validate(value: string): boolean {
+		return value ? this.helperStringService.checkPasswordStrength(value) : false
+	}
 }
 
 export function IsPassword(validationOptions?: ValidationOptions) {
-    return function (object: Record<string, any>, propertyName: string): void {
-        registerDecorator({
-            name: 'IsPassword',
-            target: object.constructor,
-            propertyName: propertyName,
-            options: validationOptions,
-            constraints: [],
-            validator: IsPasswordConstraint,
-        });
-    };
+	return function (object: Record<string, any>, propertyName: string): void {
+		registerDecorator({
+			name: "IsPassword",
+			target: object.constructor,
+			propertyName: propertyName,
+			options: validationOptions,
+			constraints: [],
+			validator: IsPasswordConstraint
+		})
+	}
 }
 ```
 
@@ -82,15 +81,15 @@ When validation fails, the `RequestValidationException` is thrown:
 
 ```typescript
 export class RequestValidationException extends Error {
-    readonly httpStatus: HttpStatus = HttpStatus.UNPROCESSABLE_ENTITY;
-    readonly statusCode: number = ENUM_REQUEST_STATUS_CODE_ERROR.VALIDATION;
-    readonly errors: ValidationError[];
+	readonly httpStatus: HttpStatus = HttpStatus.UNPROCESSABLE_ENTITY
+	readonly statusCode: number = ENUM_REQUEST_STATUS_CODE_ERROR.VALIDATION
+	readonly errors: ValidationError[]
 
-    constructor(errors: ValidationError[]) {
-        super('request.validation');
+	constructor(errors: ValidationError[]) {
+		super("request.validation")
 
-        this.errors = errors;
-    }
+		this.errors = errors
+	}
 }
 ```
 
@@ -105,13 +104,14 @@ The exception is caught by the `AppValidationFilter` in `src/app/filters/app.val
 
 The request timeout system in the `/common/request` directory includes:
 
-1. **RequestTimeout Decorator**: 
+1. **RequestTimeout Decorator**:
+
    ```typescript
    export function RequestTimeout(seconds: string): MethodDecorator {
-       return applyDecorators(
-           SetMetadata(REQUEST_CUSTOM_TIMEOUT_META_KEY, true),
-           SetMetadata(REQUEST_CUSTOM_TIMEOUT_VALUE_META_KEY, seconds)
-       );
+   	return applyDecorators(
+   		SetMetadata(REQUEST_CUSTOM_TIMEOUT_META_KEY, true),
+   		SetMetadata(REQUEST_CUSTOM_TIMEOUT_VALUE_META_KEY, seconds)
+   	)
    }
    ```
 
@@ -122,53 +122,53 @@ The request timeout system in the `/common/request` directory includes:
 ### Using Custom Validators
 
 ```typescript
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, MaxLength, MinLength } from 'class-validator';
-import { IsPassword } from 'src/common/request/validations/request.is-password.validation';
+import { ApiProperty } from "@nestjs/swagger"
+import { IsNotEmpty, MaxLength, MinLength } from "class-validator"
+import { IsPassword } from "src/common/request/validations/request.is-password.validation"
 
 export class UserCreateDto {
-    @ApiProperty({
-        description: 'User password',
-        example: 'Password123@@!',
-        required: true,
-    })
-    @IsNotEmpty()
-    @IsPassword()
-    @MinLength(8)
-    @MaxLength(50)
-    password: string;
+	@ApiProperty({
+		description: "User password",
+		example: "Password123@@!",
+		required: true
+	})
+	@IsNotEmpty()
+	@IsPassword()
+	@MinLength(8)
+	@MaxLength(50)
+	password: string
 }
 ```
 
 ### Setting Custom Timeout
 
 ```typescript
-import { Controller, Get } from '@nestjs/common';
-import { RequestTimeout } from 'src/common/request/decorators/request.decorator';
+import { Controller, Get } from "@nestjs/common"
+import { RequestTimeout } from "src/common/request/decorators/request.decorator"
 
-@Controller('users')
+@Controller("users")
 export class UserController {
-    @Get()
-    @RequestTimeout('30s')  // Sets a custom timeout of 30 seconds for this route
-    findAll() {
-        // This operation now has 30 seconds to complete
-        return this.userService.findAll();
-    }
+	@Get()
+	@RequestTimeout("30s") // Sets a custom timeout of 30 seconds for this route
+	findAll() {
+		// This operation now has 30 seconds to complete
+		return this.userService.findAll()
+	}
 }
 ```
 
 ### Using Required Pipe
 
 ```typescript
-import { Controller, Get, Param } from '@nestjs/common';
-import { RequestRequiredPipe } from 'src/common/request/pipes/request.required.pipe';
+import { Controller, Get, Param } from "@nestjs/common"
+import { RequestRequiredPipe } from "src/common/request/pipes/request.required.pipe"
 
-@Controller('users')
+@Controller("users")
 export class UserController {
-    @Get(':id')
-    findOne(@Param('id', RequestRequiredPipe) id: string) {
-        // The RequestRequiredPipe ensures that the id parameter is present
-        return this.userService.findOne(id);
-    }
+	@Get(":id")
+	findOne(@Param("id", RequestRequiredPipe) id: string) {
+		// The RequestRequiredPipe ensures that the id parameter is present
+		return this.userService.findOne(id)
+	}
 }
 ```

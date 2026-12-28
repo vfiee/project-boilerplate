@@ -49,7 +49,9 @@ export interface IDocResponseOptions<T = any> {
 	dto?: ClassConstructor<T>
 }
 
-export interface IDocResponseFileOptions
-	extends Omit<IDocResponseOptions, "dto" | "statusCode"> {
+export interface IDocResponseFileOptions extends Omit<
+	IDocResponseOptions,
+	"dto" | "statusCode"
+> {
 	fileType?: ENUM_FILE_MIME
 }

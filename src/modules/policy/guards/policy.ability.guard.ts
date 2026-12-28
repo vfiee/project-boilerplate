@@ -38,8 +38,7 @@ export class PolicyAbilityGuard implements CanActivate {
 
 		const { types = [] } = user
 		const activeRoles = (__user.roles ?? []).filter(r => r?.isActive !== false)
-		const roleTypes =
-			types.length > 0 ? types : activeRoles.map(r => r.type)
+		const roleTypes = types.length > 0 ? types : activeRoles.map(r => r.type)
 
 		if (roleTypes.includes(ENUM_POLICY_ROLE_TYPE.SUPER_ADMIN)) {
 			return true

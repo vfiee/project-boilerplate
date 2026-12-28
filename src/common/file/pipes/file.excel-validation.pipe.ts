@@ -9,9 +9,10 @@ import { ENUM_FILE_STATUS_CODE_ERROR } from "src/common/file/enums/file.status-c
 
 //! only for excel and use after FileParsePipe
 @Injectable()
-export class FileExcelValidationPipe<T, N = Record<string, any>>
-	implements PipeTransform
-{
+export class FileExcelValidationPipe<
+	T,
+	N = Record<string, any>
+> implements PipeTransform {
 	constructor(private readonly dto: any) {}
 
 	async transform(value: IFileRows<N>[]): Promise<IFileRows<T>[]> {

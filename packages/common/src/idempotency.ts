@@ -1,7 +1,11 @@
 export interface IIdempotencyStore {
 	has(key: string): Promise<boolean>
 	set(key: string, ttlMs: number): Promise<void>
-	executeOnce<T>(key: string, ttlMs: number, fn: () => Promise<T>): Promise<T | null>
+	executeOnce<T>(
+		key: string,
+		ttlMs: number,
+		fn: () => Promise<T>
+	): Promise<T | null>
 }
 
 export interface IRedisIdempotencyClient {

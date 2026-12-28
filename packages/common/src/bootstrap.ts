@@ -49,6 +49,8 @@ export async function bootstrapMicroservice(
 
 	const host = options.host ?? "0.0.0.0"
 	await app.listen(options.port, host)
-	logger.log(`${options.serviceName} listening on http://${host}:${options.port}`)
+	logger.log(
+		`${options.serviceName} listening on http://${host}:${options.port}`
+	)
 	return app
 }

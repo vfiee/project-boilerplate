@@ -95,7 +95,9 @@ export function buildUpstreamUrl(
 	route: IGatewayRouteRule,
 	requestPath: string
 ): string {
-	const base = normalizeBaseUrl(process.env[route.targetEnv] || route.defaultTarget)
+	const base = normalizeBaseUrl(
+		process.env[route.targetEnv] || route.defaultTarget
+	)
 	const stripped = requestPath.slice(route.prefix.length) || "/"
 	return `${base}${stripped.startsWith("/") ? stripped : `/${stripped}`}`
 }
@@ -286,7 +288,9 @@ export class GatewayMetricsController {
 	@Get()
 	@Header("content-type", "text/plain; version=0.0.4; charset=utf-8")
 	metrics(): string {
-		return renderPrometheusMetrics(gatewayMetrics.snapshot(SERVICE_NAMES.GATEWAY))
+		return renderPrometheusMetrics(
+			gatewayMetrics.snapshot(SERVICE_NAMES.GATEWAY)
+		)
 	}
 }
 

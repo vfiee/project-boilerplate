@@ -24,4 +24,6 @@ const content = readFileSync(mainPath, "utf8")
 writeFileSync(mainPath, content)
 
 console.log(`Created ${targetDir} (default port ${port}).`)
-console.log("Next: register it in packages/contracts/src/index.ts and apps/gateway/src/gateway.module.ts")
+console.log(
+	"Next: register it in packages/contracts/src/index.ts and apps/gateway/src/gateway.module.ts"
+)

@@ -3,12 +3,14 @@
 This document explains the background processing system in ACK NestJS Boilerplate, which uses BullMQ for job queuing and processing, particularly for SMS and email sending.
 
 This documentation explains the features and usage of:
+
 - **Worker Module**: Located at `src/worker/worker.module.ts`
 - **SMS Module**: Located at `src/modules/sms`
 - **Email Module**: Located at `src/modules/email`
 - **Session Module**: Located at `src/modules/session`
 
 # Table of Contents
+
 - [Overview](#overview)
 - [Table of Contents](#table-of-contents)
   - [BullMQ](#bullmq)
@@ -36,31 +38,31 @@ The BullMQ configuration is defined in the `CommonModule` through the `BullModul
 // /Users/ack/Development/repos/ack-nestjs-boilerplate/src/common/common.module.ts
 
 @Module({
-    // ...existing code...
-    imports: [
-        // ...existing code...
-        BullModule.forRootAsync({
-            imports: [ConfigModule],
-            inject: [ConfigService],
-            useFactory: (configService: ConfigService) => ({
-                connection: {
-                    host: configService.get<string>('redis.queue.host'),
-                    port: configService.get<number>('redis.queue.port'),
-                    username: configService.get<string>('redis.queue.username'),
-                    password: configService.get<string>('redis.queue.password'),
-                    tls: configService.get<any>('redis.queue.tls'),
-                },
-                defaultJobOptions: {
-                    backoff: {
-                        type: 'exponential',
-                        delay: 3000,
-                    },
-                    attempts: 3,
-                },
-            }),
-        }),
-        // ...existing code...
-    ],
+	// ...existing code...
+	imports: [
+		// ...existing code...
+		BullModule.forRootAsync({
+			imports: [ConfigModule],
+			inject: [ConfigService],
+			useFactory: (configService: ConfigService) => ({
+				connection: {
+					host: configService.get<string>("redis.queue.host"),
+					port: configService.get<number>("redis.queue.port"),
+					username: configService.get<string>("redis.queue.username"),
+					password: configService.get<string>("redis.queue.password"),
+					tls: configService.get<any>("redis.queue.tls")
+				},
+				defaultJobOptions: {
+					backoff: {
+						type: "exponential",
+						delay: 3000
+					},
+					attempts: 3
+				}
+			})
+		})
+		// ...existing code...
+	]
 })
 export class CommonModule {}
 ```
@@ -83,15 +85,15 @@ In the boilerplate, the queue registration is primarily done in the route module
 ```typescript
 // Example from routes.user.module.ts
 @Module({
-    imports: [
-        // ...other imports
-        BullModule.registerQueueAsync({
-            name: ENUM_WORKER_QUEUES.EMAIL_QUEUE,
-        }),
-        BullModule.registerQueueAsync({
-            name: ENUM_WORKER_QUEUES.SMS_QUEUE,
-        }),
-    ],
+	imports: [
+		// ...other imports
+		BullModule.registerQueueAsync({
+			name: ENUM_WORKER_QUEUES.EMAIL_QUEUE
+		}),
+		BullModule.registerQueueAsync({
+			name: ENUM_WORKER_QUEUES.SMS_QUEUE
+		})
+	]
 })
 export class RoutesUserModule {}
 ```
@@ -101,8 +103,8 @@ Similarly, processors are registered in the `WorkerModule`:
 ```typescript
 // src/worker/worker.module.ts
 @Module({
-    imports: [EmailModule, SessionModule, SmsModule],
-    providers: [EmailProcessor, SessionProcessor, SmsProcessor],
+	imports: [EmailModule, SessionModule, SmsModule],
+	providers: [EmailProcessor, SessionProcessor, SmsProcessor]
 })
 export class WorkerModule {}
 ```
@@ -111,9 +113,9 @@ Queue names are defined as enums to maintain consistency:
 
 ```typescript
 export enum ENUM_WORKER_QUEUES {
-    EMAIL_QUEUE = 'EMAIL_QUEUE',
-    SMS_QUEUE = 'SMS_QUEUE',
-    SESSION_QUEUE = 'SESSION_QUEUE',
+	EMAIL_QUEUE = "EMAIL_QUEUE",
+	SMS_QUEUE = "SMS_QUEUE",
+	SESSION_QUEUE = "SESSION_QUEUE"
 }
 ```
 
@@ -128,34 +130,40 @@ The SMS module handles queuing and processing of SMS messages, using AWS Pinpoin
 To add SMS jobs to the queue, you need to inject the BullMQ Queue into your service or controller using the `@InjectQueue` decorator from `@nestjs/bullmq`. Note that the SMS queue is registered in the route modules, not in the SMS module itself, as explained in the Queue Management section.
 
 ```typescript
-import { InjectQueue } from '@nestjs/bullmq';
-import { Injectable } from '@nestjs/common';
-import { Queue } from 'bullmq';
-import { ENUM_WORKER_QUEUES, ENUM_WORKER_PRIORITY } from 'src/worker/enums/worker.enum';
-import { ENUM_SEND_SMS_PROCESS } from 'src/modules/sms/enums/sms.enum';
-import { SmsSendRequestDto } from 'src/modules/sms/dtos/request/sms.send.request.dto';
-import { SmsVerificationRequestDto } from 'src/modules/sms/dtos/request/sms.verification.request.dto';
+import { InjectQueue } from "@nestjs/bullmq"
+import { Injectable } from "@nestjs/common"
+import { Queue } from "bullmq"
+import {
+	ENUM_WORKER_QUEUES,
+	ENUM_WORKER_PRIORITY
+} from "src/worker/enums/worker.enum"
+import { ENUM_SEND_SMS_PROCESS } from "src/modules/sms/enums/sms.enum"
+import { SmsSendRequestDto } from "src/modules/sms/dtos/request/sms.send.request.dto"
+import { SmsVerificationRequestDto } from "src/modules/sms/dtos/request/sms.verification.request.dto"
 
 @Injectable()
 export class YourService {
-    constructor(
-        @InjectQueue(ENUM_WORKER_QUEUES.SMS_QUEUE)
-        private readonly smsQueue: Queue
-    ) {}
+	constructor(
+		@InjectQueue(ENUM_WORKER_QUEUES.SMS_QUEUE)
+		private readonly smsQueue: Queue
+	) {}
 
-    async sendOtpVerification(userId: string, mobileNumber: string): Promise<void> {
-        // Add job to SMS queue
-        await this.smsQueue.add(
-            ENUM_SEND_SMS_PROCESS.VERIFICATION,
-            {
-                send,
-                data,
-            },
-            {
-                priority: ENUM_WORKER_PRIORITY.HIGH,
-            }
-        );
-    }
+	async sendOtpVerification(
+		userId: string,
+		mobileNumber: string
+	): Promise<void> {
+		// Add job to SMS queue
+		await this.smsQueue.add(
+			ENUM_SEND_SMS_PROCESS.VERIFICATION,
+			{
+				send,
+				data
+			},
+			{
+				priority: ENUM_WORKER_PRIORITY.HIGH
+			}
+		)
+	}
 }
 ```
 
@@ -170,8 +178,8 @@ In the current implementation, the SMS processor is registered in the `WorkerMod
 ```typescript
 // src/worker/worker.module.ts
 @Module({
-    imports: [EmailModule, SessionModule, SmsModule],
-    providers: [EmailProcessor, SessionProcessor, SmsProcessor],
+	imports: [EmailModule, SessionModule, SmsModule],
+	providers: [EmailProcessor, SessionProcessor, SmsProcessor]
 })
 export class WorkerModule {}
 ```
@@ -183,46 +191,46 @@ This architecture allows for a clean separation between the SMS service function
 The `SmsProcessor` class handles SMS jobs from the queue by extending the `WorkerHost` class:
 
 ```typescript
-import { Processor, WorkerHost } from '@nestjs/bullmq';
-import { Job } from 'bullmq';
-import { ENUM_SEND_SMS_PROCESS } from 'src/modules/sms/enums/sms.enum';
-import { SmsSendRequestDto } from 'src/modules/sms/dtos/request/sms.send.request.dto';
-import { SmsVerificationRequestDto } from 'src/modules/sms/dtos/request/sms.verification.request.dto';
-import { ISmsProcessor } from 'src/modules/sms/interfaces/sms.processor.interface';
-import { SmsService } from 'src/modules/sms/services/sms.service';
-import { ENUM_WORKER_QUEUES } from 'src/worker/enums/worker.enum';
+import { Processor, WorkerHost } from "@nestjs/bullmq"
+import { Job } from "bullmq"
+import { ENUM_SEND_SMS_PROCESS } from "src/modules/sms/enums/sms.enum"
+import { SmsSendRequestDto } from "src/modules/sms/dtos/request/sms.send.request.dto"
+import { SmsVerificationRequestDto } from "src/modules/sms/dtos/request/sms.verification.request.dto"
+import { ISmsProcessor } from "src/modules/sms/interfaces/sms.processor.interface"
+import { SmsService } from "src/modules/sms/services/sms.service"
+import { ENUM_WORKER_QUEUES } from "src/worker/enums/worker.enum"
 
 @Processor({
-    name: ENUM_WORKER_QUEUES.SMS_QUEUE,
+	name: ENUM_WORKER_QUEUES.SMS_QUEUE
 })
 export class SmsProcessor extends WorkerHost implements ISmsProcessor {
-    constructor(private readonly smsService: SmsService) {
-        super();
-    }
+	constructor(private readonly smsService: SmsService) {
+		super()
+	}
 
-    async process(job: Job<any>): Promise<any> {
-        try {
-            switch (job.name) {
-                case ENUM_SEND_SMS_PROCESS.VERIFICATION:
-                    await this.processOtpVerificationSms(
-                        job.data.send,
-                        job.data.data as SmsVerificationRequestDto
-                    );
-                    return;
-                default:
-                    return;
-            }
-        } catch (error: unknown) {
-            throw error;
-        }
-    }
+	async process(job: Job<any>): Promise<any> {
+		try {
+			switch (job.name) {
+				case ENUM_SEND_SMS_PROCESS.VERIFICATION:
+					await this.processOtpVerificationSms(
+						job.data.send,
+						job.data.data as SmsVerificationRequestDto
+					)
+					return
+				default:
+					return
+			}
+		} catch (error: unknown) {
+			throw error
+		}
+	}
 
-    async processOtpVerificationSms(
-        send: SmsSendRequestDto,
-        data: SmsVerificationRequestDto
-    ): Promise<void> {
-        await this.smsService.sendVerification(send, data);
-    }
+	async processOtpVerificationSms(
+		send: SmsSendRequestDto,
+		data: SmsVerificationRequestDto
+	): Promise<void> {
+		await this.smsService.sendVerification(send, data)
+	}
 }
 ```
 
@@ -265,34 +273,37 @@ The Email Module handles queuing and processing of email messages, providing a r
 To add email jobs to the queue, inject the BullMQ Queue into your service or controller using the `@InjectQueue` decorator. As described in the Queue Management section, the email queue is registered in the route modules, not in the Email module itself.
 
 ```typescript
-import { InjectQueue } from '@nestjs/bullmq';
-import { Injectable } from '@nestjs/common';
-import { Queue } from 'bullmq';
-import { ENUM_WORKER_QUEUES, ENUM_WORKER_PRIORITY } from 'src/worker/enums/worker.enum';
-import { ENUM_SEND_EMAIL_PROCESS } from 'src/modules/email/enums/email.enum';
-import { EmailSendDto } from 'src/modules/email/dtos/email.send.dto';
-import { EmailVerificationDto } from 'src/modules/email/dtos/email.verification.dto';
+import { InjectQueue } from "@nestjs/bullmq"
+import { Injectable } from "@nestjs/common"
+import { Queue } from "bullmq"
+import {
+	ENUM_WORKER_QUEUES,
+	ENUM_WORKER_PRIORITY
+} from "src/worker/enums/worker.enum"
+import { ENUM_SEND_EMAIL_PROCESS } from "src/modules/email/enums/email.enum"
+import { EmailSendDto } from "src/modules/email/dtos/email.send.dto"
+import { EmailVerificationDto } from "src/modules/email/dtos/email.verification.dto"
 
 @Injectable()
 export class YourService {
-    constructor(
-        @InjectQueue(ENUM_WORKER_QUEUES.EMAIL_QUEUE)
-        private readonly emailQueue: Queue
-    ) {}
+	constructor(
+		@InjectQueue(ENUM_WORKER_QUEUES.EMAIL_QUEUE)
+		private readonly emailQueue: Queue
+	) {}
 
-    async someFunction(email: string, name: string): Promise<void> {
-        // Add job to email queue
-        await this.emailQueue.add(
-            ENUM_SEND_EMAIL_PROCESS.VERIFICATION,
-            {
-                send,
-                data,
-            },
-            {
-                priority: ENUM_WORKER_PRIORITY.HIGH,
-            }
-        );
-    }
+	async someFunction(email: string, name: string): Promise<void> {
+		// Add job to email queue
+		await this.emailQueue.add(
+			ENUM_SEND_EMAIL_PROCESS.VERIFICATION,
+			{
+				send,
+				data
+			},
+			{
+				priority: ENUM_WORKER_PRIORITY.HIGH
+			}
+		)
+	}
 }
 ```
 
@@ -305,40 +316,40 @@ The `EmailProcessor` class handles email jobs from the queue:
 ```typescript
 @Processor(ENUM_WORKER_QUEUES.EMAIL_QUEUE)
 export class EmailProcessor extends WorkerHost {
-    constructor(
-        private readonly emailService: EmailService,
-        private readonly configService: ConfigService
-    ) {
-        super();
-    }
+	constructor(
+		private readonly emailService: EmailService,
+		private readonly configService: ConfigService
+	) {
+		super()
+	}
 
-    async process(job: Job<EmailWorkerDto, any, string>): Promise<void> {
-        try {
-            const jobName = job.name;
-            switch (jobName) {
-                case ENUM_SEND_EMAIL_PROCESS.VERIFICATION:
-                    await this.processVerification(
-                        job.data.send,
-                        job.data.data as EmailVerificationDto
-                    );
-                    break;
-                // Other email process cases...
-                default:
-                    break;
-            }
-        } catch (error: any) {
-            // Error handling logic
-        }
-        
-        return;
-    }
+	async process(job: Job<EmailWorkerDto, any, string>): Promise<void> {
+		try {
+			const jobName = job.name
+			switch (jobName) {
+				case ENUM_SEND_EMAIL_PROCESS.VERIFICATION:
+					await this.processVerification(
+						job.data.send,
+						job.data.data as EmailVerificationDto
+					)
+					break
+				// Other email process cases...
+				default:
+					break
+			}
+		} catch (error: any) {
+			// Error handling logic
+		}
 
-    async processVerification(
-        data: EmailSendDto, 
-        verificationData: EmailVerificationDto
-    ): Promise<boolean> {
-        return this.emailService.sendVerification(data, verificationData);
-    }
+		return
+	}
+
+	async processVerification(
+		data: EmailSendDto,
+		verificationData: EmailVerificationDto
+	): Promise<boolean> {
+		return this.emailService.sendVerification(data, verificationData)
+	}
 }
 ```
 
@@ -412,9 +423,9 @@ The boilerplate includes several predefined email templates:
 7. **Change Password** - Confirmation that a password has been changed
 
 Email templates can be managed through the service with methods to:
+
 - Import a template to AWS SES
 - Delete a template from AWS SES
 - Send an email using a template
 
 This approach leverages AWS SES's template capabilities for reliable email delivery with consistent formatting and content.
-

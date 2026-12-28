@@ -1,13 +1,15 @@
 # Overview
 
-This document covers the authentication system, including JWT authentication, API key authentication, social authentication, and session management. 
+This document covers the authentication system, including JWT authentication, API key authentication, social authentication, and session management.
 
 This documentation explains the features and usage of:
+
 - **Auth Module**: Located at `src/modules/auth`
 - **API Key Module**: Located at `src/modules/api-key`
 - **Session Module**: Located at `src/modules/session`
 
 # Table of Contents
+
 - [Overview](#overview)
 - [Table of Contents](#table-of-contents)
   - [JWT Authentication](#jwt-authentication)
@@ -58,6 +60,7 @@ JWT authentication in this boilerplate uses ES512 (ECDSA using P-521 and SHA-512
 ### JWT Structure
 
 A JWT consists of three parts:
+
 1. **Header**: Contains the algorithm and token type
 2. **Payload**: Contains claims (user information and metadata)
 3. **Signature**: Ensures the token hasn't been tampered with
@@ -65,37 +68,39 @@ A JWT consists of three parts:
 The JWT payload in this boilerplate contains the following claims:
 
 **Access Token Payload**:
+
 ```json
 {
-  "loginDate": "2023-01-01T00:00:00Z",   // When the user logged in
-  "loginFrom": "MOBILE",                 // Login source (MOBILE, WEB, etc.)
-  "user": "123e4567-e89b-12d3-a456-426614174000",    // User ID
-  "email": "user@example.com",           // User email
-  "session": "550e8400-e29b-41d4-a716-446655440000", // Session ID
-  "role": "f47ac10b-58cc-4372-a567-0e02b2c3d479",    // Role ID
-  "type": "ADMIN",                       // Role type (ADMIN, USER, etc.)
-  "iat": 1625097600,                     // Issued At timestamp
-  "exp": 1625184000,                     // Expiration timestamp
-  "aud": "https://example.com",          // Audience
-  "iss": "nestjs-boilerplate",           // Issuer
-  "sub": "123e4567-e89b-12d3-a456-426614174000",     // Subject (user identifier)
-  "kid": "access-token-key-id"           // Key ID used for signing
+	"loginDate": "2023-01-01T00:00:00Z", // When the user logged in
+	"loginFrom": "MOBILE", // Login source (MOBILE, WEB, etc.)
+	"user": "123e4567-e89b-12d3-a456-426614174000", // User ID
+	"email": "user@example.com", // User email
+	"session": "550e8400-e29b-41d4-a716-446655440000", // Session ID
+	"role": "f47ac10b-58cc-4372-a567-0e02b2c3d479", // Role ID
+	"type": "ADMIN", // Role type (ADMIN, USER, etc.)
+	"iat": 1625097600, // Issued At timestamp
+	"exp": 1625184000, // Expiration timestamp
+	"aud": "https://example.com", // Audience
+	"iss": "nestjs-boilerplate", // Issuer
+	"sub": "123e4567-e89b-12d3-a456-426614174000", // Subject (user identifier)
+	"kid": "access-token-key-id" // Key ID used for signing
 }
 ```
 
 **Refresh Token Payload**:
+
 ```json
 {
-  "loginDate": "2023-01-01T00:00:00Z",   // When the user logged in
-  "loginFrom": "MOBILE",                 // Login source (MOBILE, WEB, etc.)
-  "user": "123e4567-e89b-12d3-a456-426614174000",    // User ID
-  "session": "550e8400-e29b-41d4-a716-446655440000", // Session ID
-  "iat": 1625097600,                     // Issued At timestamp
-  "exp": 1627689600,                     // Expiration timestamp (longer than access token)
-  "aud": "https://example.com",          // Audience
-  "iss": "nestjs-boilerplate",           // Issuer
-  "sub": "123e4567-e89b-12d3-a456-426614174000",     // Subject (user identifier)
-  "kid": "refresh-token-key-id"          // Key ID used for signing
+	"loginDate": "2023-01-01T00:00:00Z", // When the user logged in
+	"loginFrom": "MOBILE", // Login source (MOBILE, WEB, etc.)
+	"user": "123e4567-e89b-12d3-a456-426614174000", // User ID
+	"session": "550e8400-e29b-41d4-a716-446655440000", // Session ID
+	"iat": 1625097600, // Issued At timestamp
+	"exp": 1627689600, // Expiration timestamp (longer than access token)
+	"aud": "https://example.com", // Audience
+	"iss": "nestjs-boilerplate", // Issuer
+	"sub": "123e4567-e89b-12d3-a456-426614174000", // Subject (user identifier)
+	"kid": "refresh-token-key-id" // Key ID used for signing
 }
 ```
 
@@ -148,6 +153,7 @@ yarn run generate:keys
 ```
 
 This script creates:
+
 - Public and private keys for access tokens
 - Public and private keys for refresh tokens
 - A JWKS file containing the public keys for token verification
@@ -196,7 +202,7 @@ Here are examples of actual endpoint implementations:
 @Get('someEndpoint')
 @AuthJwtAccessProtected()
 async someEndpoint(
-  @AuthJwtPayload() payload: IAuthJwtAccessTokenPayload, 
+  @AuthJwtPayload() payload: IAuthJwtAccessTokenPayload,
   @AuthJwtPayload('user') userId: string,
   @AuthJwtToken() token: string
 ) {
@@ -222,6 +228,7 @@ The API Key authentication system provides a secure way to authenticate services
 The API Key system uses a key-secret pair for authentication to provide a secure way for services, applications, and external systems to access your API.
 
 Key features:
+
 - Service-to-service authentication
 - Non-user based API access
 - Optional time-limited validity
@@ -236,20 +243,22 @@ An API key consists of two main components:
 2. **Secret**: A randomly generated secure string
 
 These components are combined for authentication and stored in the database as:
+
 - The key (stored in plain text for lookup)
 - A hash of the key and secret combined (for verification)
 
 Example API key structure in database:
+
 ```json
 {
-  "_id": "a2b0e45f-c6d9-4eff-90b3-8a25d7bce3ea",
-  "key": "development_a1b2c3d4e5f6g7h8i9j0",
-  "hash": "sha256-hash-of-key-and-secret",
-  "name": "Service Integration Key",
-  "type": "DEFAULT",
-  "isActive": true,
-  "startDate": "2023-01-01T00:00:00Z",
-  "endDate": "2023-12-31T23:59:59Z"
+	"_id": "a2b0e45f-c6d9-4eff-90b3-8a25d7bce3ea",
+	"key": "development_a1b2c3d4e5f6g7h8i9j0",
+	"hash": "sha256-hash-of-key-and-secret",
+	"name": "Service Integration Key",
+	"type": "DEFAULT",
+	"isActive": true,
+	"startDate": "2023-01-01T00:00:00Z",
+	"endDate": "2023-12-31T23:59:59Z"
 }
 ```
 
@@ -281,17 +290,17 @@ The system includes a comprehensive API for managing API keys through the `ApiKe
 
 **Available Endpoints:**
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api-key/list` | GET | List all API keys with pagination |
-| `/api-key/get/:id` | GET | Get details of a specific API key |
-| `/api-key/create` | POST | Create a new API key |
-| `/api-key/update/:id` | PUT | Update API key information |
-| `/api-key/update/:id/active` | PATCH | Activate an API key |
-| `/api-key/update/:id/inactive` | PATCH | Deactivate an API key |
-| `/api-key/update/:id/reset` | PATCH | Reset API key secret |
-| `/api-key/update/:id/date` | PUT | Update API key validity dates |
-| `/api-key/delete/:id` | DELETE | Delete an API key |
+| Endpoint                       | Method | Description                       |
+| ------------------------------ | ------ | --------------------------------- |
+| `/api-key/list`                | GET    | List all API keys with pagination |
+| `/api-key/get/:id`             | GET    | Get details of a specific API key |
+| `/api-key/create`              | POST   | Create a new API key              |
+| `/api-key/update/:id`          | PUT    | Update API key information        |
+| `/api-key/update/:id/active`   | PATCH  | Activate an API key               |
+| `/api-key/update/:id/inactive` | PATCH  | Deactivate an API key             |
+| `/api-key/update/:id/reset`    | PATCH  | Reset API key secret              |
+| `/api-key/update/:id/date`     | PUT    | Update API key validity dates     |
+| `/api-key/delete/:id`          | DELETE | Delete an API key                 |
 
 ### API Key Usage
 
@@ -372,9 +381,9 @@ google: {
 
 #### Google Authentication Endpoints
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/auth/login/social/google` | POST | Login with Google ID token |
+| Endpoint                    | Method | Description                |
+| --------------------------- | ------ | -------------------------- |
+| `/auth/login/social/google` | POST   | Login with Google ID token |
 
 #### Google Authentication Token Payload
 
@@ -382,10 +391,10 @@ When validating Google tokens, the system extracts the following information:
 
 ```typescript
 interface IAuthSocialGooglePayload {
-  email: string;          // User's email address
-  emailVerified: boolean; // Whether email is verified
-  name: string;           // User's full name
-  photo: string;          // URL to user's profile photo
+	email: string // User's email address
+	emailVerified: boolean // Whether email is verified
+	name: string // User's full name
+	photo: string // URL to user's profile photo
 }
 ```
 
@@ -432,9 +441,9 @@ apple: {
 
 #### Apple Authentication Endpoints
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/auth/login/social/apple` | POST | Login with Apple ID token |
+| Endpoint                   | Method | Description               |
+| -------------------------- | ------ | ------------------------- |
+| `/auth/login/social/apple` | POST   | Login with Apple ID token |
 
 #### Apple Authentication Token Payload
 
@@ -442,8 +451,8 @@ When validating Apple tokens, the system extracts the following information:
 
 ```typescript
 interface IAuthSocialApplePayload {
-  email: string;          // User's email address (may be private relay)
-  emailVerified: boolean; // Whether email is verified
+	email: string // User's email address (may be private relay)
+	emailVerified: boolean // Whether email is verified
 }
 ```
 
@@ -471,6 +480,7 @@ The Session Management system provides tracking and management of active user se
 ### Session Overview
 
 Each time a user logs in, a new session is created and linked to their account. The session system:
+
 - Tracks active login sessions for refresh tokens only
 - Provides session revocation capabilities
 - Integrates with JWT authentication
@@ -478,6 +488,7 @@ Each time a user logs in, a new session is created and linked to their account. 
 - Enforces session expiration
 
 Key features:
+
 - Session tracking with device and access information
 - Session revocation (logout)
 - Automatic session expiration
@@ -492,20 +503,20 @@ Each session contains detailed information about the login:
 
 ```json
 {
-  "_id": "c8b2a97d-b9a8-4c84-9c7d-f5f2a3b1e0d9",     // Session ID
-  "user": "123e4567-e89b-12d3-a456-426614174000",     // User ID
-  "status": "ACTIVE",                     // Status (ACTIVE, REVOKED)
-  "expiredAt": "2023-01-15T00:00:00Z",    // Expiration date
-  "revokeAt": null,                       // Revocation date (if revoked)
-  "hostname": "example.com",              // Client hostname
-  "ip": "192.168.1.1",                    // Client IP address
-  "protocol": "https",                    // Protocol used
-  "userAgent": "Mozilla/5.0...",          // User agent string
-  "originalUrl": "/auth/login",           // Original URL accessed
-  "method": "POST",                       // HTTP method used
-  "xForwardedFor": "10.0.0.1",            // X-Forwarded-For header
-  "xForwardedHost": "api.example.com",    // X-Forwarded-Host header
-  "xForwardedPorto": "443"                // X-Forwarded-Proto header
+	"_id": "c8b2a97d-b9a8-4c84-9c7d-f5f2a3b1e0d9", // Session ID
+	"user": "123e4567-e89b-12d3-a456-426614174000", // User ID
+	"status": "ACTIVE", // Status (ACTIVE, REVOKED)
+	"expiredAt": "2023-01-15T00:00:00Z", // Expiration date
+	"revokeAt": null, // Revocation date (if revoked)
+	"hostname": "example.com", // Client hostname
+	"ip": "192.168.1.1", // Client IP address
+	"protocol": "https", // Protocol used
+	"userAgent": "Mozilla/5.0...", // User agent string
+	"originalUrl": "/auth/login", // Original URL accessed
+	"method": "POST", // HTTP method used
+	"xForwardedFor": "10.0.0.1", // X-Forwarded-For header
+	"xForwardedHost": "api.example.com", // X-Forwarded-Host header
+	"xForwardedPorto": "443" // X-Forwarded-Proto header
 }
 ```
 
@@ -516,20 +527,21 @@ The system provides APIs for managing sessions:
 #### User Session Endpoints
 
 | Endpoint | Method | Description |
-|----------|--------|-------------|
+| --- | --- | --- |
 | `/session/list` | GET | List all active sessions for the current user |
 | `/session/revoke/:session` | DELETE | Revoke a specific session (logout) |
 
 #### Admin Session Endpoints
 
 | Endpoint | Method | Description |
-|----------|--------|-------------|
+| --- | --- | --- |
 | `/session/:user/list` | GET | List all sessions for a specific user |
 | `/session/:user/revoke/:session` | DELETE | Revoke a specific session for a user |
 
 ### Session Cache
 
 Sessions are cached in Redis for performance:
+
 - Session ID is used as the key with a prefix
 - Cache expiration matches refresh token expiration
 - Background job handles session expiration and status updates
@@ -541,8 +553,8 @@ Session configuration is derived from JWT settings:
 ```typescript
 // Session expiration matches refresh token expiration
 this.refreshTokenExpiration = this.configService.get<number>(
-    'auth.jwt.refreshToken.expirationTime'
-);
+	"auth.jwt.refreshToken.expirationTime"
+)
 ```
 
 ### Session Usage

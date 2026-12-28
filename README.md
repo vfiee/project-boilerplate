@@ -53,7 +53,7 @@ nestjs-boilerplate/
 ## 端口与服务表
 
 | 服务 | 默认端口 | 健康检查 |
-|---|---|---|
+| --- | --- | --- |
 | `gateway` | `7002` | `GET /health/live` & `/health/ready` & `/metrics` |
 | `identity-service` | `7003` | `GET /system/health/live` & `/system/health/ready` |
 | `audit-service` | `7004` | `GET /audit/health` |

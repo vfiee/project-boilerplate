@@ -1,10 +1,10 @@
 packages:
-  - 'apps/*'
-  - 'packages/*'
+  - "apps/*"
+  - "packages/*"
 
 allowBuilds:
-  '@scarf/scarf': false
-  '@sentry-internal/node-cpu-profiler': true
-  '@swc/core': true
+  "@scarf/scarf": false
+  "@sentry-internal/node-cpu-profiler": true
+  "@swc/core": true
   esbuild: true
   msgpackr-extract: true

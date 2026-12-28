@@ -29,7 +29,9 @@ describe("PolicyAbilityGuard (multi-role, 100% coverage)", () => {
 
 	it("rejects when user or __user is missing", async () => {
 		vi.spyOn(reflector, "get").mockReturnValue([])
-		await expect(guard.canActivate(createMockContext({}))).rejects.toThrow(ForbiddenException)
+		await expect(guard.canActivate(createMockContext({}))).rejects.toThrow(
+			ForbiddenException
+		)
 	})
 
 	it("allows SUPER_ADMIN across any policy", async () => {
@@ -37,7 +39,9 @@ describe("PolicyAbilityGuard (multi-role, 100% coverage)", () => {
 			{ subject: ENUM_POLICY_SUBJECT.USER, action: [ENUM_POLICY_ACTION.DELETE] }
 		])
 		const ctx = createMockContext({
-			user: { types: [ENUM_POLICY_ROLE_TYPE.USER, ENUM_POLICY_ROLE_TYPE.SUPER_ADMIN] },
+			user: {
+				types: [ENUM_POLICY_ROLE_TYPE.USER, ENUM_POLICY_ROLE_TYPE.SUPER_ADMIN]
+			},
 			__user: { roles: [] }
 		})
 
@@ -67,7 +71,10 @@ describe("PolicyAbilityGuard (multi-role, 100% coverage)", () => {
 						type: ENUM_POLICY_ROLE_TYPE.USER,
 						isActive: true,
 						permissions: [
-							{ subject: ENUM_POLICY_SUBJECT.USER, action: [ENUM_POLICY_ACTION.READ] }
+							{
+								subject: ENUM_POLICY_SUBJECT.USER,
+								action: [ENUM_POLICY_ACTION.READ]
+							}
 						]
 					},
 					{
@@ -81,21 +88,29 @@ describe("PolicyAbilityGuard (multi-role, 100% coverage)", () => {
 		await expect(guard.canActivate(ctx)).rejects.toThrow(ForbiddenException)
 
 		const ctxOk = createMockContext({
-			user: { types: [ENUM_POLICY_ROLE_TYPE.ADMIN, ENUM_POLICY_ROLE_TYPE.USER] },
+			user: {
+				types: [ENUM_POLICY_ROLE_TYPE.ADMIN, ENUM_POLICY_ROLE_TYPE.USER]
+			},
 			__user: {
 				roles: [
 					{
 						type: ENUM_POLICY_ROLE_TYPE.USER,
 						isActive: true,
 						permissions: [
-							{ subject: ENUM_POLICY_SUBJECT.USER, action: [ENUM_POLICY_ACTION.READ] }
+							{
+								subject: ENUM_POLICY_SUBJECT.USER,
+								action: [ENUM_POLICY_ACTION.READ]
+							}
 						]
 					},
 					{
 						type: ENUM_POLICY_ROLE_TYPE.ADMIN,
 						isActive: true,
 						permissions: [
-							{ subject: ENUM_POLICY_SUBJECT.ROLE, action: [ENUM_POLICY_ACTION.UPDATE] }
+							{
+								subject: ENUM_POLICY_SUBJECT.ROLE,
+								action: [ENUM_POLICY_ACTION.UPDATE]
+							}
 						]
 					}
 				]
@@ -116,14 +131,20 @@ describe("PolicyAbilityGuard (multi-role, 100% coverage)", () => {
 						type: ENUM_POLICY_ROLE_TYPE.USER,
 						isActive: true,
 						permissions: [
-							{ subject: ENUM_POLICY_SUBJECT.USER, action: [ENUM_POLICY_ACTION.READ] }
+							{
+								subject: ENUM_POLICY_SUBJECT.USER,
+								action: [ENUM_POLICY_ACTION.READ]
+							}
 						]
 					},
 					{
 						type: ENUM_POLICY_ROLE_TYPE.ADMIN,
 						isActive: false,
 						permissions: [
-							{ subject: ENUM_POLICY_SUBJECT.USER, action: [ENUM_POLICY_ACTION.DELETE] }
+							{
+								subject: ENUM_POLICY_SUBJECT.USER,
+								action: [ENUM_POLICY_ACTION.DELETE]
+							}
 						]
 					}
 				]

@@ -77,6 +77,7 @@ src/
 - **verification** - User verification (email, mobile)
 
 **Module Structure**
+
 ```
 modules/[feature]/
 ├── controllers/           # Request handlers
@@ -113,7 +114,9 @@ modules/[feature]/
 - Environment variable abstraction
 
 ### Internationalization (`src/languages`)
+
 The languages module provides multi-language support.
 
 ### Migration (`src/migration`)
+
 The migration module provides tools for database initialization and data seeding.

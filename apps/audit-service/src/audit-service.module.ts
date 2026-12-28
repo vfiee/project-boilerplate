@@ -29,7 +29,11 @@ export class AuditController {
 
 	@Get("health")
 	health() {
-		return { status: "ok", service: SERVICE_NAMES.AUDIT, topic: EVENT_TOPICS.AUDIT_RECORDED }
+		return {
+			status: "ok",
+			service: SERVICE_NAMES.AUDIT,
+			topic: EVENT_TOPICS.AUDIT_RECORDED
+		}
 	}
 
 	@Get("records")

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest"
-import { CONTEXT_HEADERS, EVENT_TOPICS, ROLE_TYPES, SERVICE_NAMES } from "../packages/contracts/src"
+import {
+	CONTEXT_HEADERS,
+	EVENT_TOPICS,
+	ROLE_TYPES,
+	SERVICE_NAMES
+} from "../packages/contracts/src"
 import { GATEWAY_ROUTES } from "../apps/gateway/src/gateway.module"
 
 describe("Cross-service contracts compatibility", () => {

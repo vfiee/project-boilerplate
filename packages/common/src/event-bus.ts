@@ -1,5 +1,9 @@
 import { DynamicModule, Injectable, Logger, Module } from "@nestjs/common"
-import type { EventTopic, IEventEnvelope, ServiceName } from "../../contracts/src"
+import type {
+	EventTopic,
+	IEventEnvelope,
+	ServiceName
+} from "../../contracts/src"
 import { generateTraceId } from "./utils"
 
 export const DEFAULT_RETRY_LIMIT = 3
@@ -17,19 +21,32 @@ export interface IEventBus {
 }
 
 export interface IEventTransport {
-	send(queue: string, message: IEventEnvelope, options: { dlq: string; maxRetries: number }): Promise<void>
+	send(
+		queue: string,
+		message: IEventEnvelope,
+		options: { dlq: string; maxRetries: number }
+	): Promise<void>
 }
 
 export interface IAmqpLikeChannel {
-	assertQueue(queue: string, options?: { durable?: boolean; arguments?: Record<string, unknown> }): Promise<unknown>
+	assertQueue(
+		queue: string,
+		options?: { durable?: boolean; arguments?: Record<string, unknown> }
+	): Promise<unknown>
 	sendToQueue(
 		queue: string,
 		content: Buffer,
-		options?: { persistent?: boolean; contentType?: string; headers?: Record<string, unknown> }
+		options?: {
+			persistent?: boolean
+			contentType?: string
+			headers?: Record<string, unknown>
+		}
 	): boolean
 }
 
-export function createAmqpEventTransport(channel: IAmqpLikeChannel): IEventTransport {
+export function createAmqpEventTransport(
+	channel: IAmqpLikeChannel
+): IEventTransport {
 	return {
 		async send(queue, message, options) {
 			await channel.assertQueue(options.dlq, { durable: true })

@@ -9,9 +9,7 @@ import {
 
 @ValidatorConstraint({ async: true })
 @Injectable()
-export class LessThanEqualOtherPropertyConstraint
-	implements ValidatorConstraintInterface
-{
+export class LessThanEqualOtherPropertyConstraint implements ValidatorConstraintInterface {
 	validate(value: string, args: ValidationArguments): boolean {
 		const [property] = args.constraints
 		const relatedValue = args.object[property]
@@ -37,9 +35,7 @@ export function LessThanEqualOtherProperty(
 
 @ValidatorConstraint({ async: true })
 @Injectable()
-export class LessThanOtherPropertyConstraint
-	implements ValidatorConstraintInterface
-{
+export class LessThanOtherPropertyConstraint implements ValidatorConstraintInterface {
 	validate(value: string, args: ValidationArguments): boolean {
 		const [property] = args.constraints
 		const relatedValue = args.object[property]

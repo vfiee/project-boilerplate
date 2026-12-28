@@ -11,7 +11,9 @@ describe("infra-service e2e", () => {
 		const moduleRef = await Test.createTestingModule({
 			imports: [InfraServiceModule]
 		}).compile()
-		app = moduleRef.createNestApplication<NestNodeApplication>(new NodeAdapter())
+		app = moduleRef.createNestApplication<NestNodeApplication>(
+			new NodeAdapter()
+		)
 		await app.init()
 	})
 
@@ -20,7 +22,9 @@ describe("infra-service e2e", () => {
 	})
 
 	it("GET /infra/health returns ok with storage/mail/messaging drivers", async () => {
-		const res = await request(app.getHttpServer()).get("/infra/health").expect(200)
+		const res = await request(app.getHttpServer())
+			.get("/infra/health")
+			.expect(200)
 		expect(res.body.status).toBe("ok")
 		expect(res.body.service).toBe("infra-service")
 		expect(res.body.modules).toEqual(["storage", "mail", "messaging"])

@@ -35,11 +35,7 @@ export class HelperEncryptionService implements IHelperEncryptionService {
 		key: string,
 		iv: string
 	): string {
-		const cipher = createCipheriv(
-			"aes-256-cbc",
-			deriveKey(key),
-			deriveIv(iv)
-		)
+		const cipher = createCipheriv("aes-256-cbc", deriveKey(key), deriveIv(iv))
 		const encrypted = Buffer.concat([
 			cipher.update(JSON.stringify(data), "utf8"),
 			cipher.final()

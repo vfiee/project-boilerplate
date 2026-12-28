@@ -3,6 +3,7 @@
 The Pagination module provides a standardized approach to implementing data pagination throughout the application. It offers a set of tools for handling page-based data retrieval, sorting, filtering, and search functionality. The module is designed to work seamlessly with the [Response module](response.md) to provide consistent API responses for paginated data.
 
 This documentation explains the features and usage of:
+
 - **Pagination Module**: Located at `src/common/pagination`
 
 # Table of Contents
@@ -40,7 +41,7 @@ The module provides several decorators to simplify controller implementation:
 
 - **@PaginationQuery(options?)**: Main decorator for handling pagination parameters including search, paging, and ordering
   - `options.defaultPerPage`: Set default items per page (default: 20)
-  - `options.defaultOrderBy`: Set default field to order by (default: 'createdAt') 
+  - `options.defaultOrderBy`: Set default field to order by (default: 'createdAt')
   - `options.defaultOrderDirection`: Set default order direction (default: 'asc')
   - `options.availableSearch`: Array of fields available for searching
   - `options.availableOrderBy`: Array of fields available for ordering
@@ -126,15 +127,17 @@ Each pipe adds its processed parameters to the request instance through the `__p
 To implement pagination in a controller endpoint:
 
 1. Import the required decorators and DTOs:
+
 ```typescript
-import { PaginationQuery } from 'src/common/pagination/decorators/pagination.decorator';
-import { PaginationListDto } from 'src/common/pagination/dtos/pagination.list.dto';
-import { PaginationService } from 'src/common/pagination/services/pagination.service';
-import { IResponsePaging } from 'src/common/response/interfaces/response.interface';
-import { ResponsePaging } from 'src/common/response/decorators/response.decorator';
+import { PaginationQuery } from "src/common/pagination/decorators/pagination.decorator"
+import { PaginationListDto } from "src/common/pagination/dtos/pagination.list.dto"
+import { PaginationService } from "src/common/pagination/services/pagination.service"
+import { IResponsePaging } from "src/common/response/interfaces/response.interface"
+import { ResponsePaging } from "src/common/response/decorators/response.decorator"
 ```
 
 2. Inject the PaginationService in your controller constructor:
+
 ```typescript
 constructor(
   private readonly paginationService: PaginationService,
@@ -143,14 +146,15 @@ constructor(
 ```
 
 3. Use the @PaginationQuery() decorator on your endpoint with @ResponsePaging:
+
 ```typescript
 @ResponsePaging('entity.list')
 @Get('/list')
 async list(
-    @PaginationQuery({ 
-      availableSearch: ['name', 'description'], 
-      availableOrderBy: ['createdAt', 'name'] 
-    }) 
+    @PaginationQuery({
+      availableSearch: ['name', 'description'],
+      availableOrderBy: ['createdAt', 'name']
+    })
     { _search, _limit, _offset, _order }: PaginationListDto
 ): Promise<IResponsePaging<YourEntityDto>> {
     // Implement query with search parameters
@@ -166,7 +170,7 @@ async list(
         },
         order: _order,
     });
-    
+
     // Get total count for pagination
     const total = await this.yourEntityService.getTotal(find);
     const totalPage = this.paginationService.totalPage(total, _limit);
@@ -203,14 +207,14 @@ For more advanced filtering, you can combine multiple pagination query decorator
 @ResponsePaging('user.list')
 @Get('/list')
 async list(
-    @PaginationQuery({ 
+    @PaginationQuery({
       availableSearch: ['email', 'firstName', 'lastName'],
       availableOrderBy: ['email', 'createdAt']
     }) paginationQuery: PaginationListDto,
     @PaginationQueryFilterEqual('isActive', { isNumber: false }) isActive: Record<string, any>,
     @PaginationQueryFilterStringContain('firstName') firstName: Record<string, any>,
-    @PaginationQueryFilterInEnum('role', [], ENUM_USER_ROLE, { 
-      queryField: 'roles' 
+    @PaginationQueryFilterInEnum('role', [], ENUM_USER_ROLE, {
+      queryField: 'roles'
     }) roles: Record<string, any>,
     @PaginationQueryFilterDateBetween('createdAt', 'createdAt', {
       queryFieldStart: 'startDate',
@@ -218,7 +222,7 @@ async list(
     }) dateRange: Record<string, any>
 ) {
     const { _search, _limit, _offset, _order } = paginationQuery;
-    
+
     // Combine all filters
     const find: Record<string, any> = {
         ..._search,
@@ -237,51 +241,51 @@ async list(
 Here's a complete example from a role controller:
 
 ```typescript
-@ApiTags('modules.system.role')
+@ApiTags("modules.system.role")
 @Controller({
-    version: '1',
-    path: '/role',
+	version: "1",
+	path: "/role"
 })
 export class RoleSystemController {
-    constructor(
-        private readonly paginationService: PaginationService,
-        private readonly roleService: RoleService
-    ) {}
+	constructor(
+		private readonly paginationService: PaginationService,
+		private readonly roleService: RoleService
+	) {}
 
-    @ResponsePaging('role.list')
-    @Get('/list')
-    async list(
-        @PaginationQuery({ availableSearch: ['name', 'description'] })
-        { _search, _limit, _offset, _order }: PaginationListDto,
-        @PaginationQueryFilterInEnum(
-            'type',
-            [ENUM_POLICY_ROLE_TYPE.ADMIN, ENUM_POLICY_ROLE_TYPE.USER], // Default values if query param is empty
-            ENUM_POLICY_ROLE_TYPE
-        )
-        type: Record<string, any>
-    ): Promise<IResponsePaging<RoleListDto>> {
-        const find: Record<string, any> = {
-            ..._search,
-            ...type,
-        };
+	@ResponsePaging("role.list")
+	@Get("/list")
+	async list(
+		@PaginationQuery({ availableSearch: ["name", "description"] })
+		{ _search, _limit, _offset, _order }: PaginationListDto,
+		@PaginationQueryFilterInEnum(
+			"type",
+			[ENUM_POLICY_ROLE_TYPE.ADMIN, ENUM_POLICY_ROLE_TYPE.USER], // Default values if query param is empty
+			ENUM_POLICY_ROLE_TYPE
+		)
+		type: Record<string, any>
+	): Promise<IResponsePaging<RoleListDto>> {
+		const find: Record<string, any> = {
+			..._search,
+			...type
+		}
 
-        const roles = await this.roleService.findAll(find, {
-            paging: {
-                limit: _limit,
-                offset: _offset,
-            },
-            order: _order,
-        });
-        
-        const total = await this.roleService.getTotal(find);
-        const totalPage = this.paginationService.totalPage(total, _limit);
+		const roles = await this.roleService.findAll(find, {
+			paging: {
+				limit: _limit,
+				offset: _offset
+			},
+			order: _order
+		})
 
-        const mappedRoles = this.roleService.mapToList(roles);
+		const total = await this.roleService.getTotal(find)
+		const totalPage = this.paginationService.totalPage(total, _limit)
 
-        return {
-            _pagination: { total, totalPage },
-            data: mappedRoles,
-        };
-    }
+		const mappedRoles = this.roleService.mapToList(roles)
+
+		return {
+			_pagination: { total, totalPage },
+			data: mappedRoles
+		}
+	}
 }
 ```

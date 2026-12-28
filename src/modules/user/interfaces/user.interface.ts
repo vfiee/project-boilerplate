@@ -15,8 +15,10 @@ export type IUserMobileNumberEntity = UserMobileNumberEntity
 
 export type IUserMobileNumberDoc = UserMobileNumberDoc
 
-export interface IUserEntity
-	extends Omit<UserEntity, "roles" | "mobileNumber"> {
+export interface IUserEntity extends Omit<
+	UserEntity,
+	"roles" | "mobileNumber"
+> {
 	roles: RoleEntity[]
 	mobileNumber?: IUserMobileNumberEntity
 }

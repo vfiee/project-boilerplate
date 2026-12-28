@@ -23,13 +23,17 @@ describe("Gateway E2E", () => {
 	})
 
 	it("GET /health/live returns ok with x-trace-id", async () => {
-		const res = await request(app.getHttpServer()).get("/health/live").expect(200)
+		const res = await request(app.getHttpServer())
+			.get("/health/live")
+			.expect(200)
 		expect(res.body).toEqual({ status: "ok", service: SERVICE_NAMES.GATEWAY })
 		expect(res.headers[CONTEXT_HEADERS.TRACE_ID]).toBeTruthy()
 	})
 
 	it("GET /health/ready returns registered routes", async () => {
-		const res = await request(app.getHttpServer()).get("/health/ready").expect(200)
+		const res = await request(app.getHttpServer())
+			.get("/health/ready")
+			.expect(200)
 		expect(res.body.status).toBe("ok")
 		expect(res.body.routes).toContain("/api/demo")
 	})

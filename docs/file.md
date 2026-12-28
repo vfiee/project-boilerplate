@@ -3,9 +3,11 @@
 The File Module provides comprehensive file handling capabilities across the application. It's designed to handle various file operations, including uploading, validating, parsing, and processing different file types such as Excel, CSV, images, and other media formats.
 
 This documentation explains the features and usage of:
+
 - **File Module**: Located at `src/common/file`
 
 # Table of Contents
+
 - [Overview](#overview)
 - [Table of Contents](#table-of-contents)
   - [Services](#services)
@@ -39,16 +41,16 @@ The `FileService` implements `IFileService` and provides methods for reading and
 ```typescript
 @Injectable()
 export class FileService implements IFileService {
-    // CSV operations
-    writeCsv<T>(rows: IFileRows<T>): Buffer;
-    writeCsvFromArray<T>(rows: T[][]): Buffer;
-    readCsv<T>(file: Buffer): IFileRows<T>;
-    readCsvFromString<T>(file: string): IFileRows<T>;
-    
-    // Excel operations
-    writeExcel<T>(rows: IFileRows<T>[]): Buffer;
-    writeExcelFromArray<T>(rows: T[][]): Buffer;
-    readExcel<T>(file: Buffer): IFileRows<T>[];
+	// CSV operations
+	writeCsv<T>(rows: IFileRows<T>): Buffer
+	writeCsvFromArray<T>(rows: T[][]): Buffer
+	readCsv<T>(file: Buffer): IFileRows<T>
+	readCsvFromString<T>(file: string): IFileRows<T>
+
+	// Excel operations
+	writeExcel<T>(rows: IFileRows<T>[]): Buffer
+	writeExcelFromArray<T>(rows: T[][]): Buffer
+	readExcel<T>(file: Buffer): IFileRows<T>[]
 }
 ```
 
@@ -58,25 +60,25 @@ The module supports various file types through enumerated MIME types:
 
 ```typescript
 export enum ENUM_FILE_TYPE {
-    AUDIO = 'audio',
-    IMAGE = 'image',
-    EXCEL = 'excel',
-    VIDEO = 'video',
+	AUDIO = "audio",
+	IMAGE = "image",
+	EXCEL = "excel",
+	VIDEO = "video"
 }
 
 export enum ENUM_FILE_MIME_IMAGE {
-    JPG = 'image/jpg',
-    JPEG = 'image/jpeg',
-    PNG = 'image/png',
+	JPG = "image/jpg",
+	JPEG = "image/jpeg",
+	PNG = "image/png"
 }
 
 export enum ENUM_FILE_MIME_DOCUMENT {
-    PDF = 'application/pdf',
+	PDF = "application/pdf"
 }
 
 export enum ENUM_FILE_MIME_EXCEL {
-    XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    CSV = 'text/csv',
+	XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+	CSV = "text/csv"
 }
 ```
 
@@ -86,7 +88,7 @@ The file module has predefined constants:
 
 ```typescript
 // Default maximum file size (5MB)
-export const FILE_SIZE_IN_BYTES: number = bytes('5mb');
+export const FILE_SIZE_IN_BYTES: number = bytes("5mb")
 ```
 
 ## Error Handling
@@ -95,12 +97,12 @@ The module provides consistent error handling through status codes:
 
 ```typescript
 export enum ENUM_FILE_STATUS_CODE_ERROR {
-    REQUIRED = 5020,
-    MAX_SIZE = 5021,
-    MIME_INVALID = 5022,
-    MAX_FILES = 5023,
-    VALIDATION_DTO = 5024,
-    REQUIRED_EXTRACT_FIRST = 5025,
+	REQUIRED = 5020,
+	MAX_SIZE = 5021,
+	MIME_INVALID = 5022,
+	MAX_FILES = 5023,
+	VALIDATION_DTO = 5024,
+	REQUIRED_EXTRACT_FIRST = 5025
 }
 ```
 
@@ -234,7 +236,7 @@ The module integrates with the Response module to handle Excel/CSV file response
 @Get('export')
 async export(): Promise<IResponseFileExcel> {
     const data = await this.service.getData();
-    
+
     return {
         data: [{ data, sheetName: 'Sheet1' }]
     };
@@ -250,21 +252,20 @@ The module provides DTOs for API documentation:
 ```typescript
 // For single file uploads
 export class FileSingleDto {
-    @ApiProperty({
-        type: 'string',
-        format: 'binary',
-    })
-    file: IFile;
+	@ApiProperty({
+		type: "string",
+		format: "binary"
+	})
+	file: IFile
 }
-
 
 // For multiple file uploads
 export class FileMultipleDto {
-    @ApiProperty({
-        type: 'array',
-        items: { type: 'string', format: 'binary', description: 'Multi file' },
-    })
-    files: IFile[];
+	@ApiProperty({
+		type: "array",
+		items: { type: "string", format: "binary", description: "Multi file" }
+	})
+	files: IFile[]
 }
 ```
 
@@ -322,18 +323,18 @@ async uploadMultipleFields(
     @UploadedFiles() files: Record<string, IFile[]>
 ) {
     // Process different file fields separately
-    const avatars = files.avatars.map(file => ({ 
-        filename: file.originalname, 
+    const avatars = files.avatars.map(file => ({
+        filename: file.originalname,
         size: file.size,
         type: 'avatar'
     }));
-    
-    const documents = files.documents.map(file => ({ 
-        filename: file.originalname, 
+
+    const documents = files.documents.map(file => ({
+        filename: file.originalname,
         size: file.size,
         type: 'document'
     }));
-    
+
     return {
         avatarsCount: avatars.length,
         documentsCount: documents.length,

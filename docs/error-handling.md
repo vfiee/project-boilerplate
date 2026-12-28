@@ -3,6 +3,7 @@
 The error handling system in ACK NestJS Boilerplate provides a consistent way to handle exceptions throughout the application. It uses NestJS's built-in exception filter mechanism to catch and transform exceptions into standardized HTTP responses.
 
 This documentation explains the features and usage of:
+
 - **Error Handling Core**: Located at `src/app/filters`
 
 Key features of the error handling system:
@@ -14,6 +15,7 @@ Key features of the error handling system:
 5. **Metadata Enrichment**: Each error response includes metadata such as timestamp, timezone, API version, and more.
 
 # Table of Contents
+
 - [Overview](#overview)
 - [Table of Contents](#table-of-contents)
   - [Filters](#filters)
@@ -38,17 +40,17 @@ The `AppGeneralFilter` is a catch-all filter that handles any unhandled exceptio
 ```typescript
 @Catch()
 export class AppGeneralFilter implements ExceptionFilter {
-    // Log errors and send to Sentry for monitoring
-    async catch(exception: unknown, host: ArgumentsHost): Promise<void> {
-        // Log the exception
-        this.logger.error(exception);
-        
-        // Send to Sentry
-        this.sendToSentry(exception);
-        
-        // Handle response formatting
-        // ...
-    }
+	// Log errors and send to Sentry for monitoring
+	async catch(exception: unknown, host: ArgumentsHost): Promise<void> {
+		// Log the exception
+		this.logger.error(exception)
+
+		// Send to Sentry
+		this.sendToSentry(exception)
+
+		// Handle response formatting
+		// ...
+	}
 }
 ```
 
@@ -59,14 +61,15 @@ The `AppHttpFilter` specifically handles all HTTP exceptions thrown by the appli
 ```typescript
 @Catch(HttpException)
 export class AppHttpFilter implements ExceptionFilter {
-    async catch(exception: HttpException, host: ArgumentsHost): Promise<void> {
-        // Get language from request for message translation
-        const xLanguage: string = request.__language ?? 
-            this.configService.get<ENUM_MESSAGE_LANGUAGE>('message.language');
-            
-        // Prepare standardized response
-        // ...
-    }
+	async catch(exception: HttpException, host: ArgumentsHost): Promise<void> {
+		// Get language from request for message translation
+		const xLanguage: string =
+			request.__language ??
+			this.configService.get<ENUM_MESSAGE_LANGUAGE>("message.language")
+
+		// Prepare standardized response
+		// ...
+	}
 }
 ```
 
@@ -77,18 +80,21 @@ The `AppValidationFilter` handles validation exceptions that occur during reques
 ```typescript
 @Catch(RequestValidationException)
 export class AppValidationFilter implements ExceptionFilter {
-    async catch(exception: RequestValidationException, host: ArgumentsHost): Promise<void> {
-        // Format validation errors with detailed messages
-        const validationErrors: IMessageValidationError[] = exception.errors.map(
-            (error: any) => {
-                // Process each validation error
-                // ...
-            }
-        );
-        
-        // Build structured response
-        // ...
-    }
+	async catch(
+		exception: RequestValidationException,
+		host: ArgumentsHost
+	): Promise<void> {
+		// Format validation errors with detailed messages
+		const validationErrors: IMessageValidationError[] = exception.errors.map(
+			(error: any) => {
+				// Process each validation error
+				// ...
+			}
+		)
+
+		// Build structured response
+		// ...
+	}
 }
 ```
 
@@ -99,10 +105,13 @@ The `AppValidationImportFilter` is a specialized filter for handling validation 
 ```typescript
 @Catch(FileImportException)
 export class AppValidationImportFilter implements ExceptionFilter {
-    async catch(exception: FileImportException, host: ArgumentsHost): Promise<void> {
-        // Process file import errors by row and column
-        // ...
-    }
+	async catch(
+		exception: FileImportException,
+		host: ArgumentsHost
+	): Promise<void> {
+		// Process file import errors by row and column
+		// ...
+	}
 }
 ```
 
@@ -116,14 +125,15 @@ The error handling system is integrated with the application's internationalizat
 
 ```typescript
 // Language detection example (from HTTP filter)
-const xLanguage: string = request.__language ?? 
-    this.configService.get<ENUM_MESSAGE_LANGUAGE>('message.language');
+const xLanguage: string =
+	request.__language ??
+	this.configService.get<ENUM_MESSAGE_LANGUAGE>("message.language")
 
 // Translate error message
 const message = this.messageService.get(messageData.message, {
-    property,
-    language: xLanguage,
-});
+	property,
+	language: xLanguage
+})
 ```
 
 ## Error Response Structure
@@ -132,22 +142,22 @@ All error responses follow a consistent structure:
 
 ```json
 {
-  "statusCode": 400,
-  "message": "Validation error occurred",
-  "errors": [
-    {
-      "property": "email",
-      "message": "Email is not valid"
-    }
-  ],
-  "_metadata": {
-    "language": "en",
-    "timestamp": 1635739200,
-    "timezone": "UTC",
-    "path": "/api/v1/users",
-    "version": "1",
-    "repoVersion": "1.0.0"
-  }
+	"statusCode": 400,
+	"message": "Validation error occurred",
+	"errors": [
+		{
+			"property": "email",
+			"message": "Email is not valid"
+		}
+	],
+	"_metadata": {
+		"language": "en",
+		"timestamp": 1635739200,
+		"timezone": "UTC",
+		"path": "/api/v1/users",
+		"version": "1",
+		"repoVersion": "1.0.0"
+	}
 }
 ```
 
@@ -209,4 +219,3 @@ export class CreateUserDto {
   }
 }
 ```
-

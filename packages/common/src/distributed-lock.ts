@@ -12,7 +12,10 @@ export interface IRedisLockClient {
 		value: string,
 		options?: { PX?: number; NX?: boolean }
 	): Promise<string | null>
-	eval(script: string, options: { keys: string[]; arguments: string[] }): Promise<unknown>
+	eval(
+		script: string,
+		options: { keys: string[]; arguments: string[] }
+	): Promise<unknown>
 }
 
 export const REDIS_RELEASE_LOCK_SCRIPT =

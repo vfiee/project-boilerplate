@@ -1,38 +1,32 @@
 {
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "name": "Debug Nest Framework（HMR）",
-            "skipFiles": [
-                "<node_internals>/**"
-            ],
-            "type": "node",
-            "request": "launch",
-            "cwd": "${workspaceRoot}",
-            "runtimeExecutable": "yarn",
-            "runtimeArgs": [
-                "debug"
-            ],
-            "console": "integratedTerminal"
-        },
-        {
-            "type": "node",
-            "request": "launch",
-            "name": "Debug Nest Framework",
-            "args": [
-                "${workspaceFolder}/src/main.ts"
-            ],
-            "runtimeArgs": [
-                "--nolazy",
-                "-r",
-                "ts-node/register",
-                "-r",
-                "tsconfig-paths/register"
-            ],
-            "restart": true,
-            "sourceMaps": true,
-            "cwd": "${workspaceRoot}",
-            "console": "integratedTerminal"
-        }
-    ]
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "Debug Nest Framework（HMR）",
+			"skipFiles": ["<node_internals>/**"],
+			"type": "node",
+			"request": "launch",
+			"cwd": "${workspaceRoot}",
+			"runtimeExecutable": "yarn",
+			"runtimeArgs": ["debug"],
+			"console": "integratedTerminal"
+		},
+		{
+			"type": "node",
+			"request": "launch",
+			"name": "Debug Nest Framework",
+			"args": ["${workspaceFolder}/src/main.ts"],
+			"runtimeArgs": [
+				"--nolazy",
+				"-r",
+				"ts-node/register",
+				"-r",
+				"tsconfig-paths/register"
+			],
+			"restart": true,
+			"sourceMaps": true,
+			"cwd": "${workspaceRoot}",
+			"console": "integratedTerminal"
+		}
+	]
 }

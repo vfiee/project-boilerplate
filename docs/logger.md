@@ -3,12 +3,14 @@
 The ACK NestJS Boilerplate implements a comprehensive logging system using Pino, a very low overhead Node.js logger.
 
 This documentation explains the features and usage of:
+
 - **Logger Module**: Located at `src/common/logger`
 - **Sentry Integration**: Located at `src/instrument.ts`
 
 The logger is configured globally and is automatically available throughout the application via dependency injection.
 
 # Table of Contents
+
 - [Overview](#overview)
 - [Table of Contents](#table-of-contents)
   - [Configuration](#configuration)
@@ -27,20 +29,19 @@ The logger is configured globally and is automatically available throughout the 
   - [File Logging](#file-logging)
   - [Performance Considerations](#performance-considerations)
 
-
 ## Configuration
 
 ### Environment Variables
 
 The logger behavior can be controlled through environment variables:
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `DEBUG_ENABLE` | Enable/disable debug logging | `false` |
-| `DEBUG_LEVEL` | Minimum log level to output | `debug` |
-| `DEBUG_INTO_FILE` | Whether to write logs to files | `false` |
-| `DEBUG_PRETTIER` | Enable pretty-printing of logs | `true` |
-| `SENTRY_DSN` | Sentry Data Source Name for error tracking | undefined |
+| Variable          | Description                                | Default   |
+| ----------------- | ------------------------------------------ | --------- |
+| `DEBUG_ENABLE`    | Enable/disable debug logging               | `false`   |
+| `DEBUG_LEVEL`     | Minimum log level to output                | `debug`   |
+| `DEBUG_INTO_FILE` | Whether to write logs to files             | `false`   |
+| `DEBUG_PRETTIER`  | Enable pretty-printing of logs             | `true`    |
+| `SENTRY_DSN`      | Sentry Data Source Name for error tracking | undefined |
 
 These can be set in your `.env` file. For example:
 
@@ -57,33 +58,30 @@ SENTRY_DSN=https://your-sentry-dsn
 The logger's behavior is defined in `src/configs/debug.config.ts`:
 
 ```typescript
-export default registerAs(
-    'debug',
-    (): Record<string, any> => ({
-        enable: process.env.DEBUG_ENABLE === 'true',
-        level: process.env.DEBUG_LEVEL,
-        intoFile: process.env.DEBUG_INTO_FILE === 'true',
-        filePath: '/logs',
-        autoLogger: false,
-        prettier: process.env.DEBUG_PRETTIER === 'true',
-        sentry: {
-            dsn: process.env.SENTRY_DSN,
-            timeout: ms('10s'),
-        },
-    })
-);
+export default registerAs("debug", (): Record<string, any> => ({
+	enable: process.env.DEBUG_ENABLE === "true",
+	level: process.env.DEBUG_LEVEL,
+	intoFile: process.env.DEBUG_INTO_FILE === "true",
+	filePath: "/logs",
+	autoLogger: false,
+	prettier: process.env.DEBUG_PRETTIER === "true",
+	sentry: {
+		dsn: process.env.SENTRY_DSN,
+		timeout: ms("10s")
+	}
+}))
 ```
 
 The logger also defines excluded routes that won't be logged in `src/common/logger/constants/logger.constant.ts`:
 
 ```typescript
 export const LOGGER_EXCLUDED_ROUTES: string[] = [
-    '/api/health*',
-    '/metrics*',
-    '/favicon.ico',
-    '/docs*',
-    '/',
-] as const;
+	"/api/health*",
+	"/metrics*",
+	"/favicon.ico",
+	"/docs*",
+	"/"
+] as const
 ```
 
 These excluded routes help reduce noise in the logs and improve performance by avoiding logging of high-frequency endpoints like health checks.
@@ -125,20 +123,22 @@ Sentry is initialized in `src/instrument.ts`:
 
 ```typescript
 Sentry.init({
-    dsn: debugConfigs.sentry.dsn,
-    debug: false,
-    environment: appConfigs.env,
-    release: appConfigs.version,
-    integrations: [nodeProfilingIntegration()],
-    tracesSampleRate: appConfigs.env === ENUM_APP_ENVIRONMENT.PRODUCTION ? 0.3 : 1.0,
-    profilesSampleRate: appConfigs.env === ENUM_APP_ENVIRONMENT.PRODUCTION ? 0.1 : 0.5,
-    normalizeDepth: 3,
-    maxValueLength: 1000,
-    attachStacktrace: false,
-    sendDefaultPii: false,
-    maxBreadcrumbs: 30,
-    // additional configuration...
-});
+	dsn: debugConfigs.sentry.dsn,
+	debug: false,
+	environment: appConfigs.env,
+	release: appConfigs.version,
+	integrations: [nodeProfilingIntegration()],
+	tracesSampleRate:
+		appConfigs.env === ENUM_APP_ENVIRONMENT.PRODUCTION ? 0.3 : 1.0,
+	profilesSampleRate:
+		appConfigs.env === ENUM_APP_ENVIRONMENT.PRODUCTION ? 0.1 : 0.5,
+	normalizeDepth: 3,
+	maxValueLength: 1000,
+	attachStacktrace: false,
+	sendDefaultPii: false,
+	maxBreadcrumbs: 30
+	// additional configuration...
+})
 ```
 
 ### How It Works
@@ -205,17 +205,17 @@ tracesSampler: samplingContext => {
 The NestJS Logger is used throughout the application for consistent logging:
 
 ```typescript
-import { Logger } from '@nestjs/common';
+import { Logger } from "@nestjs/common"
 
 export class ExampleService {
-    private readonly logger = new Logger(ExampleService.name);
+	private readonly logger = new Logger(ExampleService.name)
 
-    doSomething() {
-        this.logger.log('This is a log message');
-        this.logger.debug('This is a debug message');
-        this.logger.warn('This is a warning message');
-        this.logger.error('This is an error message');
-    }
+	doSomething() {
+		this.logger.log("This is a log message")
+		this.logger.debug("This is a debug message")
+		this.logger.warn("This is a warning message")
+		this.logger.error("This is an error message")
+	}
 }
 ```
 
@@ -224,23 +224,23 @@ export class ExampleService {
 Proper error logging with stack traces:
 
 ```typescript
-import { Logger } from '@nestjs/common';
+import { Logger } from "@nestjs/common"
 
 export class ErrorHandlingService {
-    private readonly logger = new Logger(ErrorHandlingService.name);
+	private readonly logger = new Logger(ErrorHandlingService.name)
 
-    async riskyOperation() {
-        try {
-            // Operation that may fail
-            await someAsyncOperation();
-        } catch (error) {
-            this.logger.error(
-                `Failed to complete operation: ${error.message}`,
-                error.stack
-            );
-            throw error;
-        }
-    }
+	async riskyOperation() {
+		try {
+			// Operation that may fail
+			await someAsyncOperation()
+		} catch (error) {
+			this.logger.error(
+				`Failed to complete operation: ${error.message}`,
+				error.stack
+			)
+			throw error
+		}
+	}
 }
 ```
 
@@ -250,31 +250,31 @@ The logger automatically redacts sensitive information in requests and responses
 
 ```typescript
 export const LOGGER_SENSITIVE_FIELDS: string[] = [
-    'password',
-    'newPassword',
-    'oldPassword',
-    'token',
-    'authorization',
-    'bearer',
-    'cookie',
-    'secret',
-    'credential',
-    'jwt',
-    'x-api-key',
-    'apiKey',
-    'refreshToken',
-    'accessToken',
-    'sessionId',
-    'set-cookie',
-    'creditCard',
-    'cardNumber',
-    'cvv',
-    'cvc',
-    'ccv',
-    'pin',
-    'bankAccount',
-    // Additional sensitive fields...
-];
+	"password",
+	"newPassword",
+	"oldPassword",
+	"token",
+	"authorization",
+	"bearer",
+	"cookie",
+	"secret",
+	"credential",
+	"jwt",
+	"x-api-key",
+	"apiKey",
+	"refreshToken",
+	"accessToken",
+	"sessionId",
+	"set-cookie",
+	"creditCard",
+	"cardNumber",
+	"cvv",
+	"cvc",
+	"ccv",
+	"pin",
+	"bankAccount"
+	// Additional sensitive fields...
+]
 ```
 
 These fields are automatically replaced with `***REDACTED***` in logs using Pino's redaction feature:
@@ -317,6 +317,7 @@ When `DEBUG_INTO_FILE` is enabled, logs are written to files in the `/logs` dire
 - Files older than 7 days are automatically removed
 
 Example log file paths:
+
 - `/logs/api.log` - Current log file
 - `/logs/api.log.1.gz` - Previous rotated log file
 
@@ -325,7 +326,7 @@ Example log file paths:
 The logging system is designed to have minimal impact on application performance:
 
 1. **Conditional Logging**: Logs below the configured level are not processed
-2. **Path Exclusion**: Certain paths (like health checks) are excluded from automatic logging using `LOGGER_EXCLUDED_ROUTES` 
+2. **Path Exclusion**: Certain paths (like health checks) are excluded from automatic logging using `LOGGER_EXCLUDED_ROUTES`
 3. **Production Settings**: In production, sampling rates for Sentry are reduced (5% for successful transactions, 30% for others)
 4. **Asynchronous Processing**: Logs are processed asynchronously when possible
 5. **Buffer Control**: Large log objects are truncated to prevent memory issues (using `maxValueLength: 1000`)
@@ -333,6 +334,7 @@ The logging system is designed to have minimal impact on application performance
 7. **Breadcrumb Limitation**: Limited to 30 breadcrumbs to control memory usage
 
 When configuring for production, consider:
+
 - Setting `DEBUG_LEVEL` to `info` or higher
 - Disabling `DEBUG_PRETTIER` for better performance
 - Enabling `DEBUG_INTO_FILE` for persistence

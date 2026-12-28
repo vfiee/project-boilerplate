@@ -17,9 +17,9 @@ import {
 import { ENUM_REQUEST_STATUS_CODE_ERROR } from "src/common/request/enums/request.status-code.enum"
 
 @Injectable()
-export class RequestTimeoutInterceptor
-	implements NestInterceptor<Promise<any>>
-{
+export class RequestTimeoutInterceptor implements NestInterceptor<
+	Promise<any>
+> {
 	private readonly maxTimeoutInSecond: number
 
 	constructor(

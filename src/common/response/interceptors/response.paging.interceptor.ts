@@ -28,9 +28,9 @@ import {
 import { IResponsePaging } from "src/common/response/interfaces/response.interface"
 
 @Injectable()
-export class ResponsePagingInterceptor
-	implements NestInterceptor<Promise<ResponsePagingDto>>
-{
+export class ResponsePagingInterceptor implements NestInterceptor<
+	Promise<ResponsePagingDto>
+> {
 	constructor(
 		private readonly reflector: Reflector,
 		private readonly messageService: MessageService,

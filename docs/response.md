@@ -3,6 +3,7 @@
 The Response in ACK NestJS Boilerplate provides a standardized way to structure API responses throughout the application. It ensures that all responses follow a consistent format, which improves API usability and makes integration easier for frontend developers.
 
 This documentation explains the features and usage of:
+
 - **Response Module**: Located at `src/common/response`
 
 # Table of Contents
@@ -45,7 +46,7 @@ The Response System in `/src/common/response/` is structured around these compon
 
 DTOs (Data Transfer Objects) define the structure of responses:
 
-1. **ResponseDto** (`/dtos/response.dto.ts`): 
+1. **ResponseDto** (`/dtos/response.dto.ts`):
    - Base DTO for all standard responses
    - Contains `statusCode`, `message`, `_metadata`, and optional `data` fields
 
@@ -116,21 +117,21 @@ The standard response format follows this structure:
 
 ```json
 {
-  "statusCode": 200,
-  "message": "User profile retrieved successfully",
-  "_metadata": {
-    "language": "en",
-    "timestamp": 1660190937231,
-    "timezone": "Asia/Jakarta",
-    "path": "/api/v1/users/profile",
-    "version": "1",
-    "repoVersion": "1.0.0"
-  },
-  "data": {
-    "id": "5f9d1e7c9d3e2c001c8f0b1e",
-    "name": "John Doe",
-    "email": "john.doe@example.com"
-  }
+	"statusCode": 200,
+	"message": "User profile retrieved successfully",
+	"_metadata": {
+		"language": "en",
+		"timestamp": 1660190937231,
+		"timezone": "Asia/Jakarta",
+		"path": "/api/v1/users/profile",
+		"version": "1",
+		"repoVersion": "1.0.0"
+	},
+	"data": {
+		"id": "5f9d1e7c9d3e2c001c8f0b1e",
+		"name": "John Doe",
+		"email": "john.doe@example.com"
+	}
 }
 ```
 
@@ -140,37 +141,37 @@ Pagination responses extend the standard format with pagination information:
 
 ```json
 {
-  "statusCode": 200,
-  "message": "Users retrieved successfully",
-  "_metadata": {
-    "language": "en",
-    "timestamp": 1660190937231,
-    "timezone": "Asia/Jakarta",
-    "path": "/api/v1/users",
-    "version": "1",
-    "repoVersion": "1.0.0",
-    "pagination": {
-      "search": "John",
-      "filters": {},
-      "page": 1,
-      "perPage": 20,
-      "orderBy": "createdAt",
-      "orderDirection": "desc",
-      "availableSearch": ["name", "email"],
-      "availableOrderBy": ["name", "email", "createdAt"],
-      "availableOrderDirection": ["asc", "desc"],
-      "total": 100,
-      "totalPage": 5
-    }
-  },
-  "data": [
-    {
-      "id": "5f9d1e7c9d3e2c001c8f0b1e",
-      "name": "John Doe",
-      "email": "john.doe@example.com"
-    },
-    // Additional items...
-  ]
+	"statusCode": 200,
+	"message": "Users retrieved successfully",
+	"_metadata": {
+		"language": "en",
+		"timestamp": 1660190937231,
+		"timezone": "Asia/Jakarta",
+		"path": "/api/v1/users",
+		"version": "1",
+		"repoVersion": "1.0.0",
+		"pagination": {
+			"search": "John",
+			"filters": {},
+			"page": 1,
+			"perPage": 20,
+			"orderBy": "createdAt",
+			"orderDirection": "desc",
+			"availableSearch": ["name", "email"],
+			"availableOrderBy": ["name", "email", "createdAt"],
+			"availableOrderDirection": ["asc", "desc"],
+			"total": 100,
+			"totalPage": 5
+		}
+	},
+	"data": [
+		{
+			"id": "5f9d1e7c9d3e2c001c8f0b1e",
+			"name": "John Doe",
+			"email": "john.doe@example.com"
+		}
+		// Additional items...
+	]
 }
 ```
 
@@ -187,87 +188,90 @@ File responses don't return JSON but instead return a file download with appropr
 ### Standard Response Example
 
 ```typescript
-import { Controller, Get } from '@nestjs/common';
-import { Response } from 'src/common/response/decorators/response.decorator';
-import { IResponse } from 'src/common/response/interfaces/response.interface';
-import { UserProfileDto } from './dtos/user.profile.dto';
+import { Controller, Get } from "@nestjs/common"
+import { Response } from "src/common/response/decorators/response.decorator"
+import { IResponse } from "src/common/response/interfaces/response.interface"
+import { UserProfileDto } from "./dtos/user.profile.dto"
 
-@Controller('users')
+@Controller("users")
 export class UserController {
-  constructor(private readonly userService: UserService) {}
+	constructor(private readonly userService: UserService) {}
 
-  @Response('user.profile') // 'user.profile' is the message path in language files
-  @Get('/profile')
-  async getProfile(): Promise<IResponse<UserProfileDto>> {
-    const user = await this.userService.findById('userId');
-    
-    return { data: user };
-  }
+	@Response("user.profile") // 'user.profile' is the message path in language files
+	@Get("/profile")
+	async getProfile(): Promise<IResponse<UserProfileDto>> {
+		const user = await this.userService.findById("userId")
+
+		return { data: user }
+	}
 }
 ```
 
 ### Pagination Response Example
 
 ```typescript
-import { Controller, Get, Query } from '@nestjs/common';
-import { ResponsePaging } from 'src/common/response/decorators/response.decorator';
-import { IResponsePaging } from 'src/common/response/interfaces/response.interface';
-import { PaginationService } from 'src/common/pagination/services/pagination.service';
+import { Controller, Get, Query } from "@nestjs/common"
+import { ResponsePaging } from "src/common/response/decorators/response.decorator"
+import { IResponsePaging } from "src/common/response/interfaces/response.interface"
+import { PaginationService } from "src/common/pagination/services/pagination.service"
 
-@Controller('users')
+@Controller("users")
 export class UserController {
-  constructor(
-    private readonly userService: UserService,
-    private readonly paginationService: PaginationService
-  ) {}
+	constructor(
+		private readonly userService: UserService,
+		private readonly paginationService: PaginationService
+	) {}
 
-  @ResponsePaging('user.list')
-  @Get('/')
-  async findAll(
-    @Query() query: Record<string, any>
-  ): Promise<IResponsePaging<UserListDto>> {
-    const pagination = this.paginationService.create(query);
-    const { data, totalData } = await this.userService.findAll(pagination);
-    const totalPage = this.paginationService.totalPage(totalData, pagination.perPage);
-    
-    return {
-      _pagination: {
-        totalPage,
-        total: totalData
-      },
-      data
-    };
-  }
+	@ResponsePaging("user.list")
+	@Get("/")
+	async findAll(
+		@Query() query: Record<string, any>
+	): Promise<IResponsePaging<UserListDto>> {
+		const pagination = this.paginationService.create(query)
+		const { data, totalData } = await this.userService.findAll(pagination)
+		const totalPage = this.paginationService.totalPage(
+			totalData,
+			pagination.perPage
+		)
+
+		return {
+			_pagination: {
+				totalPage,
+				total: totalData
+			},
+			data
+		}
+	}
 }
 ```
 
 ### File Response Example
 
 ```typescript
-import { Controller, Get } from '@nestjs/common';
-import { ResponseFileExcel } from 'src/common/response/decorators/response.decorator';
-import { IResponseFileExcel } from 'src/common/response/interfaces/response.interface';
-import { ENUM_HELPER_FILE_EXCEL_TYPE } from 'src/common/helper/enums/helper.enum';
+import { Controller, Get } from "@nestjs/common"
+import { ResponseFileExcel } from "src/common/response/decorators/response.decorator"
+import { IResponseFileExcel } from "src/common/response/interfaces/response.interface"
+import { ENUM_HELPER_FILE_EXCEL_TYPE } from "src/common/helper/enums/helper.enum"
 
-@Controller('users')
+@Controller("users")
 export class UserController {
-  constructor(private readonly userService: UserService) {}
+	constructor(private readonly userService: UserService) {}
 
-  @ResponseFileExcel({ type: ENUM_HELPER_FILE_EXCEL_TYPE.XLSX })
-  @Get('/export')
-  async export(): Promise<IResponseFileExcel> {
-    const users = await this.userService.findAll();
-    
-    // Format data for Excel export 
-    const formattedData = users.map(user => ({
-      ID: user.id,
-      Name: user.name,
-      Email: user.email,
-      CreatedAt: user.createdAt
-    }));
-    
-    return { data: [formattedData] };
-  }
+	@ResponseFileExcel({ type: ENUM_HELPER_FILE_EXCEL_TYPE.XLSX })
+	@Get("/export")
+	async export(): Promise<IResponseFileExcel> {
+		const users = await this.userService.findAll()
+
+		// Format data for Excel export
+		const formattedData = users.map(user => ({
+			ID: user.id,
+			Name: user.name,
+			Email: user.email,
+			CreatedAt: user.createdAt
+		}))
+
+		return { data: [formattedData] }
+	}
 }
 ```
 
@@ -290,7 +294,7 @@ async getProfile(): Promise<IResponse<UserProfileDto>> {
 }
 
 // Advanced caching with custom TTL and key
-@Response('user.profile', { 
+@Response('user.profile', {
   cached: {
     ttl: 60000, // 1 minute cache
     key: 'user-profile-cache'
@@ -315,7 +319,7 @@ You can customize status codes, messages, and other properties by including a `_
 @Post('/')
 async create(@Body() dto: CreateUserDto): Promise<IResponse> {
   const user = await this.userService.create(dto);
-  
+
   return {
     _metadata: {
       customProperty: {

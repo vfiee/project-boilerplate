@@ -3,6 +3,7 @@
 This document covers the authorization system role-based access control, and policy enforcement.
 
 This documentation explains the features and usage of:
+
 - **Policy Module**: Located at `src/modules/policy`
 - **Role Module**: Located at `src/modules/role`
 - **User Module** (protection features): Located at `src/modules/user`
@@ -10,6 +11,7 @@ This documentation explains the features and usage of:
 > **Note**: The `@AuthJwtAccessProtected()` decorator is a fundamental requirement for all protected routes in the system, including those using Role-Based Access Control (RBAC) and Policy-based permissions. It serves as the base authentication layer that validates the JWT token and extracts the user payload. All other protection decorators like `@UserProtected()`, `@PolicyRoleProtected()`, and `@PolicyAbilityProtected()` build upon this foundation and require a valid JWT token to function properly.
 
 # Table of Contents
+
 - [Overview](#overview)
 - [Table of Contents](#table-of-contents)
   - [Role-Based Access Control](#role-based-access-control)
@@ -46,9 +48,9 @@ The system defines three main role types:
 
 ```typescript
 export enum ENUM_POLICY_ROLE_TYPE {
-    SUPER_ADMIN = 'SUPER_ADMIN',
-    ADMIN = 'ADMIN',
-    USER = 'USER',
+	SUPER_ADMIN = "SUPER_ADMIN",
+	ADMIN = "ADMIN",
+	USER = "USER"
 }
 ```
 
@@ -63,7 +65,7 @@ Roles are managed through the `RoleService` and can be accessed via both admin a
 #### Admin Role Endpoints
 
 | Endpoint | Method | Description |
-|----------|--------|-------------|
+| --- | --- | --- |
 | `/role/list` | GET | List all roles with pagination and filtering options |
 | `/role/get/:role` | GET | Get detailed information about a specific role |
 | `/role/create` | POST | Create a new role with specified permissions |
@@ -74,9 +76,9 @@ Roles are managed through the `RoleService` and can be accessed via both admin a
 
 #### System Role Endpoints
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/role/list` | GET | List all roles with pagination (system access) |
+| Endpoint     | Method | Description                                    |
+| ------------ | ------ | ---------------------------------------------- |
+| `/role/list` | GET    | List all roles with pagination (system access) |
 
 All role management endpoints include proper validation, error handling, and permission checks to ensure secure role administration.
 
@@ -86,11 +88,11 @@ A role in the system consists of:
 
 ```typescript
 export class RoleEntity {
-    name: string;           // Unique name of the role
-    description?: string;   // Optional description
-    isActive: boolean;      // Whether the role is active
-    type: ENUM_POLICY_ROLE_TYPE; // Role type (SUPER_ADMIN, ADMIN, USER)
-    permissions: RolePermissionEntity[]; // Assigned permissions
+	name: string // Unique name of the role
+	description?: string // Optional description
+	isActive: boolean // Whether the role is active
+	type: ENUM_POLICY_ROLE_TYPE // Role type (SUPER_ADMIN, ADMIN, USER)
+	permissions: RolePermissionEntity[] // Assigned permissions
 }
 ```
 
@@ -104,7 +106,7 @@ Here are examples of role entities as they would be stored in the database:
 // Super Admin Role
 {
   "_id": "f45c89ae-4539-4e99-9ae8-ab1f99f1d632",
-  "name": "superadmin", 
+  "name": "superadmin",
   "description": "Super administrator with unrestricted access",
   "isActive": true,
   "type": "SUPER_ADMIN",
@@ -186,13 +188,13 @@ Here are examples of role entities as they would be stored in the database:
 ```
 
 These examples demonstrate different role configurations:
+
 - The **Super Admin** role has no explicit permissions as it has unrestricted access by default
 - The **Admin** role has management capabilities for users and limited access to roles and settings
 - The **Content Creator** role can manipulate content, media, and comments
 - The **Viewer** role has read-only access to content and comments
 
 ### RBAC Implementation Examples
-
 
 Different role types can access different routes:
 
@@ -230,13 +232,12 @@ The User Protection system ensures that only active user can access protected ro
 
 The `@UserProtected()` decorator is a custom NestJS decorator that applies the `UserGuard` to route handlers. This decorator is crucial for ensuring that only valid users can access protected routes.
 
-
 ```typescript
-import { applyDecorators, UseGuards } from '@nestjs/common';
-import { UserGuard } from 'src/modules/user/guards/user.guard';
+import { applyDecorators, UseGuards } from "@nestjs/common"
+import { UserGuard } from "src/modules/user/guards/user.guard"
 
 export function UserProtected(): MethodDecorator {
-    return applyDecorators(UseGuards(UserGuard));
+	return applyDecorators(UseGuards(UserGuard))
 }
 ```
 
@@ -315,21 +316,21 @@ The policy system extends RBAC with fine-grained permission control using the CA
 ```typescript
 @Injectable()
 export class PolicyAbilityFactory {
-    createForUser(permissions: RolePermissionEntity[]): IPolicyAbilityRule {
-        const { can, build } = new AbilityBuilder<IPolicyAbilityRule>(
-            createMongoAbility
-        );
+	createForUser(permissions: RolePermissionEntity[]): IPolicyAbilityRule {
+		const { can, build } = new AbilityBuilder<IPolicyAbilityRule>(
+			createMongoAbility
+		)
 
-        for (const permission of permissions) {
-            can(permission.action, permission.subject);
-        }
+		for (const permission of permissions) {
+			can(permission.action, permission.subject)
+		}
 
-        return build({
-            // Read https://casl.js.org/v6/en/guide/subject-type-detection#use-classes-as-subject-types for details
-            detectSubjectType: (item: any) =>
-                item.constructor as ExtractSubjectType<IPolicyAbilitySubject>,
-        });
-    }
+		return build({
+			// Read https://casl.js.org/v6/en/guide/subject-type-detection#use-classes-as-subject-types for details
+			detectSubjectType: (item: any) =>
+				item.constructor as ExtractSubjectType<IPolicyAbilitySubject>
+		})
+	}
 }
 ```
 
@@ -348,8 +349,7 @@ handlerAbilities(
 }
 ```
 
-3. **Hierarchical Permissions**: CASL allows for hierarchical permissions:
-  The `manage` action implies all other actions (read, create, update, delete)
+3. **Hierarchical Permissions**: CASL allows for hierarchical permissions: The `manage` action implies all other actions (read, create, update, delete)
 
 4. **Storage in MongoDB**: Permissions are stored as part of the role document in MongoDB, allowing for dynamic updates without code changes.
 
@@ -359,11 +359,11 @@ Available actions that can be assigned to permissions:
 
 ```typescript
 export enum ENUM_POLICY_ACTION {
-    MANAGE = 'manage',   // Full access (implies all other actions)
-    READ = 'read',       // View access
-    CREATE = 'create',   // Create new resources
-    UPDATE = 'update',   // Modify existing resources
-    DELETE = 'delete',   // Remove resources
+	MANAGE = "manage", // Full access (implies all other actions)
+	READ = "read", // View access
+	CREATE = "create", // Create new resources
+	UPDATE = "update", // Modify existing resources
+	DELETE = "delete" // Remove resources
 }
 ```
 
@@ -373,14 +373,14 @@ Subjects represent the resources that can be protected by policies:
 
 ```typescript
 export enum ENUM_POLICY_SUBJECT {
-    AUTH = 'AUTH',         // Authentication related
-    API_KEY = 'API_KEY',   // API key management
-    SETTING = 'SETTING',   // System settings
-    ROLE = 'ROLE',         // Role management
-    USER = 'USER',         // User management
-    SESSION = 'SESSION',   // Session management
-    ACTIVITY = 'ACTIVITY', // User activities
-    // ...other subjects
+	AUTH = "AUTH", // Authentication related
+	API_KEY = "API_KEY", // API key management
+	SETTING = "SETTING", // System settings
+	ROLE = "ROLE", // Role management
+	USER = "USER", // User management
+	SESSION = "SESSION", // Session management
+	ACTIVITY = "ACTIVITY" // User activities
+	// ...other subjects
 }
 ```
 

@@ -33,8 +33,10 @@ export type IAuthJwtRefreshTokenPayload = Omit<
 	"roles" | "types" | "email"
 >
 
-export interface IAuthSocialGooglePayload
-	extends Pick<IAuthJwtAccessTokenPayload, "email"> {
+export interface IAuthSocialGooglePayload extends Pick<
+	IAuthJwtAccessTokenPayload,
+	"email"
+> {
 	name: string
 	photo: string
 	emailVerified: boolean

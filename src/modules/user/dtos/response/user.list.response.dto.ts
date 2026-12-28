@@ -1,8 +1,4 @@
-import {
-	ApiHideProperty,
-	ApiProperty,
-	OmitType
-} from "@nestjs/swagger"
+import { ApiHideProperty, ApiProperty, OmitType } from "@nestjs/swagger"
 import { Exclude, Type } from "class-transformer"
 import { RoleListResponseDto } from "src/modules/role/dtos/response/role.list.response.dto"
 import {

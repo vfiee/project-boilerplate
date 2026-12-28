@@ -56,7 +56,8 @@ export type IDatabaseSoftDeleteOptions = IDatabaseOptions &
 export type IDatabaseCreateManyOptions = Pick<IDatabaseOptions, "session"> &
 	IDatabaseActionByOptions
 export interface IDatabaseUpdateManyOptions
-	extends Pick<IDatabaseOptions, "session" | "withDeleted">,
+	extends
+		Pick<IDatabaseOptions, "session" | "withDeleted">,
 		IDatabaseActionByOptions {
 	upsert?: boolean
 }

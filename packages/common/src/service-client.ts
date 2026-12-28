@@ -34,7 +34,10 @@ export class ServiceClient {
 			}
 		}
 
-		if (process.env.INTERNAL_API_KEY && !headers[CONTEXT_HEADERS.INTERNAL_KEY]) {
+		if (
+			process.env.INTERNAL_API_KEY &&
+			!headers[CONTEXT_HEADERS.INTERNAL_KEY]
+		) {
 			headers[CONTEXT_HEADERS.INTERNAL_KEY] = process.env.INTERNAL_API_KEY
 		}
 

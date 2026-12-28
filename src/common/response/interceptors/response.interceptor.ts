@@ -28,9 +28,9 @@ import {
 import { IResponse } from "src/common/response/interfaces/response.interface"
 
 @Injectable()
-export class ResponseInterceptor
-	implements NestInterceptor<Promise<ResponseDto>>
-{
+export class ResponseInterceptor implements NestInterceptor<
+	Promise<ResponseDto>
+> {
 	constructor(
 		private readonly reflector: Reflector,
 		private readonly messageService: MessageService,

@@ -126,16 +126,19 @@
 ## 快速开始
 
 1. **启动集群**:
+
    ```bash
    ./scripts/start-cluster.sh start
    ```
 
 2. **等待服务就绪**:
+
    ```bash
    ./scripts/start-cluster.sh wait
    ```
 
 3. **检查集群状态**:
+
    ```bash
    ./scripts/monitor-cluster.sh
    ```
@@ -148,13 +151,14 @@
 ### 常见问题
 
 1. **Docker 未启动**
+
    ```bash
    # Mac
    启动 Docker Desktop
-   
+
    # Linux
    sudo systemctl start docker
-   
+
    # Windows
    启动 Docker Desktop
    ```
@@ -164,6 +168,7 @@
    - 修改 docker-compose.yml 中的端口映射
 
 3. **MongoDB 副本集初始化失败**
+
    ```bash
    # 清理并重新启动
    ./scripts/start-cluster.sh cleanup
@@ -194,4 +199,4 @@
 - Docker 20.10+
 - Docker Compose 2.0+
 - 至少 4GB 可用内存
-- 至少 10GB 可用磁盘空间 
+- 至少 10GB 可用磁盘空间

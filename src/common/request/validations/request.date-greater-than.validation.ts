@@ -9,9 +9,7 @@ import {
 
 @ValidatorConstraint({ async: true })
 @Injectable()
-export class DateGreaterThanEqualConstraint
-	implements ValidatorConstraintInterface
-{
+export class DateGreaterThanEqualConstraint implements ValidatorConstraintInterface {
 	validate(value: string, args: ValidationArguments): boolean {
 		const [date] = args.constraints
 		return value >= date

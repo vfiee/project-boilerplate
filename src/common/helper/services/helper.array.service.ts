@@ -11,7 +11,9 @@ export class HelperArrayService implements IHelperArrayService {
 	getByIndexFromRight<T>(array: T[], index: number): T[] {
 		if (index < 0) return []
 		const count = index + 1
-		return count >= array.length ? [...array] : array.slice(array.length - count)
+		return count >= array.length
+			? [...array]
+			: array.slice(array.length - count)
 	}
 
 	getDifference<T>(a: T[], b: T[]): T[] {

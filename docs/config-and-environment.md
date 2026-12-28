@@ -5,6 +5,7 @@ This document provides a detailed explanation of how configuration works in the 
 The project uses a modular configuration approach through the NestJS `ConfigModule`. Configuration is split into multiple dedicated files for different aspects of the application, making it easier to maintain and understand.
 
 This documentation explains the features and usage of:
+
 - **Config Module**: Located at `src/configs`
 - **Env File**: Located at `.env`
 
@@ -39,7 +40,6 @@ This documentation explains the features and usage of:
     - [Middleware Settings](#middleware-settings)
     - [Home Settings](#home-settings)
   - [Conclusion](#conclusion)
-
 
 ## Configuration
 
@@ -378,6 +378,7 @@ The application uses a `.env` file to store environment-specific values. These v
 Here's a comprehensive list of supported environment variables:
 
 ### Application Settings
+
 - **`APP_NAME`** (required): Name of the application
 - **`APP_ENV`** (required): Environment type (development, production, etc.) based on `ENUM_APP_ENV`
 - **`APP_TIMEZONE`** (required): Timezone for the application (e.g., Asia/Jakarta)
@@ -388,10 +389,12 @@ Here's a comprehensive list of supported environment variables:
 - **`URL_VERSION`** (required): Default URL version number (e.g., 1)
 
 ### Database Settings
+
 - **`DATABASE_URL`** (required): MongoDB connection string (e.g., mongodb://localhost:27017/db)
 - **`DATABASE_DEBUG`** (required): Enable/disable database debug mode (true/false)
 
 ### Authentication Settings
+
 - **`AUTH_JWT_AUDIENCE`** (required): JWT audience claim value
 - **`AUTH_JWT_ISSUER`** (required): JWT issuer claim value
 - **`AUTH_JWT_JWKS_URI`** (required): JWKS URI for JWT verification
@@ -407,12 +410,14 @@ Here's a comprehensive list of supported environment variables:
 - **`AUTH_JWT_REFRESH_TOKEN_EXPIRED`** (required): Refresh token expiration time (e.g., 7d)
 
 ### Social Authentication Settings
+
 - **`AUTH_SOCIAL_GOOGLE_CLIENT_ID`** (optional): Google OAuth client ID
 - **`AUTH_SOCIAL_GOOGLE_CLIENT_SECRET`** (optional): Google OAuth client secret
 - **`AUTH_SOCIAL_APPLE_CLIENT_ID`** (optional): Apple OAuth client ID
 - **`AUTH_SOCIAL_APPLE_SIGN_IN_CLIENT_ID`** (optional): Apple Sign In client ID
 
 ### AWS Settings
+
 - **`AWS_S3_PUBLIC_CREDENTIAL_KEY`** (optional): AWS S3 public bucket access key
 - **`AWS_S3_PUBLIC_CREDENTIAL_SECRET`** (optional): AWS S3 public bucket secret key
 - **`AWS_S3_PUBLIC_REGION`** (optional): AWS S3 public bucket region
@@ -435,6 +440,7 @@ Here's a comprehensive list of supported environment variables:
 - **`AWS_PINPOINT_APPLICATION_ID`** (optional): AWS Pinpoint application ID
 
 ### Redis Settings
+
 - **`REDIS_HOST`** (required): Redis server hostname
 - **`REDIS_PORT`** (required): Redis server port
 - **`REDIS_USERNAME`** (optional): Redis username
@@ -442,6 +448,7 @@ Here's a comprehensive list of supported environment variables:
 - **`REDIS_TLS_ENABLE`** (optional): Enable TLS for Redis connections (true/false)
 
 ### Debug Settings
+
 - **`DEBUG_ENABLE`** (required): Enable/disable debug mode (true/false)
 - **`DEBUG_LEVEL`** (required): Debug log level (debug, info, warn, error)
 - **`DEBUG_INTO_FILE`** (required): Write debug logs to file (true/false)
@@ -449,9 +456,11 @@ Here's a comprehensive list of supported environment variables:
 - **`SENTRY_DSN`** (optional): Sentry DSN for error reporting
 
 ### Middleware Settings
+
 - **`MIDDLEWARE_CORS_ORIGIN`** (required): Comma-separated list of allowed CORS origins
 
 ### Home Settings
+
 - **`HOME_NAME`** (required): Display Name for the application
 - **`HOME_URL`** (required): URL for the home/landing page
 
