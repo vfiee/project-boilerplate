@@ -1,4 +1,5 @@
 import { Controller, Get, Module } from "@nestjs/common"
+import { ConfigModule } from "@nestjs/config"
 import { SERVICE_NAMES } from "../../../packages/contracts/src"
 import { StorageModule } from "../../../src/modules/storage/storage.module"
 import { MailModule } from "../../../src/modules/mail/mail.module"
@@ -17,7 +18,12 @@ export class InfraHealthController {
 }
 
 @Module({
-	imports: [StorageModule, MailModule, MessagingModule],
+	imports: [
+		ConfigModule.forRoot({ isGlobal: true }),
+		StorageModule,
+		MailModule,
+		MessagingModule
+	],
 	controllers: [InfraHealthController]
 })
 export class InfraServiceModule {}

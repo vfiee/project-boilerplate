@@ -266,6 +266,9 @@ importers:
       bullmq:
         specifier: ^5.45.2
         version: 5.81.6(supports-color@8.1.1)
+      bytes:
+        specifier: ^3.1.2
+        version: 3.1.2
       cache-manager:
         specifier: ^6.4.1
         version: 6.4.3
@@ -281,6 +284,9 @@ importers:
       compression:
         specifier: ^1.8.0
         version: 1.8.2(supports-color@8.1.1)
+      cors:
+        specifier: ^2.8.6
+        version: 2.8.6
       crypto-js:
         specifier: ^4.2.0
         version: 4.2.0
@@ -299,6 +305,9 @@ importers:
       jwks-rsa:
         specifier: ^3.2.0
         version: 3.2.2(supports-color@8.1.1)
+      lodash:
+        specifier: ^4.18.1
+        version: 4.18.1
       luxon:
         specifier: ^3.6.1
         version: 3.7.2
@@ -308,6 +317,9 @@ importers:
       mongoose:
         specifier: ^8.13.1
         version: 8.24.15(supports-color@8.1.1)
+      ms:
+        specifier: ^2.1.3
+        version: 2.1.3
       nestjs-command:
         specifier: ^3.1.4
         version: 3.1.5(@nestjs/common@12.0.0(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.0.0(@nestjs/common@12.0.0(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(reflect-metadata@0.2.2)(rxjs@7.8.2))(yargs@17.7.3)
@@ -344,6 +356,9 @@ importers:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
+      uuid:
+        specifier: ^14.0.3
+        version: 14.0.3
       verify-apple-id-token:
         specifier: ^3.1.2
         version: 3.1.2(supports-color@8.1.1)
@@ -6467,6 +6482,10 @@ packages:
   utils-merge@1.0.1:
     resolution: {integrity: sha512-pMZTvIkT1d+TFGvDOqodOclx0QWkkgi6Tdoa8gC8ffGAAqz9pzPTZWAybbsHHoED/ztMtkv/VoYTYyShUn81hA==}
     engines: {node: '>= 0.4.0'}
+
+  uuid@14.0.3:
+    resolution: {integrity: sha512-Sc5u1VVln93y1Xnz4R+CunOZc7R9LUcTmhj7Rc7Eg3HVcf7rVn2FOoa812fe0W8p3jD7xeoGSYbfqCGGH2B6xw==}
+    hasBin: true
 
   uuid@9.0.1:
     resolution: {integrity: sha512-b+1eJOlsR9K8HJpow9Ok3fiWOWSIcIzXodvv0rQjVoOVNpWMpxf1wZNpt4y9h10odCNrqnYp1OBzRktckBe3sA==}
@@ -13489,6 +13508,8 @@ snapshots:
   util-deprecate@1.0.2: {}
 
   utils-merge@1.0.1: {}
+
+  uuid@14.0.3: {}
 
   uuid@9.0.1: {}
 

@@ -209,6 +209,9 @@ describe("packages/common & microservices (100% coverage)", () => {
 		expect(isWhitelistedPath("/health/live")).toBe(true)
 		expect(isWhitelistedPath("/api/audit/records")).toBe(false)
 		expect(buildUpstreamUrl(GATEWAY_ROUTES[0], "/api/identity/auth/login")).toBe("http://127.0.0.1:7003/auth/login")
+		vi.stubEnv("IDENTITY_SERVICE_URL", "http://identity-host:7003/")
+		expect(buildUpstreamUrl(GATEWAY_ROUTES[0], "/api/identity/auth/login")).toBe("http://identity-host:7003/auth/login")
+		vi.stubEnv("IDENTITY_SERVICE_URL", "")
 		expect(buildUpstreamUrl(GATEWAY_ROUTES[0], "/api/identity")).toBe("http://127.0.0.1:7003/")
 		expect(buildUpstreamUrl({ ...GATEWAY_ROUTES[0], prefix: "/x" }, "/xfoo")).toBe("http://127.0.0.1:7003/foo")
 

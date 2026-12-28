@@ -1,11 +1,12 @@
 import { Module } from "@nestjs/common"
-import { ConfigService } from "@nestjs/config"
+import { ConfigModule, ConfigService } from "@nestjs/config"
 import { MAIL_PROVIDER } from "src/modules/mail/interfaces/mail.provider.interface"
 import { LogMailProvider } from "src/modules/mail/providers/log-mail.provider"
 import { SmtpMailProvider } from "src/modules/mail/providers/smtp-mail.provider"
 import { MailService } from "src/modules/mail/services/mail.service"
 
 @Module({
+	imports: [ConfigModule],
 	providers: [
 		LogMailProvider,
 		SmtpMailProvider,

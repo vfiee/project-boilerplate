@@ -1,11 +1,12 @@
 import { Module } from "@nestjs/common"
-import { ConfigService } from "@nestjs/config"
+import { ConfigModule, ConfigService } from "@nestjs/config"
 import { STORAGE_PROVIDER } from "src/modules/storage/interfaces/storage.provider.interface"
 import { LocalStorageProvider } from "src/modules/storage/providers/local-storage.provider"
 import { S3StorageProvider } from "src/modules/storage/providers/s3-storage.provider"
 import { StorageService } from "src/modules/storage/services/storage.service"
 
 @Module({
+	imports: [ConfigModule],
 	providers: [
 		LocalStorageProvider,
 		S3StorageProvider,
