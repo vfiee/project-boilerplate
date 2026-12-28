@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common"
 import type { EventTopic, IEventEnvelope, ServiceName } from "../../contracts/src"
-import { generateTraceId } from "../../utils/src"
+import { generateTraceId } from "./utils"
 
 export interface IEventBus {
 	publish<TPayload>(

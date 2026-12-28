@@ -1,6 +1,10 @@
 import { EVENT_TOPICS, SERVICE_NAMES } from "../packages/contracts/src"
-import { LogEventBusService } from "../packages/common/src"
-import { generateTraceId, maskSecret, normalizeBaseUrl } from "../packages/utils/src"
+import {
+	LogEventBusService,
+	generateTraceId,
+	maskSecret,
+	normalizeBaseUrl
+} from "../packages/common/src"
 import { GATEWAY_ROUTES } from "../apps/gateway/src/gateway.module"
 import { AuditService } from "../apps/audit-service/src/audit-service.module"
 import { DemoController } from "../apps/demo-service/src/demo-service.module"

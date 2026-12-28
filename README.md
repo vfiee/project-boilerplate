@@ -31,15 +31,14 @@ nestjs-boilerplate/
 │   ├── infra-service/       # 通用基础设施微服务（storage, mail, messaging）
 │   └── demo-service/        # 示例业务微服务（活模板）
 ├── packages/
-│   ├── common/              # 公共能力底座（IEventBus / 日志 / 上下文）
-│   ├── contracts/           # 跨服务契约层（SERVICE_NAMES / EVENT_TOPICS / 事件 Payload / 响应契约）
-│   └── utils/               # 基础工具库（traceId / url / mask 等）
+│   ├── common/              # 公共能力底座（IEventBus / utils 工具函数 / 日志 / 上下文）
+│   └── contracts/           # 跨服务契约层（SERVICE_NAMES / EVENT_TOPICS / 事件 Payload / 响应契约）
 ├── src/                     # 核心身份域与通用模块（storage / mail / messaging / health / layered routes）
 ├── test/                    # Jest 单元测试
 └── docker-compose.yml       # MongoDB 副本集 + Redis + RabbitMQ + JWKS Server
 ```
 
-> **依赖红线**：`apps/*` → `packages/common` → `packages/contracts` → `packages/utils`（禁止反向引用）。
+> **依赖红线**：`apps/*` → `packages/common` → `packages/contracts`（禁止反向引用）。
 
 ## 核心特性
 
