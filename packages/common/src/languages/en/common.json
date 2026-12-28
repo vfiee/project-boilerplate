@@ -1,0 +1,16 @@
+{
+	"internalError": "Internal server error",
+	"badRequest": "Bad request",
+	"unauthorized": "Unauthorized",
+	"forbidden": "Forbidden",
+	"notFound": "Not found",
+	"missingBearerToken": "Missing bearer token",
+	"invalidBearerToken": "Invalid bearer token",
+	"invalidInternalKey": "Invalid internal service key",
+	"badGateway": "Bad Gateway: upstream service unavailable",
+	"gatewayTimeout": "Gateway Timeout: upstream service timed out",
+	"serviceRequestFailed": "ServiceClient request failed",
+	"invalidStorageKey": "Invalid storage key",
+	"lockAcquireFailed": "Failed to acquire lock for key",
+	"missingRequiredEnv": "Missing required environment variables"
+}

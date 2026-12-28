@@ -1,0 +1,16 @@
+{
+	"internalError": "服务器内部错误",
+	"badRequest": "请求参数错误",
+	"unauthorized": "未授权访问",
+	"forbidden": "无权限访问",
+	"notFound": "资源不存在",
+	"missingBearerToken": "缺少访问令牌",
+	"invalidBearerToken": "无效的访问令牌",
+	"invalidInternalKey": "无效的内部服务密钥",
+	"badGateway": "上游服务不可用",
+	"gatewayTimeout": "上游服务响应超时",
+	"serviceRequestFailed": "跨服务请求失败",
+	"invalidStorageKey": "无效的存储路径键",
+	"lockAcquireFailed": "获取分布式锁失败",
+	"missingRequiredEnv": "缺少必需的环境变量"
+}

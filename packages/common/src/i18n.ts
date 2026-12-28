@@ -3,43 +3,15 @@ import {
 	DEFAULT_LANGUAGE,
 	type SupportedLanguage
 } from "../../contracts/src"
+import enCommon from "./languages/en/common.json"
+import zhCnCommon from "./languages/zh-cn/common.json"
 
 export const COMMON_MESSAGES: Record<
 	SupportedLanguage,
 	Record<string, string>
 > = {
-	"zh-cn": {
-		internalError: "服务器内部错误",
-		badRequest: "请求参数错误",
-		unauthorized: "未授权访问",
-		forbidden: "无权限访问",
-		notFound: "资源不存在",
-		missingBearerToken: "缺少访问令牌",
-		invalidBearerToken: "无效的访问令牌",
-		invalidInternalKey: "无效的内部服务密钥",
-		badGateway: "上游服务不可用",
-		gatewayTimeout: "上游服务响应超时",
-		serviceRequestFailed: "跨服务请求失败",
-		invalidStorageKey: "无效的存储路径键",
-		lockAcquireFailed: "获取分布式锁失败",
-		missingRequiredEnv: "缺少必需的环境变量"
-	},
-	en: {
-		internalError: "Internal server error",
-		badRequest: "Bad request",
-		unauthorized: "Unauthorized",
-		forbidden: "Forbidden",
-		notFound: "Not found",
-		missingBearerToken: "Missing bearer token",
-		invalidBearerToken: "Invalid bearer token",
-		invalidInternalKey: "Invalid internal service key",
-		badGateway: "Bad Gateway: upstream service unavailable",
-		gatewayTimeout: "Gateway Timeout: upstream service timed out",
-		serviceRequestFailed: "ServiceClient request failed",
-		invalidStorageKey: "Invalid storage key",
-		lockAcquireFailed: "Failed to acquire lock for key",
-		missingRequiredEnv: "Missing required environment variables"
-	}
+	"zh-cn": zhCnCommon,
+	en: enCommon
 }
 
 export function resolveLanguage(
