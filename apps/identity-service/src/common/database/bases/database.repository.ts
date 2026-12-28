@@ -713,7 +713,7 @@ export class DatabaseRepositoryBase<
 
 		return this._repository.deleteMany(
 			{
-				...(find || {}),
+				...find,
 				...(!options?.withDeleted && {
 					deleted: false
 				})
@@ -736,7 +736,7 @@ export class DatabaseRepositoryBase<
 
 		return this._repository.updateMany(
 			{
-				...(find || {}),
+				...find,
 				deleted: false
 			},
 			{
@@ -764,7 +764,7 @@ export class DatabaseRepositoryBase<
 
 		return this._repository.updateMany(
 			{
-				...(find || {}),
+				...find,
 				deleted: true
 			},
 			{

@@ -46,7 +46,7 @@ class JwtKeysGenerator {
 
 		try {
 			fs.chmodSync(privateKeyPath, 0o600)
-		} catch (err) {
+		} catch (_err) {
 			console.warn(`Could not set permissions for ${privateKeyPath}`)
 		}
 	}
@@ -162,7 +162,7 @@ class JwtKeysGenerator {
 			)
 
 			console.log("JWT keys and JWKS generated successfully!")
-		} catch (err) {
+		} catch (_err) {
 			console.error(`Failed to generate JWT keys: ${err.message}`)
 			process.exit(1)
 		}
@@ -191,7 +191,7 @@ class JwtKeysGenerator {
 			}
 
 			console.log("JWT keys and JWKS removed successfully!")
-		} catch (err) {
+		} catch (_err) {
 			console.error(`Failed to remove JWT keys: ${err.message}`)
 			process.exit(1)
 		}

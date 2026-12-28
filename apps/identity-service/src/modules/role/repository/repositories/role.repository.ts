@@ -14,7 +14,7 @@ export class RoleRepository extends DatabaseRepositoryBase<
 > {
 	constructor(
 		@InjectDatabaseModel(RoleEntity.name)
-		private readonly roleModel: Model<RoleEntity>
+		roleModel: Model<RoleEntity>
 	) {
 		super(roleModel)
 	}

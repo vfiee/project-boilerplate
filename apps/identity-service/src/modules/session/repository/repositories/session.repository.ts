@@ -14,7 +14,7 @@ export class SessionRepository extends DatabaseRepositoryBase<
 > {
 	constructor(
 		@InjectDatabaseModel(SessionEntity.name)
-		private readonly sessionModel: Model<SessionEntity>
+		sessionModel: Model<SessionEntity>
 	) {
 		super(sessionModel)
 	}

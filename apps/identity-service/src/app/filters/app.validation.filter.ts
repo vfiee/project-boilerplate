@@ -1,4 +1,4 @@
-import { ArgumentsHost, Catch, ExceptionFilter, Logger } from "@nestjs/common"
+import { ArgumentsHost, Catch, ExceptionFilter } from "@nestjs/common"
 import type { ArgumentsHost as _ArgsHost } from "@nestjs/common"
 type HttpArgumentsHost = ReturnType<_ArgsHost["switchToHttp"]>
 import { ConfigService } from "@nestjs/config"
@@ -14,8 +14,6 @@ import { ResponseMetadataDto } from "src/common/response/dtos/response.dto"
 
 @Catch(RequestValidationException)
 export class AppValidationFilter implements ExceptionFilter {
-	private readonly logger = new Logger(AppValidationFilter.name)
-
 	constructor(
 		private readonly messageService: MessageService,
 		private readonly configService: ConfigService,

@@ -11,7 +11,7 @@ export class AuthJwtRefreshStrategy extends PassportStrategy(
 	Strategy,
 	"jwtRefresh"
 ) {
-	constructor(private readonly configService: ConfigService) {
+	constructor(configService: ConfigService) {
 		super({
 			jwtFromRequest: ExtractJwt.fromAuthHeaderWithScheme(
 				configService.get<string>("auth.jwt.prefix")

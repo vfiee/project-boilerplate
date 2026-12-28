@@ -113,10 +113,10 @@ export class UserAdminController {
 	constructor(
 		private readonly databaseService: DatabaseService,
 		@InjectQueue(ENUM_WORKER_QUEUES.EMAIL_QUEUE)
-		private readonly emailQueue: Queue,
+		_emailQueue: Queue,
 		private readonly paginationService: PaginationService,
-		private readonly roleService: RoleService,
-		private readonly authService: AuthService,
+		_roleService: RoleService,
+		_authService: AuthService,
 		private readonly userService: UserService,
 		private readonly activityService: ActivityService,
 		private readonly messageService: MessageService,

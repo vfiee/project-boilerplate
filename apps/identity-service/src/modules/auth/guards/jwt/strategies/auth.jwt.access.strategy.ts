@@ -10,7 +10,7 @@ export class AuthJwtAccessStrategy extends PassportStrategy(
 	Strategy,
 	"jwtAccess"
 ) {
-	constructor(private readonly configService: ConfigService) {
+	constructor(configService: ConfigService) {
 		const { prefix, audience, issuer, jwksUri, algorithm } =
 			configService.get("auth.jwt")
 		super({

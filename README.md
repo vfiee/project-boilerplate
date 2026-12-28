@@ -63,8 +63,9 @@ nestjs-boilerplate/
 ## 快速开始
 
 ```powershell
-# 1. 复制环境变量（.env 已被 Git 忽略）
+# 1. 复制环境变量（.env 已被 Git 忽略）并生成本地 JWT 密钥对
 cp .env.example .env
+pnpm generate:keys
 
 # 2. 启动基础依赖（MongoDB 副本集 / Redis / RabbitMQ / JWKS，无额外 mongo-init 容器）
 docker compose up -d

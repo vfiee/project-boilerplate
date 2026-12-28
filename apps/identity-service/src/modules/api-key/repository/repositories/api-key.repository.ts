@@ -14,7 +14,7 @@ export class ApiKeyRepository extends DatabaseRepositoryBase<
 > {
 	constructor(
 		@InjectDatabaseModel(ApiKeyEntity.name)
-		private readonly ApiKeyDoc: Model<ApiKeyEntity>
+		ApiKeyDoc: Model<ApiKeyEntity>
 	) {
 		super(ApiKeyDoc)
 	}

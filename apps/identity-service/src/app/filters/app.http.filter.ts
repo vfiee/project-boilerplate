@@ -3,8 +3,7 @@ import {
 	Catch,
 	ExceptionFilter,
 	HttpException,
-	HttpStatus,
-	Logger
+	HttpStatus
 } from "@nestjs/common"
 import type { ArgumentsHost as _ArgsHost } from "@nestjs/common"
 type HttpArgumentsHost = ReturnType<_ArgsHost["switchToHttp"]>
@@ -20,8 +19,6 @@ import { ResponseMetadataDto } from "src/common/response/dtos/response.dto"
 
 @Catch(HttpException)
 export class AppHttpFilter implements ExceptionFilter {
-	private readonly logger = new Logger(AppHttpFilter.name)
-
 	private readonly globalPrefix: string
 	private readonly docPrefix: string
 

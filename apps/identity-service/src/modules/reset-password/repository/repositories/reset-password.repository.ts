@@ -14,7 +14,7 @@ export class ResetPasswordRepository extends DatabaseRepositoryBase<
 > {
 	constructor(
 		@InjectDatabaseModel(ResetPasswordEntity.name)
-		private readonly resetPasswordModel: Model<ResetPasswordEntity>
+		resetPasswordModel: Model<ResetPasswordEntity>
 	) {
 		super(resetPasswordModel)
 	}

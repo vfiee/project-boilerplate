@@ -16,7 +16,7 @@ export class ActivityRepository extends DatabaseRepositoryBase<
 > {
 	constructor(
 		@InjectDatabaseModel(ActivityEntity.name)
-		private readonly activityModel: Model<ActivityEntity>
+		activityModel: Model<ActivityEntity>
 	) {
 		super(activityModel, {
 			path: "by",
