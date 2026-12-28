@@ -1,4 +1,4 @@
-import { InternalKeyGuard } from "@boilerplate/common"
+import { CommonI18nModule, InternalKeyGuard } from "@boilerplate/common"
 import {
 	IStoragePresignPutInput,
 	IStoragePresignPutResult,
@@ -35,6 +35,7 @@ export class InfraHealthController {
 
 @Module({
 	imports: [
+		CommonI18nModule,
 		ConfigModule.forRoot({ isGlobal: true }),
 		StorageModule,
 		MailModule,

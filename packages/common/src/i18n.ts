@@ -3,10 +3,53 @@ import {
 	DEFAULT_LANGUAGE,
 	type SupportedLanguage
 } from "../../contracts/src"
+import { Global, Module } from "@nestjs/common"
+import {
+	AcceptLanguageResolver,
+	HeaderResolver,
+	I18nJsonLoader,
+	I18nModule,
+	I18nService
+} from "nestjs-i18n"
+import * as path from "path"
 import enCommon from "./languages/en/common.json"
 import zhCnCommon from "./languages/zh-cn/common.json"
 
-export const COMMON_MESSAGES: Record<
+/**
+ * Shared nestjs-i18n module for all microservices (gateway, audit, infra, demo).
+ * Loads JSON translation files from packages/common/src/languages/{zh-cn,en}/.
+ */
+@Global()
+@Module({
+	imports: [
+		I18nModule.forRoot({
+			fallbackLanguage: DEFAULT_LANGUAGE,
+			fallbacks: {
+				"zh-*": "zh-cn",
+				"en-*": "en"
+			},
+			loader: I18nJsonLoader,
+			loaderOptions: {
+				path: path.join(__dirname, "languages"),
+				watch: false
+			},
+			resolvers: [
+				new HeaderResolver([CONTEXT_HEADERS.LANG]),
+				AcceptLanguageResolver
+			]
+		})
+	],
+	exports: [I18nModule]
+})
+export class CommonI18nModule {}
+
+let activeI18nService: I18nService | undefined
+
+export function registerCommonI18nService(service?: I18nService): void {
+	activeI18nService = service
+}
+
+const COMMON_JSON_RESOURCES: Record<
 	SupportedLanguage,
 	Record<string, string>
 > = {
@@ -36,9 +79,17 @@ export function translateCommon(
 	lang: SupportedLanguage = DEFAULT_LANGUAGE,
 	fallback?: string
 ): string {
+	if (activeI18nService) {
+		const translated = activeI18nService.translate(`common.${key}`, {
+			lang
+		}) as string
+		if (translated && translated !== `common.${key}`) {
+			return translated
+		}
+	}
 	return (
-		COMMON_MESSAGES[lang]?.[key] ??
-		COMMON_MESSAGES[DEFAULT_LANGUAGE]?.[key] ??
+		COMMON_JSON_RESOURCES[lang]?.[key] ??
+		COMMON_JSON_RESOURCES[DEFAULT_LANGUAGE]?.[key] ??
 		fallback ??
 		key
 	)

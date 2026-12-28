@@ -1,4 +1,9 @@
-import { EVENT_BUS, IEventBus, LogEventBusService } from "@boilerplate/common"
+import {
+	CommonI18nModule,
+	EVENT_BUS,
+	IEventBus,
+	LogEventBusService
+} from "@boilerplate/common"
 import { EVENT_TOPICS, SERVICE_NAMES } from "@boilerplate/contracts"
 import { Controller, Get, Inject, Module } from "@nestjs/common"
 
@@ -28,6 +33,7 @@ export class DemoController {
 }
 
 @Module({
+	imports: [CommonI18nModule],
 	controllers: [DemoController],
 	providers: [
 		{

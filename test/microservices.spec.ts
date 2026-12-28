@@ -32,6 +32,7 @@ import {
 	getRequestLanguage,
 	maskSecret,
 	normalizeBaseUrl,
+	registerCommonI18nService,
 	renderPrometheusMetrics,
 	resolveLanguage,
 	safeCompareSecret,
@@ -826,6 +827,17 @@ describe("packages/common & microservices (100% coverage)", () => {
 		expect(translateCommon("unknown.key", "en", "fallback")).toBe("fallback")
 		expect(translateCommon("unknown.key", "zh-cn")).toBe("unknown.key")
 		expect(translateCommon("internalError", "fr" as any)).toBe("服务器内部错误")
+
+		const mockI18n = {
+			translate: vi
+				.fn()
+				.mockReturnValueOnce("来自 nestjs-i18n")
+				.mockReturnValueOnce("common.missing")
+		}
+		registerCommonI18nService(mockI18n as any)
+		expect(translateCommon("internalError", "zh-cn")).toBe("来自 nestjs-i18n")
+		expect(translateCommon("missing", "zh-cn", "fb")).toBe("fb")
+		registerCommonI18nService(undefined)
 
 		expect(
 			getRequestLanguage({ headers: { [CONTEXT_HEADERS.LANG]: "en" } })

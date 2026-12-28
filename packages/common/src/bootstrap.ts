@@ -3,8 +3,9 @@ import { NestFactory } from "@nestjs/core"
 import { NestNodeApplication, NodeAdapter } from "@nestjs/platform-node"
 import { CONTEXT_HEADERS } from "../../contracts/src"
 import { GlobalHttpExceptionFilter } from "./exception-filter"
-import { createLanguageMiddleware } from "./i18n"
+import { createLanguageMiddleware, registerCommonI18nService } from "./i18n"
 import { generateTraceId } from "./utils"
+import { I18nService } from "nestjs-i18n"
 
 export interface IBootstrapOptions {
 	serviceName: string
@@ -40,6 +41,11 @@ export async function bootstrapMicroservice(
 	app.enableCors()
 	app.use(createTraceIdMiddleware())
 	app.use(createLanguageMiddleware())
+	try {
+		registerCommonI18nService(app.get(I18nService, { strict: false }))
+	} catch {
+		// Service may not register nestjs-i18n explicitly; JSON fallback remains active.
+	}
 	app.useGlobalFilters(new GlobalHttpExceptionFilter())
 	app.useGlobalPipes(
 		new ValidationPipe({

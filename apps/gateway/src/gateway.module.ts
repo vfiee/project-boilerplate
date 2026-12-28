@@ -1,4 +1,5 @@
 import {
+	CommonI18nModule,
 	MetricsRegistry,
 	getRequestLanguage,
 	normalizeBaseUrl,
@@ -305,6 +306,7 @@ export class GatewayMetricsController {
 }
 
 @Module({
+	imports: [CommonI18nModule],
 	controllers: [GatewayHealthController, GatewayMetricsController]
 })
 export class GatewayModule implements NestModule {

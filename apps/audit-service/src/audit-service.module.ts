@@ -1,4 +1,4 @@
-import { InternalKeyGuard } from "@boilerplate/common"
+import { CommonI18nModule, InternalKeyGuard } from "@boilerplate/common"
 import {
 	EVENT_TOPICS,
 	IAuditRecordedEvent,
@@ -59,6 +59,7 @@ export class AuditController {
 }
 
 @Module({
+	imports: [CommonI18nModule],
 	controllers: [AuditController],
 	providers: [AuditService],
 	exports: [AuditService]
