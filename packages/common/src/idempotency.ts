@@ -1,6 +1,7 @@
 export interface IIdempotencyStore {
 	has(key: string): Promise<boolean>
 	set(key: string, ttlMs: number): Promise<void>
+	delete(key: string): Promise<void>
 	executeOnce<T>(
 		key: string,
 		ttlMs: number,
@@ -10,7 +11,12 @@ export interface IIdempotencyStore {
 
 export interface IRedisIdempotencyClient {
 	exists(key: string): Promise<number>
-	set(key: string, value: string, options?: { PX?: number }): Promise<unknown>
+	set(
+		key: string,
+		value: string,
+		options?: { PX?: number; NX?: boolean }
+	): Promise<unknown>
+	del(key: string): Promise<unknown>
 }
 
 export class InMemoryIdempotencyStore implements IIdempotencyStore {
@@ -30,17 +36,28 @@ export class InMemoryIdempotencyStore implements IIdempotencyStore {
 		this.entries.set(key, Date.now() + ttlMs)
 	}
 
+	async delete(key: string): Promise<void> {
+		this.entries.delete(key)
+	}
+
 	async executeOnce<T>(
 		key: string,
 		ttlMs: number,
 		fn: () => Promise<T>
 	): Promise<T | null> {
-		if (await this.has(key)) {
+		const now = Date.now()
+		const existing = this.entries.get(key)
+		if (existing !== undefined && existing > now) {
 			return null
 		}
-		const result = await fn()
-		await this.set(key, ttlMs)
-		return result
+		// Synchronously claim the slot before awaiting fn() to prevent races
+		this.entries.set(key, now + ttlMs)
+		try {
+			return await fn()
+		} catch (err) {
+			this.entries.delete(key)
+			throw err
+		}
 	}
 }
 
@@ -55,16 +72,25 @@ export class RedisIdempotencyStore implements IIdempotencyStore {
 		await this.client.set(key, "1", { PX: ttlMs })
 	}
 
+	async delete(key: string): Promise<void> {
+		await this.client.del(key)
+	}
+
 	async executeOnce<T>(
 		key: string,
 		ttlMs: number,
 		fn: () => Promise<T>
 	): Promise<T | null> {
-		if (await this.has(key)) {
+		// Atomically claim the key with SET NX PX before executing fn()
+		const claimed = await this.client.set(key, "1", { PX: ttlMs, NX: true })
+		if (claimed !== "OK") {
 			return null
 		}
-		const result = await fn()
-		await this.set(key, ttlMs)
-		return result
+		try {
+			return await fn()
+		} catch (err) {
+			await this.client.del(key)
+			throw err
+		}
 	}
 }

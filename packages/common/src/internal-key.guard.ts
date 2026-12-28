@@ -4,15 +4,16 @@ import {
 	ForbiddenException,
 	Injectable
 } from "@nestjs/common"
-import { timingSafeEqual } from "crypto"
+import { createHash, timingSafeEqual } from "crypto"
 import { CONTEXT_HEADERS } from "../../contracts/src"
 
+/**
+ * Constant-time comparison using SHA-256 digests so neither byte content
+ * nor secret length leaks via timing side channels.
+ */
 export function safeCompareSecret(provided: string, expected: string): boolean {
-	const a = Buffer.from(provided, "utf8")
-	const b = Buffer.from(expected, "utf8")
-	if (a.length !== b.length) {
-		return false
-	}
+	const a = createHash("sha256").update(provided, "utf8").digest()
+	const b = createHash("sha256").update(expected, "utf8").digest()
 	return timingSafeEqual(a, b)
 }
 

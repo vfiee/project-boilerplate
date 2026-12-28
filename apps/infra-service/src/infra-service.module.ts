@@ -1,9 +1,10 @@
+import { InternalKeyGuard } from "@boilerplate/common"
 import {
 	IStoragePresignPutInput,
 	IStoragePresignPutResult,
 	SERVICE_NAMES
 } from "@boilerplate/contracts"
-import { Body, Controller, Get, Module, Post } from "@nestjs/common"
+import { Body, Controller, Get, Module, Post, UseGuards } from "@nestjs/common"
 import { ConfigModule } from "@nestjs/config"
 import { MailModule } from "./modules/mail/mail.module"
 import { MessagingModule } from "./modules/messaging/messaging.module"
@@ -23,6 +24,7 @@ export class InfraHealthController {
 		}
 	}
 
+	@UseGuards(InternalKeyGuard)
 	@Post("storage/presign-put")
 	presignPut(
 		@Body() body: IStoragePresignPutInput

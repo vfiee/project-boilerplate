@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
-import { existsSync, mkdirSync, unlinkSync, writeFileSync } from "fs"
-import { dirname, join } from "path"
+import { access, mkdir, unlink, writeFile } from "fs/promises"
+import { dirname, resolve, sep } from "path"
 import {
 	IStoragePresignPutInput,
 	IStoragePresignPutResult,
@@ -17,28 +17,46 @@ export class LocalStorageProvider implements IStorageProvider {
 	private readonly baseUrl: string
 
 	constructor(private readonly configService: ConfigService) {
-		this.baseDir =
+		this.baseDir = resolve(
 			this.configService.get<string>("storage.local.rootDir") ||
-			join(process.cwd(), "uploads")
-		this.baseUrl =
+				resolve(process.cwd(), "uploads")
+		)
+		this.baseUrl = (
 			this.configService.get<string>("storage.local.baseUrl") ||
 			"http://127.0.0.1:3000/assets"
+		).replace(/\/+$/, "")
+	}
+
+	private normalizeAndResolve(key: string): {
+		normalizedKey: string
+		fullPath: string
+	} {
+		if (!key || key.includes("\0")) {
+			throw new Error("Invalid storage key")
+		}
+		const normalizedKey = key.replace(/\\/g, "/").replace(/^\/+/, "")
+		const fullPath = resolve(this.baseDir, normalizedKey)
+		const allowedPrefix = this.baseDir.endsWith(sep)
+			? this.baseDir
+			: `${this.baseDir}${sep}`
+		if (!fullPath.startsWith(allowedPrefix)) {
+			throw new Error(`Invalid storage key (path traversal): ${key}`)
+		}
+		return { normalizedKey, fullPath }
 	}
 
 	async upload(input: IStorageUploadInput): Promise<IStorageUploadResult> {
-		const normalizedKey = input.key.replace(/^\/+/, "")
-		const fullPath = join(this.baseDir, normalizedKey)
-		mkdirSync(dirname(fullPath), { recursive: true })
+		const { normalizedKey, fullPath } = this.normalizeAndResolve(input.key)
+		await mkdir(dirname(fullPath), { recursive: true })
 
-		const buf =
-			typeof input.body === "string"
-				? Buffer.from(input.body)
-				: Buffer.from(input.body)
-		writeFileSync(fullPath, buf)
+		const buf = Buffer.isBuffer(input.body)
+			? input.body
+			: Buffer.from(input.body)
+		await writeFile(fullPath, buf)
 
 		return {
 			key: normalizedKey,
-			url: `${this.baseUrl.replace(/\/+$/, "")}/${normalizedKey}`,
+			url: `${this.baseUrl}/${normalizedKey}`,
 			driver: this.driver,
 			size: buf.byteLength,
 			contentType: input.contentType
@@ -46,29 +64,40 @@ export class LocalStorageProvider implements IStorageProvider {
 	}
 
 	async delete(key: string): Promise<void> {
-		const fullPath = join(this.baseDir, key.replace(/^\/+/, ""))
-		if (existsSync(fullPath)) {
-			unlinkSync(fullPath)
+		const { fullPath } = this.normalizeAndResolve(key)
+		try {
+			await unlink(fullPath)
+		} catch (err: any) {
+			if (err?.code !== "ENOENT") {
+				throw err
+			}
 		}
 	}
 
 	async exists(key: string): Promise<boolean> {
-		return existsSync(join(this.baseDir, key.replace(/^\/+/, "")))
+		const { fullPath } = this.normalizeAndResolve(key)
+		try {
+			await access(fullPath)
+			return true
+		} catch {
+			return false
+		}
 	}
 
 	async getSignedUrl(key: string): Promise<string> {
-		return `${this.baseUrl.replace(/\/+$/, "")}/${key.replace(/^\/+/, "")}`
+		const { normalizedKey } = this.normalizeAndResolve(key)
+		return `${this.baseUrl}/${normalizedKey}`
 	}
 
 	async presignPutItem(
 		input: IStoragePresignPutInput
 	): Promise<IStoragePresignPutResult> {
-		const normalizedKey = input.key.replace(/^\/+/, "")
+		const { normalizedKey } = this.normalizeAndResolve(input.key)
 		const extension = normalizedKey.includes(".")
 			? normalizedKey.split(".").pop() || ""
 			: ""
 		return {
-			presignUrl: `${this.baseUrl.replace(/\/+$/, "")}/${normalizedKey}`,
+			presignUrl: `${this.baseUrl}/${normalizedKey}`,
 			key: normalizedKey,
 			expiredIn: input.expiresInSeconds ?? 900,
 			mime: input.contentType,

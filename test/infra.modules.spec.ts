@@ -83,6 +83,41 @@ describe("Generic infrastructure modules (100% coverage)", () => {
 		await storage.delete("avatars/test.txt")
 		await storage.delete("avatars/missing.txt")
 		await expect(storage.exists("avatars/test.txt")).resolves.toBe(false)
+		// Deleting a non-empty directory triggers a non-ENOENT error (EISDIR/EPERM)
+		await expect(storage.delete("avatars")).rejects.toThrow()
+
+		// Path traversal & invalid key guards
+		await expect(storage.upload({ key: "", body: "x" })).rejects.toThrow(
+			/Invalid storage key/
+		)
+		await expect(storage.upload({ key: "a\0b", body: "x" })).rejects.toThrow(
+			/Invalid storage key/
+		)
+		await expect(
+			storage.upload({ key: "../../escape.txt", body: "x" })
+		).rejects.toThrow(/path traversal/)
+		await expect(storage.delete("../escape.txt")).rejects.toThrow(
+			/path traversal/
+		)
+		await expect(storage.exists("../escape.txt")).rejects.toThrow(
+			/path traversal/
+		)
+		await expect(
+			storage.presignPutItem({
+				key: "../escape.txt",
+				size: 10,
+				contentType: "text/plain"
+			})
+		).rejects.toThrow(/path traversal/)
+
+		// Root dir with trailing separator branch
+		const { sep } = await import("path")
+		const slashProvider = new LocalStorageProvider({
+			get: (k: string) => (k === "storage.local.rootDir" ? sep : undefined)
+		} as unknown as ConfigService)
+		await expect(slashProvider.getSignedUrl("a/b.txt")).resolves.toContain(
+			"/a/b.txt"
+		)
 
 		const defaultProvider = new LocalStorageProvider({
 			get: () => undefined

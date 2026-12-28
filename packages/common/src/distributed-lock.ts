@@ -31,8 +31,14 @@ export class InMemoryDistributedLock implements IDistributedLock {
 
 	async acquire(key: string, ttlMs: number): Promise<string | null> {
 		const now = Date.now()
+		// Lazily prune expired entries to prevent unbounded Map growth
+		for (const [k, entry] of this.locks) {
+			if (entry.expiresAt <= now) {
+				this.locks.delete(k)
+			}
+		}
 		const existing = this.locks.get(key)
-		if (existing && existing.expiresAt > now) {
+		if (existing) {
 			return null
 		}
 		const token = generateTraceId()

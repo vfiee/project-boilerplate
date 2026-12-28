@@ -45,10 +45,9 @@ export class S3StorageProvider implements IStorageProvider {
 
 	async upload(input: IStorageUploadInput): Promise<IStorageUploadResult> {
 		const key = input.key.replace(/^\/+/, "")
-		const body =
-			typeof input.body === "string"
-				? Buffer.from(input.body)
-				: Buffer.from(input.body)
+		const body = Buffer.isBuffer(input.body)
+			? input.body
+			: Buffer.from(input.body)
 
 		await this.client.send(
 			new PutObjectCommand({

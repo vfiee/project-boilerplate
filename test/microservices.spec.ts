@@ -128,7 +128,18 @@ describe("packages/common & microservices (100% coverage)", () => {
 		await expect(
 			store.executeOnce("e1", 500, async () => 99)
 		).resolves.toBeNull()
+		await store.delete("e1")
+		await expect(store.has("e1")).resolves.toBe(false)
+		await expect(
+			store.executeOnce("err1", 500, async () => {
+				throw new Error("boom")
+			})
+		).rejects.toThrow("boom")
+		await expect(store.has("err1")).resolves.toBe(false)
 
+		await store.set("live", 5000)
+		await expect(store.has("live")).resolves.toBe(true)
+		await store.delete("live")
 		vi.spyOn(Date, "now").mockReturnValue(1000)
 		await store.set("expired", 10)
 		vi.spyOn(Date, "now").mockReturnValue(2000)
@@ -153,6 +164,13 @@ describe("packages/common & microservices (100% coverage)", () => {
 			}
 		})
 
+		const memLock = new InMemoryDistributedLock()
+		vi.spyOn(Date, "now").mockReturnValue(1000)
+		expect(await memLock.acquire("exp-lock", 10)).toBeTruthy()
+		vi.spyOn(Date, "now").mockReturnValue(2000)
+		expect(await memLock.acquire("other-lock", 100)).toBeTruthy()
+		vi.restoreAllMocks()
+
 		const tok = await redisLock.acquire("rk", 1000)
 		expect(tok).toBeTruthy()
 		await expect(redisLock.acquire("rk", 1000)).resolves.toBeNull()
@@ -169,17 +187,33 @@ describe("packages/common & microservices (100% coverage)", () => {
 		const idemSet = new Set<string>()
 		const redisIdem = new RedisIdempotencyStore({
 			exists: async key => (idemSet.has(key) ? 1 : 0),
-			set: async key => {
+			set: async (key, _val, opts) => {
+				if (opts?.NX && idemSet.has(key)) return null
 				idemSet.add(key)
 				return "OK"
+			},
+			del: async key => {
+				idemSet.delete(key)
+				return 1
 			}
 		})
+		await expect(redisIdem.has("ev1")).resolves.toBe(false)
+		await redisIdem.set("ev-manual", 1000)
+		await expect(redisIdem.has("ev-manual")).resolves.toBe(true)
+		await redisIdem.delete("ev-manual")
+		await expect(redisIdem.has("ev-manual")).resolves.toBe(false)
 		await expect(
 			redisIdem.executeOnce("ev1", 1000, async () => "first")
 		).resolves.toBe("first")
 		await expect(
 			redisIdem.executeOnce("ev1", 1000, async () => "second")
 		).resolves.toBeNull()
+		await expect(
+			redisIdem.executeOnce("ev-fail", 1000, async () => {
+				throw new Error("redis-boom")
+			})
+		).rejects.toThrow("redis-boom")
+		await expect(redisIdem.has("ev-fail")).resolves.toBe(false)
 	})
 
 	it("covers EventBus, DLX naming, and EventBusModule.forRoot", async () => {
