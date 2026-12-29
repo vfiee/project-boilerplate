@@ -3,6 +3,7 @@ import {
 	Delete,
 	ForbiddenException,
 	Get,
+	NotFoundException,
 	Param
 } from "@nestjs/common"
 import { ApiTags } from "@nestjs/swagger"
@@ -11,13 +12,14 @@ import { PaginationListDto } from "@boilerplate/core"
 import { PaginationService } from "@boilerplate/core"
 import { RequestRequiredPipe } from "@boilerplate/core"
 import { Response, ResponsePaging } from "@boilerplate/core"
-import { IResponsePaging } from "@boilerplate/core"
+import { IResponse, IResponsePaging } from "@boilerplate/core"
 import { ApiKeyProtected } from "src/modules/api-key/decorators/api-key.decorator"
 import {
 	AuthJwtAccessProtected,
 	AuthJwtPayload
 } from "src/modules/auth/decorators/auth.jwt.decorator"
 import {
+	SessionSharedCurrentDoc,
 	SessionSharedListDoc,
 	SessionSharedRevokeDoc
 } from "src/modules/session/docs/session.shared.doc"
@@ -73,6 +75,32 @@ export class SessionSharedController {
 		return {
 			_pagination: { total, totalPage },
 			data: mapped
+		}
+	}
+
+	@SessionSharedCurrentDoc()
+	@Response("session.current")
+	@UserProtected()
+	@AuthJwtAccessProtected()
+	@ApiKeyProtected()
+	@Get("/current")
+	async current(
+		@AuthJwtPayload("user") userId: string,
+		@AuthJwtPayload("session") sessionId: string
+	): Promise<IResponse<SessionListResponseDto>> {
+		const session = await this.sessionService.findOneActiveByIdAndUser(
+			sessionId,
+			userId
+		)
+		if (!session) {
+			throw new NotFoundException({
+				statusCode: ENUM_SESSION_STATUS_CODE_ERROR.NOT_FOUND,
+				message: "session.error.notFound"
+			})
+		}
+
+		return {
+			data: this.sessionService.mapList([session])[0]
 		}
 	}
 

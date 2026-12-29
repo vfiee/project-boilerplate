@@ -112,6 +112,18 @@ export function AuthAdminLogoutDoc(): MethodDecorator {
 	)
 }
 
+export function AuthAdminLogoutAllDoc(): MethodDecorator {
+	return applyDecorators(
+		Doc({
+			summary: "退出所有设备（撤销当前用户全部活跃会话）"
+		}),
+		DocAuth({
+			jwtAccessToken: true
+		}),
+		DocResponse("auth.logoutAll")
+	)
+}
+
 export function AuthAdminChangePasswordDoc(): MethodDecorator {
 	return applyDecorators(
 		Doc({

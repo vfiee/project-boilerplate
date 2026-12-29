@@ -24,6 +24,21 @@ export function SessionSharedListDoc(): MethodDecorator {
 	)
 }
 
+export function SessionSharedCurrentDoc(): MethodDecorator {
+	return applyDecorators(
+		Doc({
+			summary: "获取当前设备会话详情"
+		}),
+		DocAuth({
+			xApiKey: true,
+			jwtAccessToken: true
+		}),
+		DocResponse<SessionListResponseDto>("session.current", {
+			dto: SessionListResponseDto
+		})
+	)
+}
+
 export function SessionSharedRevokeDoc(): MethodDecorator {
 	return applyDecorators(
 		Doc({

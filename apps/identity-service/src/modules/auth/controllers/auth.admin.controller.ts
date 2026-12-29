@@ -53,6 +53,7 @@ import {
 	AuthAdminLoginCredentialDoc,
 	AuthAdminLoginSocialAppleDoc,
 	AuthAdminLoginSocialGoogleDoc,
+	AuthAdminLogoutAllDoc,
 	AuthAdminLogoutDoc,
 	AuthAdminRefreshDoc,
 	AuthAdminSignUpDoc
@@ -183,8 +184,9 @@ export class AuthAdminController {
 		const databaseSession: ClientSession =
 			await this.databaseService.createTransaction()
 
+		let session
 		try {
-			const session = await this.sessionService.create(
+			session = await this.sessionService.create(
 				request,
 				{
 					user: user._id
@@ -192,15 +194,7 @@ export class AuthAdminController {
 				{ session: databaseSession }
 			)
 
-			await this.sessionService.setLoginSession(userWithRole, session)
-
-			const token = this.authService.createToken(userWithRole, session._id)
-
 			await this.databaseService.commitTransaction(databaseSession)
-
-			return {
-				data: token
-			}
 		} catch (err: unknown) {
 			await this.databaseService.abortTransaction(databaseSession)
 
@@ -209,6 +203,15 @@ export class AuthAdminController {
 				message: "http.serverError.internalServerError",
 				_error: err
 			})
+		}
+
+		// Write Redis cache & delayed revoke job only after DB commit succeeds
+		await this.sessionService.setLoginSession(userWithRole, session)
+
+		const token = this.authService.createToken(userWithRole, session._id)
+
+		return {
+			data: token
 		}
 	}
 
@@ -466,5 +469,14 @@ export class AuthAdminController {
 		if (session) {
 			await this.sessionService.updateRevoke(session)
 		}
+	}
+
+	@AuthAdminLogoutAllDoc()
+	@Response("auth.logoutAll")
+	@AuthJwtAccessProtected()
+	@HttpCode(HttpStatus.OK)
+	@Post("/logout-all")
+	async logoutAll(@AuthJwtPayload("user") userId: string): Promise<void> {
+		await this.sessionService.updateManyRevokeByUser(userId)
 	}
 }

@@ -181,20 +181,18 @@ export class SessionService implements ISessionService {
 		)
 	}
 
-	async findLoginSession(_id: string): Promise<string> {
-		return (await this.cacheManager.get<string>(
+	async findLoginSession(_id: string): Promise<{ user: string } | undefined> {
+		return this.cacheManager.get<{ user: string }>(
 			`${this.appName}:${this.sessionKeyPrefix}:${_id}`
-		))!
+		)
 	}
 
 	async setLoginSession(user: IUserDoc, session: SessionDoc): Promise<void> {
 		const key = `${this.appName}:${this.sessionKeyPrefix}:${session._id}`
+		const ttlMs = this.refreshTokenExpiration * 1000
 
-		await this.cacheManager.set(
-			key,
-			{ user: user._id },
-			this.refreshTokenExpiration
-		)
+		// cache-manager v6 expects TTL in milliseconds
+		await this.cacheManager.set(key, { user: user._id }, ttlMs)
 
 		await this.sessionQueue.add(
 			ENUM_SESSION_PROCESS.REVOKE,
@@ -204,7 +202,7 @@ export class SessionService implements ISessionService {
 			{
 				jobId: key,
 				timestamp: session.createdAt.valueOf(),
-				delay: this.refreshTokenExpiration * 1000
+				delay: ttlMs
 			}
 		)
 
@@ -243,14 +241,19 @@ export class SessionService implements ISessionService {
 		options?: IDatabaseUpdateManyOptions
 	): Promise<boolean> {
 		const today = this.helperDateService.create()
-		const sessions = await this.findAllByUser(user, undefined, options)
+		const sessions = await this.findAllByUser(
+			user,
+			{ status: ENUM_SESSION_STATUS.ACTIVE },
+			options
+		)
 		const promises = sessions.map(e => this.deleteLoginSession(e._id))
 
 		await Promise.all(promises)
 
 		await this.sessionRepository.updateMany(
 			{
-				user
+				user,
+				status: ENUM_SESSION_STATUS.ACTIVE
 			},
 			{
 				status: ENUM_SESSION_STATUS.REVOKED,

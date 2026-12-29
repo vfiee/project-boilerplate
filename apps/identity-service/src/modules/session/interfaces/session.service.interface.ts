@@ -53,7 +53,7 @@ export interface ISessionService {
 		options?: IDatabaseCreateOptions
 	): Promise<SessionDoc>
 	mapList(userLogins: SessionDoc[] | SessionEntity[]): SessionListResponseDto[]
-	findLoginSession(_id: string): Promise<string>
+	findLoginSession(_id: string): Promise<{ user: string } | undefined>
 	setLoginSession(user: IUserDoc, session: SessionDoc): Promise<void>
 	deleteLoginSession(_id: string): Promise<void>
 	resetLoginSession(): Promise<void>
