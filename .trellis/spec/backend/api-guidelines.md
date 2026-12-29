@@ -185,6 +185,7 @@ apps/<service>/src/modules/<feature>/
 
 ### Step 6：Swagger 文档与 Controller 编排
 - [ ] 在 `docs/<feature>.{admin,app}.doc.ts` 中抽离 `@Doc*` 装饰器组合，可复用 `zodToOpenApiSchema(schema)` 生成 OpenAPI Schema。
+- [ ] **文档与实现严格同步**：凡涉及接口路径、请求参数、响应结构、鉴权方式（如 `Bearer` / `refreshToken` / `x-api-key` / `@Public()`）的任何新增或修改，**必须同步更新对应的 `*.doc.ts` 与 Swagger 声明**，并在提交前核对实时 `/docs-json` 确认无陈旧 Header 或字段。
 - [ ] Controller 严格遵守装饰器顺序：`Doc` → `Response/ResponsePaging` → `Policy/Role` → `Auth` → `HttpCode` → `HTTP Method`。
 - [ ] 出参统一使用 `@Response("<feature>.<action>", { schema })` 或 `@ResponsePaging("<feature>.list", { schema })` 进行统一信封包装与 Zod 自动脱敏。
 - [ ] 所有业务异常均抛出语义化 `HttpException` 并携带 i18n key（禁止硬编码中文/英文提示）。
@@ -202,6 +203,7 @@ apps/<service>/src/modules/<feature>/
   - [ ] 无权限或 Admin 强保护不可绕过（`403` / `401`）
   - [ ] 资源不存在（`404`）与冲突场景（`409`）
 - [ ] 关键链路补充 E2E 测试（`test/e2e/*.e2e-spec.ts`）。
+- [ ] **接口变更文档必检项**：改动了接口或鉴权装饰器（如增删 Guard、`@ApiKeyProtected()`、`@Public()`、DTO 字段）后，已同步更新 `*.doc.ts` 并重启/核验 `/docs-json`，确保文档与实际校验逻辑完全一致。
 - [ ] 将新增核心文件纳入 `vitest.config.mts` 覆盖率统计（目标 **100%**）。
 - [ ] 全部门禁通过：
 
