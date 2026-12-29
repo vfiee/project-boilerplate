@@ -21,13 +21,35 @@ export class DatabaseService implements IDatabaseService {
 	}
 
 	async commitTransaction(session: ClientSession): Promise<void> {
-		await session.commitTransaction()
-		await session.endSession()
+		try {
+			await session.commitTransaction()
+		} finally {
+			await session.endSession()
+		}
 	}
 
 	async abortTransaction(session: ClientSession): Promise<void> {
-		await session.abortTransaction()
-		await session.endSession()
+		try {
+			await session.abortTransaction()
+		} finally {
+			await session.endSession()
+		}
+	}
+
+	async withTransaction<T>(
+		fn: (session: ClientSession) => Promise<T>
+	): Promise<T> {
+		const session = await this.createTransaction()
+		try {
+			const result = await fn(session)
+			await session.commitTransaction()
+			return result
+		} catch (err) {
+			await session.abortTransaction()
+			throw err
+		} finally {
+			await session.endSession()
+		}
 	}
 
 	filterEqual<T = string>(
@@ -90,6 +112,25 @@ export class DatabaseService implements IDatabaseService {
 				$nin: filterValue
 			}
 		}
+	}
+
+	filterExists(
+		field: string,
+		exists = true
+	): Record<string, { $exists: boolean }> {
+		return {
+			[field]: {
+				$exists: exists
+			}
+		}
+	}
+
+	filterAnd(filters: Record<string, any>[]): Record<string, any> {
+		return { $and: filters }
+	}
+
+	filterOr(filters: Record<string, any>[]): Record<string, any> {
+		return { $or: filters }
 	}
 
 	filterDateBetween(

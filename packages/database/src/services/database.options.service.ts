@@ -13,6 +13,9 @@ export class DatabaseOptionService implements IDatabaseOptionService {
 		const name = this.configService.get<string>("app.name")
 
 		const url = this.configService.get<string>("database.url")
+		if (!url || url.trim().length === 0) {
+			throw new Error("Database connection URL (database.url) is required")
+		}
 		const debug = this.configService.get<boolean>("database.debug")
 
 		let timeoutOptions = this.configService.get<Record<string, number>>(

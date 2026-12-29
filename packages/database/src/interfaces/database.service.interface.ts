@@ -4,6 +4,7 @@ export interface IDatabaseService {
 	createTransaction(): Promise<ClientSession>
 	commitTransaction(session: ClientSession): Promise<void>
 	abortTransaction(session: ClientSession): Promise<void>
+	withTransaction<T>(fn: (session: ClientSession) => Promise<T>): Promise<T>
 	filterEqual<T = string>(
 		field: string,
 		filterValue: T

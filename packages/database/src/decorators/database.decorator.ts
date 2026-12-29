@@ -11,6 +11,7 @@ import {
 import { SchemaType as MongooseSchema } from "mongoose"
 import { DATABASE_CONNECTION_NAME } from "../constants/database.constant"
 import { IDatabaseQueryContainOptions } from "../interfaces/database.interface"
+import { escapeRegex } from "../utils/database.utils"
 
 export function InjectDatabaseConnection(
 	connectionName?: string
@@ -28,10 +29,13 @@ export function InjectDatabaseModel(
 export function DatabaseEntity(options?: SchemaOptions): ClassDecorator {
 	return Schema({
 		...options,
-		timestamps: {
-			createdAt: "createdAt",
-			updatedAt: "updatedAt"
-		}
+		timestamps:
+			options?.timestamps !== undefined
+				? options.timestamps
+				: {
+						createdAt: "createdAt",
+						updatedAt: "updatedAt"
+					}
 	})
 }
 
@@ -50,10 +54,11 @@ export function DatabaseHelperQueryContain(
 	value: string,
 	options?: IDatabaseQueryContainOptions
 ) {
+	const safe = escapeRegex(value)
 	if (options?.fullWord) {
 		return {
 			[field]: {
-				$regex: new RegExp(`\\b${value}\\b`),
+				$regex: new RegExp(`\\b${safe}\\b`),
 				$options: "i"
 			}
 		}
@@ -61,7 +66,7 @@ export function DatabaseHelperQueryContain(
 
 	return {
 		[field]: {
-			$regex: new RegExp(value),
+			$regex: new RegExp(safe),
 			$options: "i"
 		}
 	}

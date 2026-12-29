@@ -60,7 +60,6 @@ export class DatabaseEntityBase {
 		type: Number,
 		default: 0,
 		required: true,
-		index: true,
 		description:
 			"Document version for optimistic concurrency control by Mongoose"
 	})

@@ -1,0 +1,39 @@
+{
+  "id": "optimize-database-package",
+  "name": "optimize-database-package",
+  "title": "优化完善 packages/database：安全、事务与测试覆盖",
+  "description": "针对 @boilerplate/database 的实测审计结果，修复 DatabaseHelperQueryContain 正则注入/ReDoS 漏洞与 DatabaseEntity timestamps 覆盖 bug，为 DatabaseService 补充 finally 释放会话与 withTransaction 封装，并为 packages/database 建立 100% Vitest 单元测试门禁。",
+  "status": "completed",
+  "dev_type": "enhancement",
+  "scope": "database",
+  "package": "@boilerplate/database",
+  "priority": "P1",
+  "creator": "vyron",
+  "assignee": "vyron",
+  "createdAt": "2026-12-29",
+  "completedAt": "2026-12-29",
+  "branch": "nestjs",
+  "base_branch": "nestjs",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [
+    "修复 DatabaseHelperQueryContain 正则转义（防 ReDoS 与语法错误崩溃）",
+    "修复 DatabaseEntity 中 timestamps 被强行覆盖（尊重 options.timestamps: false）",
+    "加固 DatabaseService：commit/abort 使用 finally 释放 session，新增 withTransaction 封装",
+    "检查并加固 DatabaseOptionService（URI 缺失提示、多服务连接名可扩展）",
+    "新增 test/database.spec.ts 并纳入 vitest.config.mts（100% 覆盖率）",
+    "跑通 pnpm verify 并更新 .trellis/spec/backend/database-guidelines.md"
+  ],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "packages/database/src/decorators/database.decorator.ts",
+    "packages/database/src/services/database.service.ts",
+    "packages/database/src/services/database.options.service.ts",
+    "packages/database/src/bases/database.repository.ts",
+    "vitest.config.mts"
+  ],
+  "notes": "",
+  "meta": {}
+}
