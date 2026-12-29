@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { props as tabProps } from './shared';
 
 defineOptions({

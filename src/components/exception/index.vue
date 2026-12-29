@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import NetworkError from '@/assets/svgs/network-error.svg'
 import NoPermission from '@/assets/svgs/no-permission.svg'
 import ServiceError from '@/assets/svgs/service-error.svg'
@@ -7,18 +7,20 @@ import { computed } from 'vue'
 
 defineOptions({ name: 'ExceptionBase' })
 
-const props = defineProps({
-  type: {
-    type: String,
-    default: '404',
-    validator: (value) => ['403', '404', '500'].includes(value)
-  }
+type ExceptionType = '403' | '404' | '500'
+
+interface Props {
+  type?: ExceptionType
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  type: '404'
 })
 
-const iconMap = {
-  403: NoPermission,
-  404: NetworkError,
-  500: ServiceError
+const iconMap: Record<ExceptionType, string> = {
+  '403': NoPermission,
+  '404': NetworkError,
+  '500': ServiceError
 }
 
 const icon = computed(() => iconMap[props.type])

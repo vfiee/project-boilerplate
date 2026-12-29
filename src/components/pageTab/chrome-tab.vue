@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import ChromeTabBg from './chrome-tab-bg.vue';
 import { props as tabProps } from './shared';
 

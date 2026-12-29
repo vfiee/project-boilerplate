@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import ColorPicker from '@simonwep/pickr'
 import '@simonwep/pickr/dist/themes/nano.min.css'
 import { onMounted, ref, watch } from 'vue'
@@ -7,46 +7,44 @@ defineOptions({
   name: 'ColorPicker'
 })
 
-const props = defineProps({
-  color: {
-    type: String,
-    required: true
-  },
-  disabled: {
-    type: Boolean,
-    default: false
-  },
-  palettes: {
-    type: Array,
-    default: () => [
-      '#3b82f6',
-      '#6366f1',
-      '#8b5cf6',
-      '#a855f7',
-      '#0ea5e9',
-      '#06b6d4',
-      '#f43f5e',
-      '#ef4444',
-      '#ec4899',
-      '#d946ef',
-      '#f97316',
-      '#f59e0b',
-      '#eab308',
-      '#84cc16',
-      '#22c55e',
-      '#10b981',
-      '#14b8a6',
-      '#07c160'
-    ]
-  }
+interface Props {
+  color: string
+  disabled?: boolean
+  palettes?: string[]
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  disabled: false,
+  palettes: () => [
+    '#3b82f6',
+    '#6366f1',
+    '#8b5cf6',
+    '#a855f7',
+    '#0ea5e9',
+    '#06b6d4',
+    '#f43f5e',
+    '#ef4444',
+    '#ec4899',
+    '#d946ef',
+    '#f97316',
+    '#f59e0b',
+    '#eab308',
+    '#84cc16',
+    '#22c55e',
+    '#10b981',
+    '#14b8a6',
+    '#07c160'
+  ]
 })
 
-const emit = defineEmits(['update:color'])
+const emit = defineEmits<{
+  'update:color': [color: string]
+}>()
 
-const domRef = ref()
-const instance = ref()
+const domRef = ref<HTMLElement | null>(null)
+const instance = ref<ColorPicker | null>(null)
 
-function handleColorChange(hsva) {
+function handleColorChange(hsva: ColorPicker.HSVaColor) {
   const color = hsva.toHEXA().toString()
   emit('update:color', color)
 }
@@ -76,13 +74,13 @@ function initColorPicker() {
   instance.value.on('change', handleColorChange)
 }
 
-function updateColor(color) {
+function updateColor(color: string) {
   if (!instance.value) return
 
   instance.value.setColor(color)
 }
 
-function updateDisabled(disabled) {
+function updateDisabled(disabled: boolean) {
   if (!instance.value) return
 
   if (disabled) {

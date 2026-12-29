@@ -1,33 +1,36 @@
-<script setup>
+<script setup lang="ts">
+import type { SelectValue } from 'ant-design-vue/es/select'
 import { message } from 'ant-design-vue'
 import { findIndex } from 'lodash-es'
 import { ref } from 'vue'
 import { getEnvs, useEnvStore } from './store'
+import type { PickerEnvItem } from './store'
 
 defineOptions({
   name: 'PickerEnv'
 })
 
-const props = defineProps({
-  envs: {
-    type: Array,
-    default: () => []
-  }
+interface Props {
+  envs?: PickerEnvItem[]
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  envs: () => []
 })
 
 const envStore = useEnvStore(getEnvs(props.envs))
-const selectedEnv = ref(envStore.currentEnv.value?.env)
+const selectedEnv = ref<string | undefined>(envStore.currentEnv.value?.env)
 const columnsFieldNames = { label: 'name', value: 'env' }
 
 const onConfirm = () => {
   const index = findIndex(envStore.envs.value, { env: selectedEnv.value })
   envStore.setCurrentEnvByIndex(index)
   envStore.hide()
-  message.success(`已切换到 ${envStore.currentEnv.value.name}`)
+  message.success(`已切换到 ${envStore.currentEnv.value?.name ?? ''}`)
 }
 
-const onEnvChange = (envName) => {
-  selectedEnv.value = envName
+const onEnvChange = (envName: SelectValue) => {
+  selectedEnv.value = typeof envName === 'string' ? envName : undefined
 }
 </script>
 <template>
@@ -46,7 +49,7 @@ const onEnvChange = (envName) => {
       class="w-full py-20px"
       :value="selectedEnv"
       placeholder="请选择要切换的环境"
-      :options="envStore.mapColumns"
+      :options="envStore.mapColumns.value"
       :fieldNames="columnsFieldNames"
       @change="onEnvChange"
     ></a-select>

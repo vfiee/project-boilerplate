@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Icon } from '@iconify/vue'
 import { computed } from 'vue'
 import ButtonTab from './button-tab.vue'
@@ -11,7 +11,9 @@ defineOptions({
 
 const props = defineProps(tabProps)
 
-const emits = defineEmits(['close'])
+const emits = defineEmits<{
+  close: []
+}>()
 
 const activeTabComponent = computed(() => {
   const { mode, chromeClass, buttonClass } = props

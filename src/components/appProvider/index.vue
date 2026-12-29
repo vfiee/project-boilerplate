@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { App } from 'ant-design-vue';
 import { createTextVNode, defineComponent } from 'vue';
 

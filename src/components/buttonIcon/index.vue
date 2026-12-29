@@ -1,5 +1,6 @@
-<script setup>
+<script setup lang="ts">
 import { Icon } from '@iconify/vue'
+import type { TooltipPlacement } from 'ant-design-vue/es/tooltip'
 import { computed } from 'vue'
 
 defineOptions({
@@ -7,31 +8,27 @@ defineOptions({
   inheritAttrs: false
 })
 
-const props = defineProps({
-  class: {
-    type: String,
-    default: 'h-36px text-icon'
-  },
-  icon: {
-    type: String,
-    default: ''
-  },
-  tooltipContent: {
-    type: String,
-    default: ''
-  },
-  tooltipPlacement: {
-    type: String,
-    default: 'bottom'
-  },
-  triggerParent: {
-    type: Boolean,
-    default: false
-  }
+interface Props {
+  class?: string
+  icon?: string
+  tooltipContent?: string
+  tooltipPlacement?: TooltipPlacement
+  triggerParent?: boolean
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  class: 'h-36px text-icon',
+  icon: '',
+  tooltipContent: '',
+  tooltipPlacement: 'bottom',
+  triggerParent: false
 })
 
-function getPopupContainer(triggerNode) {
-  return props.triggerParent ? triggerNode.parentElement : document.body
+function getPopupContainer(triggerNode: HTMLElement): HTMLElement {
+  return (
+    (props.triggerParent ? triggerNode.parentElement : document.body) ||
+    document.body
+  )
 }
 
 const DEFAULT_CLASS = 'h-[36px] text-icon'

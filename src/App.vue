@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import PickerEnv from '@/components/pickerEnv/index.vue'
 import { envs } from '@/config'
 import ZH_CN from 'ant-design-vue/es/locale/zh_CN'
@@ -17,7 +17,7 @@ const watermarkProps = computed(() => {
     width: 120,
     height: 120,
     font: { fontSize: 16 },
-    offset: [12, 60],
+    offset: [12, 60] as [number, number],
     rotate: -15,
     zIndex: 9999
   }

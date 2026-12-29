@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import BScroll from '@better-scroll/core'
 import { useElementSize } from '@vueuse/core'
 import { computed, onMounted, ref, watch } from 'vue'

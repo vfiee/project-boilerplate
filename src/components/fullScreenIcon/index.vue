@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import ButtonIcon from '../buttonIcon/index.vue';
 
 defineOptions({

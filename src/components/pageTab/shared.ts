@@ -1,20 +1,31 @@
+import type { ThemeTabMode } from '@/config'
 import { addColorAlpha, transformColorWithOpacity } from '@/utils'
+import type { ExtractPropTypes, PropType } from 'vue'
 
 /** The active color of the tab */
 export const ACTIVE_COLOR = '#1890ff'
 
-function createCssVars(props) {
+interface TabCssVarsProps {
+  primaryColor: string
+  primaryColor1: string
+  primaryColor2: string
+  primaryColorOpacity1: string
+  primaryColorOpacity2: string
+  primaryColorOpacity3: string
+}
+
+function createCssVars(vars: TabCssVarsProps): Record<string, string> {
   return {
-    '--tabs-primary-color': props.primaryColor,
-    '--tabs-primary-color1': props.primaryColor1,
-    '--tabs-primary-color2': props.primaryColor2,
-    '--tabs-primary-color-opacity1': props.primaryColorOpacity1,
-    '--tabs-primary-color-opacity2': props.primaryColorOpacity2,
-    '--tabs-primary-color-opacity3': props.primaryColorOpacity3
+    '--tabs-primary-color': vars.primaryColor,
+    '--tabs-primary-color1': vars.primaryColor1,
+    '--tabs-primary-color2': vars.primaryColor2,
+    '--tabs-primary-color-opacity1': vars.primaryColorOpacity1,
+    '--tabs-primary-color-opacity2': vars.primaryColorOpacity2,
+    '--tabs-primary-color-opacity3': vars.primaryColorOpacity3
   }
 }
 
-export function createTabCssVars(primaryColor) {
+export function createTabCssVars(primaryColor: string): Record<string, string> {
   return createCssVars({
     primaryColor,
     primaryColor1: transformColorWithOpacity(primaryColor, 0.1, '#ffffff'),
@@ -30,7 +41,7 @@ export const props = {
     type: Boolean
   },
   mode: {
-    type: String,
+    type: String as PropType<ThemeTabMode>,
     default: 'chrome'
   },
   commonClass: {
@@ -53,7 +64,9 @@ export const props = {
     default: ACTIVE_COLOR
   },
   closable: {
-    default: Boolean,
+    type: Boolean,
     default: true
   }
 }
+
+export type PageTabProps = ExtractPropTypes<typeof props>
