@@ -1,5 +1,4 @@
-import { HttpStatus } from "@nestjs/common"
-import { ValidationError } from "class-validator"
+import { HttpStatus, ValidationError } from "@nestjs/common"
 import { ENUM_REQUEST_STATUS_CODE_ERROR } from "../enums/request.status-code.enum"
 
 export class RequestValidationException extends Error {

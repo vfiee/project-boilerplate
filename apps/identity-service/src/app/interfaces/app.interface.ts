@@ -1,4 +1,4 @@
-import { ValidationError } from "class-validator"
+import { ValidationError } from "@nestjs/common"
 import {
 	IMessageValidationError,
 	IMessageValidationImportError,

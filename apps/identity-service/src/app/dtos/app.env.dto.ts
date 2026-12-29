@@ -1,279 +1,64 @@
-import { Type } from "class-transformer"
-import {
-	IsBoolean,
-	IsEnum,
-	IsInt,
-	IsNotEmpty,
-	IsNumber,
-	IsOptional,
-	IsString,
-	IsUrl,
-	Min,
-	MinLength
-} from "class-validator"
-import { ENUM_APP_ENVIRONMENT, ENUM_APP_TIMEZONE } from "src/app/enums/app.enum"
 import { ENUM_MESSAGE_LANGUAGE } from "@boilerplate/core"
+import { z } from "zod"
+import { ENUM_APP_ENVIRONMENT, ENUM_APP_TIMEZONE } from "src/app/enums/app.enum"
 
-export class AppEnvDto {
-	@IsString()
-	@IsNotEmpty()
-	@MinLength(1)
-	APP_NAME: string
+const booleanEnv = z.coerce.boolean()
+const positiveIntEnv = z.coerce.number().int().min(1)
 
-	@IsString()
-	@IsNotEmpty()
-	@MinLength(1)
-	@IsEnum(ENUM_APP_ENVIRONMENT)
-	APP_ENV: ENUM_APP_ENVIRONMENT
+export const AppEnvSchema = z.object({
+	APP_NAME: z.string().min(1),
+	APP_ENV: z.enum(ENUM_APP_ENVIRONMENT),
+	APP_LANGUAGE: z.enum(ENUM_MESSAGE_LANGUAGE),
+	APP_TIMEZONE: z.enum(ENUM_APP_TIMEZONE),
+	HOME_NAME: z.string().min(1),
+	HOME_URL: z.string().url(),
+	HTTP_HOST: z.string().min(1),
+	HTTP_PORT: positiveIntEnv,
+	DEBUG_ENABLE: booleanEnv,
+	DEBUG_LEVEL: z.string().min(1),
+	DEBUG_INTO_FILE: booleanEnv,
+	DEBUG_PRETTIER: booleanEnv,
+	MIDDLEWARE_CORS_ORIGIN: z.string().min(1),
+	URL_VERSIONING_ENABLE: booleanEnv,
+	URL_VERSION: positiveIntEnv,
+	DATABASE_URL: z.string().min(1),
+	DATABASE_DEBUG: booleanEnv,
+	AUTH_JWT_AUDIENCE: z.string().min(1),
+	AUTH_JWT_ISSUER: z.string().min(1),
+	AUTH_JWT_JWKS_URI: z.string().min(1),
+	AUTH_JWT_ACCESS_TOKEN_KID: z.string().min(1),
+	AUTH_JWT_ACCESS_TOKEN_PRIVATE_KEY_PATH: z.string().min(1),
+	AUTH_JWT_ACCESS_TOKEN_PUBLIC_KEY_PATH: z.string().min(1),
+	AUTH_JWT_ACCESS_TOKEN_EXPIRED: z.string().min(1),
+	AUTH_JWT_REFRESH_TOKEN_KID: z.string().min(1),
+	AUTH_JWT_REFRESH_TOKEN_PRIVATE_KEY_PATH: z.string().min(1),
+	AUTH_JWT_REFRESH_TOKEN_PUBLIC_KEY_PATH: z.string().min(1),
+	AUTH_JWT_REFRESH_TOKEN_EXPIRED: z.string().min(1),
+	STORAGE_DRIVER: z.string().optional(),
+	STORAGE_LOCAL_ROOT_DIR: z.string().optional(),
+	STORAGE_LOCAL_BASE_URL: z.string().optional(),
+	STORAGE_S3_REGION: z.string().optional(),
+	STORAGE_S3_BUCKET: z.string().optional(),
+	STORAGE_S3_ENDPOINT: z.string().optional(),
+	STORAGE_S3_ACCESS_KEY: z.string().optional(),
+	STORAGE_S3_SECRET_KEY: z.string().optional(),
+	MAIL_PROVIDER: z.string().optional(),
+	MAIL_SMTP_HOST: z.string().optional(),
+	MAIL_SMTP_PORT: positiveIntEnv.optional(),
+	MAIL_SMTP_SECURE: z.string().optional(),
+	MAIL_SMTP_USER: z.string().optional(),
+	MAIL_SMTP_PASS: z.string().optional(),
+	SMS_PROVIDER: z.string().optional(),
+	MESSAGING_PROVIDER: z.string().optional(),
+	AUTH_SOCIAL_GOOGLE_CLIENT_ID: z.string().optional(),
+	AUTH_SOCIAL_GOOGLE_CLIENT_SECRET: z.string().optional(),
+	AUTH_SOCIAL_APPLE_CLIENT_ID: z.string().optional(),
+	AUTH_SOCIAL_APPLE_SIGN_IN_CLIENT_ID: z.string().optional(),
+	REDIS_HOST: z.string().min(1),
+	REDIS_PORT: positiveIntEnv,
+	REDIS_USERNAME: z.string().optional(),
+	REDIS_PASSWORD: z.string().optional(),
+	SENTRY_DSN: z.string().optional()
+})
 
-	@IsString()
-	@IsNotEmpty()
-	@IsEnum(ENUM_MESSAGE_LANGUAGE)
-	APP_LANGUAGE: ENUM_MESSAGE_LANGUAGE
-
-	@IsString()
-	@IsNotEmpty()
-	@IsEnum(ENUM_APP_TIMEZONE)
-	APP_TIMEZONE: ENUM_APP_TIMEZONE
-
-	@IsNotEmpty()
-	@IsString()
-	HOME_NAME: string
-
-	@IsNotEmpty()
-	@IsUrl()
-	@IsString()
-	HOME_URL: string
-
-	@IsNotEmpty()
-	@IsString()
-	@MinLength(1)
-	HTTP_HOST: string
-
-	@IsNumber({
-		allowInfinity: false,
-		allowNaN: false,
-		maxDecimalPlaces: 0
-	})
-	@IsInt()
-	@Min(1)
-	@IsNotEmpty()
-	@Type(() => Number)
-	HTTP_PORT: number
-
-	@IsBoolean()
-	@IsNotEmpty()
-	@Type(() => Boolean)
-	DEBUG_ENABLE: boolean
-
-	@IsString()
-	@IsNotEmpty()
-	@MinLength(1)
-	DEBUG_LEVEL: string
-
-	@IsBoolean()
-	@IsNotEmpty()
-	@Type(() => Boolean)
-	DEBUG_INTO_FILE: boolean
-
-	@IsBoolean()
-	@IsNotEmpty()
-	@Type(() => Boolean)
-	DEBUG_PRETTIER: boolean
-
-	@IsString()
-	@IsNotEmpty()
-	@MinLength(1)
-	MIDDLEWARE_CORS_ORIGIN: string
-
-	@IsBoolean()
-	@IsNotEmpty()
-	@Type(() => Boolean)
-	URL_VERSIONING_ENABLE: boolean
-
-	@IsNumber({
-		allowInfinity: false,
-		allowNaN: false,
-		maxDecimalPlaces: 0
-	})
-	@Min(1)
-	@IsInt()
-	@IsNotEmpty()
-	@Type(() => Number)
-	URL_VERSION: number
-
-	@IsNotEmpty()
-	@IsString()
-	@MinLength(1)
-	DATABASE_URL: string
-
-	@IsBoolean()
-	@IsNotEmpty()
-	@Type(() => Boolean)
-	DATABASE_DEBUG: boolean
-
-	@IsNotEmpty()
-	@IsString()
-	@MinLength(1)
-	AUTH_JWT_AUDIENCE: string
-
-	@IsNotEmpty()
-	@IsString()
-	@MinLength(1)
-	AUTH_JWT_ISSUER: string
-
-	@IsString()
-	@IsNotEmpty()
-	@MinLength(1)
-	AUTH_JWT_JWKS_URI: string
-
-	@IsString()
-	@IsNotEmpty()
-	@MinLength(1)
-	AUTH_JWT_ACCESS_TOKEN_KID: string
-
-	@IsString()
-	@IsNotEmpty()
-	@MinLength(1)
-	AUTH_JWT_ACCESS_TOKEN_PRIVATE_KEY_PATH: string
-
-	@IsString()
-	@IsNotEmpty()
-	@MinLength(1)
-	AUTH_JWT_ACCESS_TOKEN_PUBLIC_KEY_PATH: string
-
-	@IsNotEmpty()
-	@IsString()
-	@MinLength(1)
-	AUTH_JWT_ACCESS_TOKEN_EXPIRED: string
-
-	@IsString()
-	@IsNotEmpty()
-	@MinLength(1)
-	AUTH_JWT_REFRESH_TOKEN_KID: string
-
-	@IsString()
-	@IsNotEmpty()
-	@MinLength(1)
-	AUTH_JWT_REFRESH_TOKEN_PRIVATE_KEY_PATH: string
-
-	@IsString()
-	@IsNotEmpty()
-	@MinLength(1)
-	AUTH_JWT_REFRESH_TOKEN_PUBLIC_KEY_PATH: string
-
-	@IsNotEmpty()
-	@IsString()
-	@MinLength(1)
-	AUTH_JWT_REFRESH_TOKEN_EXPIRED: string
-
-	@IsOptional()
-	@IsString()
-	STORAGE_DRIVER?: string
-
-	@IsOptional()
-	@IsString()
-	STORAGE_LOCAL_ROOT_DIR?: string
-
-	@IsOptional()
-	@IsString()
-	STORAGE_LOCAL_BASE_URL?: string
-
-	@IsOptional()
-	@IsString()
-	STORAGE_S3_REGION?: string
-
-	@IsOptional()
-	@IsString()
-	STORAGE_S3_BUCKET?: string
-
-	@IsOptional()
-	@IsString()
-	STORAGE_S3_ENDPOINT?: string
-
-	@IsOptional()
-	@IsString()
-	STORAGE_S3_ACCESS_KEY?: string
-
-	@IsOptional()
-	@IsString()
-	STORAGE_S3_SECRET_KEY?: string
-
-	@IsOptional()
-	@IsString()
-	MAIL_PROVIDER?: string
-
-	@IsOptional()
-	@IsString()
-	MAIL_SMTP_HOST?: string
-
-	@IsOptional()
-	@IsNumber({
-		allowInfinity: false,
-		allowNaN: false,
-		maxDecimalPlaces: 0
-	})
-	@IsInt()
-	@Min(1)
-	@Type(() => Number)
-	MAIL_SMTP_PORT?: number
-
-	@IsOptional()
-	@IsString()
-	MAIL_SMTP_SECURE?: string
-
-	@IsOptional()
-	@IsString()
-	MAIL_SMTP_USER?: string
-
-	@IsOptional()
-	@IsString()
-	MAIL_SMTP_PASS?: string
-
-	@IsOptional()
-	@IsString()
-	MESSAGING_PROVIDER?: string
-
-	@IsOptional()
-	@IsString()
-	AUTH_SOCIAL_GOOGLE_CLIENT_ID?: string
-
-	@IsOptional()
-	@IsString()
-	AUTH_SOCIAL_GOOGLE_CLIENT_SECRET?: string
-
-	@IsOptional()
-	@IsString()
-	AUTH_SOCIAL_APPLE_CLIENT_ID?: string
-
-	@IsOptional()
-	@IsString()
-	AUTH_SOCIAL_APPLE_SIGN_IN_CLIENT_ID?: string
-
-	@IsNotEmpty()
-	@IsString()
-	REDIS_HOST: string
-
-	@IsNumber({
-		allowInfinity: false,
-		allowNaN: false,
-		maxDecimalPlaces: 0
-	})
-	@IsInt()
-	@Min(1)
-	@IsNotEmpty()
-	@Type(() => Number)
-	REDIS_PORT: number
-
-	@IsOptional()
-	@IsString()
-	REDIS_USERNAME?: string
-
-	@IsOptional()
-	@IsString()
-	REDIS_PASSWORD?: string
-
-	@IsOptional()
-	@IsString()
-	SENTRY_DSN?: string
-}
+export type AppEnvDto = z.infer<typeof AppEnvSchema>

@@ -1,11 +1,14 @@
-import { Injectable, UnprocessableEntityException } from "@nestjs/common"
-import { PipeTransform } from "@nestjs/common"
+import {
+	Injectable,
+	PipeTransform,
+	UnprocessableEntityException,
+	ValidationError
+} from "@nestjs/common"
+import type { ZodType } from "zod"
 import { IMessageValidationImportErrorParam } from "../../i18n/message/interfaces/message.interface"
-import { FileImportException } from "../exceptions/file.import.exception"
-import { plainToInstance } from "class-transformer"
-import { ValidationError, validate } from "class-validator"
-import { IFileRows } from "../interfaces/file.interface"
 import { ENUM_FILE_STATUS_CODE_ERROR } from "../enums/file.status-code.enum"
+import { FileImportException } from "../exceptions/file.import.exception"
+import { IFileRows } from "../interfaces/file.interface"
 
 //! only for excel and use after FileParsePipe
 @Injectable()
@@ -13,7 +16,7 @@ export class FileExcelValidationPipe<
 	T,
 	N = Record<string, any>
 > implements PipeTransform {
-	constructor(private readonly dto: any) {}
+	constructor(private readonly schema: ZodType<T>) {}
 
 	async transform(value: IFileRows<N>[]): Promise<IFileRows<T>[]> {
 		if (!value) {
@@ -21,9 +24,7 @@ export class FileExcelValidationPipe<
 		}
 
 		await this.validate(value)
-		const dtos = await this.validateParse(value, this.dto)
-
-		return dtos
+		return this.validateParse(value, this.schema)
 	}
 
 	async validate(value: IFileRows<N>[]): Promise<void> {
@@ -33,31 +34,43 @@ export class FileExcelValidationPipe<
 				message: "file.error.requiredParseFirst"
 			})
 		}
-
-		return
 	}
 
 	async validateParse(
 		value: IFileRows<N>[],
-		classDtos: any
+		schema: ZodType<T>
 	): Promise<IFileRows<T>[]> {
 		const errors: IMessageValidationImportErrorParam[] = []
 		const dtos: IFileRows<T>[] = []
 
 		for (const [index, parse] of value.entries()) {
-			const dto: T[] = plainToInstance(classDtos, parse.data)
-			const validator: ValidationError[] = await validate(dto)
+			const parsedRows: T[] = []
+			const rowErrors: ValidationError[] = []
 
-			if (validator.length > 0) {
+			for (const row of parse.data as unknown as unknown[]) {
+				const result = schema.safeParse(row)
+				if (result.success) {
+					parsedRows.push(result.data)
+				} else {
+					for (const issue of result.error.issues) {
+						rowErrors.push({
+							property: issue.path.join("."),
+							constraints: { [issue.code]: issue.message }
+						})
+					}
+				}
+			}
+
+			if (rowErrors.length > 0) {
 				errors.push({
 					row: index,
 					sheetName: parse.sheetName,
-					errors: validator
+					errors: rowErrors
 				})
 			} else {
 				dtos.push({
 					sheetName: parse.sheetName,
-					data: dto
+					data: parsedRows
 				})
 			}
 		}

@@ -1,6 +1,5 @@
-import { Injectable } from "@nestjs/common"
+import { Injectable, ValidationError } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
-import { ValidationError } from "class-validator"
 import { I18nService } from "nestjs-i18n"
 import { HelperArrayService } from "../../../helper/services/helper.array.service"
 import { ENUM_MESSAGE_LANGUAGE } from "../enums/message.enum"
