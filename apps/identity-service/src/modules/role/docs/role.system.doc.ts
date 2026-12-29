@@ -4,7 +4,7 @@ import {
 	DocAuth,
 	DocRequest,
 	DocResponsePaging
-} from "src/common/doc/decorators/doc.decorator"
+} from "@boilerplate/nest-kit"
 import { RoleDocQueryType } from "src/modules/role/constants/role.doc.constant"
 import { RoleShortResponseDto } from "src/modules/role/dtos/response/role.short.response.dto"
 

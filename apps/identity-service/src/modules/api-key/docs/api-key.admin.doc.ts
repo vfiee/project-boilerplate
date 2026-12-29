@@ -10,8 +10,8 @@ import {
 	DocRequest,
 	DocResponse,
 	DocResponsePaging
-} from "src/common/doc/decorators/doc.decorator"
-import { ENUM_DOC_REQUEST_BODY_TYPE } from "src/common/doc/enums/doc.enum"
+} from "@boilerplate/nest-kit"
+import { ENUM_DOC_REQUEST_BODY_TYPE } from "@boilerplate/nest-kit"
 import {
 	ApiKeyDocParamsId,
 	ApiKeyDocQueryIsActive,

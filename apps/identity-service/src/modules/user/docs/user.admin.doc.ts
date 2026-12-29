@@ -1,4 +1,4 @@
-import { FileSingleDto } from "@app/common/file/dtos/file.single.dto"
+import { FileSingleDto } from "@boilerplate/nest-kit"
 import { StoragePresignRequestDto } from "@app/modules/user/dtos/storage/storage-presign.request.dto"
 import { StoragePresignResponseDto } from "@app/modules/user/dtos/storage/storage-presign.response.dto"
 import { UserCheckMobileNumberRequestDto } from "@app/modules/user/dtos/request/user.check-mobile-number.dto"
@@ -21,8 +21,8 @@ import {
 	DocRequest,
 	DocResponse,
 	DocResponsePaging
-} from "src/common/doc/decorators/doc.decorator"
-import { ENUM_DOC_REQUEST_BODY_TYPE } from "src/common/doc/enums/doc.enum"
+} from "@boilerplate/nest-kit"
+import { ENUM_DOC_REQUEST_BODY_TYPE } from "@boilerplate/nest-kit"
 import {
 	UserDocParamsId,
 	UserDocQueryCountry,

@@ -1,9 +1,5 @@
 import { applyDecorators } from "@nestjs/common"
-import {
-	Doc,
-	DocAuth,
-	DocResponse
-} from "src/common/doc/decorators/doc.decorator"
+import { Doc, DocAuth, DocResponse } from "@boilerplate/nest-kit"
 import { HealthDatabaseResponseDto } from "src/modules/health/dtos/response/health.database.response.dto"
 import { HealthInstanceResponseDto } from "src/modules/health/dtos/response/health.instance.response.dto"
 

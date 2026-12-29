@@ -13,10 +13,11 @@ nestjs-boilerplate/
 │   ├── audit-service/     # 审计日志（7004）
 │   ├── infra-service/     # 基础设施服务：storage / mail / messaging / templates（7005）
 │   └── demo-service/      # 示例业务微服务活模板（7006，供 pnpm gen:service 复制）
-├── packages/              # 可复用共享包（kebab-case，命名空间 @boilerplate/<name>）
-│   ├── contracts/         # 纯契约、常量、枚举与跨服务接口（零运行时依赖）
-│   ├── common/            # 轻量微服务底座（bootstrap / i18n(nestjs-i18n) / event-bus / metrics / lock / idempotency / service-client / utils）
-│   └── database/          # 独立 Mongoose 数据库封装（供需要独立 DB 的业务服务按需引入）
+├── packages/              # 4 个单向分层基座包（kebab-case，命名空间 @boilerplate/<name>）
+│   ├── contracts/         # L0：纯契约、常量、枚举与跨服务接口（零运行时依赖）
+│   ├── common/            # L1：轻量微服务底座（bootstrap / i18n(nestjs-i18n) / event-bus / metrics / lock / idempotency / service-client / utils）
+│   ├── database/          # L1：独立 Mongoose 数据库基座（Repository / Entity / 事务 / 慢查询）
+│   └── nest-kit/          # L2：统一 NestJS 业务开发套件（doc / file / helper / logger / message / pagination / request / response）
 ├── ci/                    # 本地 docker-compose 辅助配置（如 jwks-server）
 ├── docs/                  # 架构与模块说明文档
 ├── scripts/               # 工程脚手架、Docker 构建、迁移模板与运行时别名解析
@@ -31,10 +32,10 @@ nestjs-boilerplate/
 ## 2. 依赖方向红线与共享包准入
 
 ```text
-apps/*  ───►  packages/*  ───►  packages/contracts
+apps/*  ───►  packages/nest-kit  ───►  packages/{common,database}  ───►  packages/contracts
   ╳ 禁止 apps/A 直接 import apps/B 的源码
+  ╳ 禁止 packages/* 反向依赖任何 apps/*
   ╳ 禁止 packages/contracts 依赖任何运行时框架或 DB 包
-  ╳ 禁止 packages/common 依赖 mongoose / @aws-sdk / nodemailer 等重型 SDK
 ```
 
 | 类型 | 归属 | 示例 |

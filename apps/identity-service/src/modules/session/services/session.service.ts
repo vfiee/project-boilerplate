@@ -17,7 +17,7 @@ import {
 	IDatabaseOptions,
 	IDatabaseUpdateManyOptions
 } from "@boilerplate/database"
-import { HelperDateService } from "src/common/helper/services/helper.date.service"
+import { HelperDateService } from "@boilerplate/nest-kit"
 import { SessionCreateRequestDto } from "src/modules/session/dtos/request/session.create.request.dto"
 import { SessionListResponseDto } from "src/modules/session/dtos/response/session.list.response.dto"
 import {

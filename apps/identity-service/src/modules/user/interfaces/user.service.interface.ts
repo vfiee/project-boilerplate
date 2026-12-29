@@ -1,4 +1,4 @@
-import { IFile } from "@app/common/file/interfaces/file.interface"
+import { IFile } from "@boilerplate/nest-kit"
 import { PipelineStage } from "mongoose"
 import {
 	IDatabaseAggregateOptions,

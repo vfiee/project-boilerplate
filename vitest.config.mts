@@ -17,6 +17,10 @@ export default defineConfig({
 				import.meta.dirname,
 				"packages/database/src"
 			),
+			"@boilerplate/nest-kit": resolve(
+				import.meta.dirname,
+				"packages/nest-kit/src"
+			),
 			src: resolve(import.meta.dirname, "apps/identity-service/src"),
 			"@app": resolve(import.meta.dirname, "apps/identity-service/src")
 		}

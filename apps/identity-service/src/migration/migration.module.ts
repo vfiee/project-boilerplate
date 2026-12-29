@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common"
 import { CommandModule } from "nestjs-command"
-import { CommonModule } from "src/common/common.module"
+import { CommonModule } from "src/app/common.module"
 import { MigrationApiKeySeed } from "src/migration/seeds/migration.api-key.seed"
 import { MigrationRoleSeed } from "src/migration/seeds/migration.role.seed"
 import { MigrationUserSeed } from "src/migration/seeds/migration.user.seed"

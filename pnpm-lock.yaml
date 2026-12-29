@@ -465,6 +465,8 @@ importers:
 
   packages/database: {}
 
+  packages/nest-kit: {}
+
 packages:
 
   '@angular-devkit/core@19.2.24':

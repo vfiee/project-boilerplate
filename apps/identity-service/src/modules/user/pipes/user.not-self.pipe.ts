@@ -7,7 +7,7 @@ import {
 } from "@nestjs/common"
 import { REQUEST } from "@nestjs/core"
 import { ENUM_POLICY_ROLE_TYPE } from "src/modules/policy/enums/policy.enum"
-import { IRequestApp } from "src/common/request/interfaces/request.interface"
+import { IRequestApp } from "@boilerplate/nest-kit"
 import { ENUM_USER_STATUS_CODE_ERROR } from "src/modules/user/enums/user.status-code.enum"
 
 @Injectable({ scope: Scope.REQUEST })

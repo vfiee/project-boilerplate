@@ -1,7 +1,7 @@
-import { ENUM_FILE_MIME_IMAGE } from "@app/common/file/enums/file.enum"
-import { IFile } from "@app/common/file/interfaces/file.interface"
-import { FileRequiredPipe } from "@app/common/file/pipes/file.required.pipe"
-import { FileTypePipe } from "@app/common/file/pipes/file.type.pipe"
+import { ENUM_FILE_MIME_IMAGE } from "@boilerplate/nest-kit"
+import { IFile } from "@boilerplate/nest-kit"
+import { FileRequiredPipe } from "@boilerplate/nest-kit"
+import { FileTypePipe } from "@boilerplate/nest-kit"
 import { ServiceClient } from "@boilerplate/common"
 import { StoragePresignResponseDto } from "@app/modules/user/dtos/storage/storage-presign.response.dto"
 import { UserSharedUploadPhotoProfileDoc } from "@app/modules/user/docs/user.shared.doc"
@@ -41,23 +41,17 @@ import { Queue } from "bullmq"
 import { ClientSession } from "mongoose"
 import { ENUM_APP_STATUS_CODE_ERROR } from "src/app/enums/app.status-code.enum"
 import { DatabaseService } from "@boilerplate/database"
-import { MessageService } from "src/common/message/services/message.service"
+import { MessageService } from "@boilerplate/nest-kit"
 import {
 	PaginationQuery,
 	PaginationQueryFilterEqual,
 	PaginationQueryFilterInEnum
-} from "src/common/pagination/decorators/pagination.decorator"
-import { PaginationListDto } from "src/common/pagination/dtos/pagination.list.dto"
-import { PaginationService } from "src/common/pagination/services/pagination.service"
-import { RequestRequiredPipe } from "src/common/request/pipes/request.required.pipe"
-import {
-	Response,
-	ResponsePaging
-} from "src/common/response/decorators/response.decorator"
-import {
-	IResponse,
-	IResponsePaging
-} from "src/common/response/interfaces/response.interface"
+} from "@boilerplate/nest-kit"
+import { PaginationListDto } from "@boilerplate/nest-kit"
+import { PaginationService } from "@boilerplate/nest-kit"
+import { RequestRequiredPipe } from "@boilerplate/nest-kit"
+import { Response, ResponsePaging } from "@boilerplate/nest-kit"
+import { IResponse, IResponsePaging } from "@boilerplate/nest-kit"
 import { ActivityService } from "src/modules/activity/services/activity.service"
 import {
 	AuthJwtAccessProtected,

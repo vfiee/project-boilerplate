@@ -6,7 +6,7 @@ import {
 	Injectable
 } from "@nestjs/common"
 import { Reflector } from "@nestjs/core"
-import { IRequestApp } from "src/common/request/interfaces/request.interface"
+import { IRequestApp } from "@boilerplate/nest-kit"
 import { AuthService } from "src/modules/auth/services/auth.service"
 import { ENUM_ROLE_STATUS_CODE_ERROR } from "src/modules/role/enums/role.status-code.enum"
 import { ENUM_USER_STATUS } from "src/modules/user/enums/user.enum"

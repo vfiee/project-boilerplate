@@ -5,7 +5,7 @@ import {
 	DocGuard,
 	DocRequest,
 	DocResponsePaging
-} from "src/common/doc/decorators/doc.decorator"
+} from "@boilerplate/nest-kit"
 import { ActivityListResponseDto } from "src/modules/activity/dtos/response/activity.list.response.dto"
 import { UserDocParamsId } from "src/modules/user/constants/user.doc.constant"
 

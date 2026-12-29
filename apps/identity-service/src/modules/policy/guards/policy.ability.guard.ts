@@ -5,7 +5,7 @@ import {
 	Injectable
 } from "@nestjs/common"
 import { Reflector } from "@nestjs/core"
-import { IRequestApp } from "src/common/request/interfaces/request.interface"
+import { IRequestApp } from "@boilerplate/nest-kit"
 import { ENUM_POLICY_STATUS_CODE_ERROR } from "src/modules/policy/enums/policy.status-code.enum"
 import { PolicyAbilityFactory } from "src/modules/policy/factories/policy.factory"
 import { IPolicyAbility } from "src/modules/policy/interfaces/policy.interface"

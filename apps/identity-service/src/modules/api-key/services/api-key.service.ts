@@ -10,9 +10,9 @@ import {
 	IDatabaseSaveOptions,
 	IDatabaseUpdateManyOptions
 } from "@boilerplate/database"
-import { HelperDateService } from "src/common/helper/services/helper.date.service"
-import { HelperHashService } from "src/common/helper/services/helper.hash.service"
-import { HelperStringService } from "src/common/helper/services/helper.string.service"
+import { HelperDateService } from "@boilerplate/nest-kit"
+import { HelperHashService } from "@boilerplate/nest-kit"
+import { HelperStringService } from "@boilerplate/nest-kit"
 import {
 	ApiKeyCreateRawRequestDto,
 	ApiKeyCreateRequestDto
@@ -30,7 +30,7 @@ import {
 } from "src/modules/api-key/repository/entities/api-key.entity"
 import { ApiKeyRepository } from "src/modules/api-key/repository/repositories/api-key.repository"
 import { Document } from "mongoose"
-import { ENUM_HELPER_DATE_DAY_OF } from "src/common/helper/enums/helper.enum"
+import { ENUM_HELPER_DATE_DAY_OF } from "@boilerplate/nest-kit"
 
 @Injectable()
 export class ApiKeyService implements IApiKeyService {

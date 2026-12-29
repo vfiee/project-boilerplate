@@ -12,7 +12,7 @@ import {
 import { ClientSession } from "mongoose"
 import { UserService } from "src/modules/user/services/user.service"
 import { ApiTags } from "@nestjs/swagger"
-import { IResponse } from "src/common/response/interfaces/response.interface"
+import { IResponse } from "@boilerplate/nest-kit"
 import {
 	ResetPasswordPublicGetDoc,
 	ResetPasswordPublicRequestDoc,
@@ -27,13 +27,13 @@ import { ResetPasswordCreteResponseDto } from "src/modules/reset-password/dtos/r
 import { ENUM_APP_STATUS_CODE_ERROR } from "src/app/enums/app.status-code.enum"
 import { IResetPasswordRequest } from "src/modules/reset-password/interfaces/reset-password.interface"
 import { ApiKeyProtected } from "src/modules/api-key/decorators/api-key.decorator"
-import { Response } from "src/common/response/decorators/response.decorator"
+import { Response } from "@boilerplate/nest-kit"
 import { ENUM_SEND_EMAIL_PROCESS } from "@boilerplate/contracts"
 import { InjectQueue } from "@nestjs/bullmq"
 import { ENUM_WORKER_QUEUES } from "src/worker/enums/worker.enum"
 import { Queue } from "bullmq"
 import { ResetPasswordParseByTokenPipe } from "src/modules/reset-password/pipes/reset-password.parse.pipe"
-import { RequestRequiredPipe } from "src/common/request/pipes/request.required.pipe"
+import { RequestRequiredPipe } from "@boilerplate/nest-kit"
 import { ResetPasswordActivePipe } from "src/modules/reset-password/pipes/reset-password.active.pipe"
 import { ResetPasswordExpiredPipe } from "src/modules/reset-password/pipes/reset-password.expired.pipe"
 import { ResetPasswordDoc } from "src/modules/reset-password/repository/entities/reset-password.entity"

@@ -9,10 +9,10 @@ import {
 	IDatabaseSaveOptions,
 	IDatabaseUpdateManyOptions
 } from "@boilerplate/database"
-import { HelperDateService } from "src/common/helper/services/helper.date.service"
+import { HelperDateService } from "@boilerplate/nest-kit"
 import { ConfigService } from "@nestjs/config"
-import { HelperNumberService } from "src/common/helper/services/helper.number.service"
-import { HelperStringService } from "src/common/helper/services/helper.string.service"
+import { HelperNumberService } from "@boilerplate/nest-kit"
+import { HelperStringService } from "@boilerplate/nest-kit"
 import { ResetPasswordRepository } from "src/modules/reset-password/repository/repositories/reset-password.repository"
 import {
 	ResetPasswordDoc,
@@ -23,7 +23,7 @@ import { ENUM_RESET_PASSWORD_TYPE } from "src/modules/reset-password/enums/reset
 import { Duration } from "luxon"
 import { DeleteResult, InsertManyResult, UpdateResult } from "mongoose"
 import { ResetPasswordCreateRequestDto } from "src/modules/reset-password/dtos/request/reset-password.create.request.dto"
-import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from "src/common/pagination/enums/pagination.enum"
+import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from "@boilerplate/nest-kit"
 import { IResetPasswordRequest } from "src/modules/reset-password/interfaces/reset-password.interface"
 import { ResetPasswordCreteResponseDto } from "src/modules/reset-password/dtos/response/reset-password.create.response.dto"
 

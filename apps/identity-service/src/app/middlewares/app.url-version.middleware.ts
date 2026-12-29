@@ -1,7 +1,7 @@
 import { Injectable, NestMiddleware } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import { Response, NextFunction } from "express"
-import { IRequestApp } from "src/common/request/interfaces/request.interface"
+import { IRequestApp } from "@boilerplate/nest-kit"
 
 @Injectable()
 export class AppUrlVersionMiddleware implements NestMiddleware {

@@ -1,8 +1,8 @@
 import { Injectable, NestMiddleware } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import { Response, NextFunction } from "express"
-import { HelperArrayService } from "src/common/helper/services/helper.array.service"
-import { IRequestApp } from "src/common/request/interfaces/request.interface"
+import { HelperArrayService } from "@boilerplate/nest-kit"
+import { IRequestApp } from "@boilerplate/nest-kit"
 
 @Injectable()
 export class AppCustomLanguageMiddleware implements NestMiddleware {

@@ -5,7 +5,7 @@ import {
 	DocRequest,
 	DocResponse,
 	DocResponsePaging
-} from "src/common/doc/decorators/doc.decorator"
+} from "@boilerplate/nest-kit"
 import { SessionDocParamsId } from "src/modules/session/constants/session.doc.constant"
 import { SessionListResponseDto } from "src/modules/session/dtos/response/session.list.response.dto"
 

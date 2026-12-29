@@ -1,4 +1,4 @@
-import { ENUM_DOC_REQUEST_BODY_TYPE } from "@app/common/doc/enums/doc.enum"
+import { ENUM_DOC_REQUEST_BODY_TYPE } from "@boilerplate/nest-kit"
 import { AuthChangePasswordRequestDto } from "@app/modules/auth/dtos/request/auth.change-password.request.dto"
 import { AuthLoginRequestDto } from "@app/modules/auth/dtos/request/auth.login.request.dto"
 import { AuthSignUpRequestDto } from "@app/modules/auth/dtos/request/auth.sign-up.request.dto"
@@ -11,7 +11,7 @@ import {
 	DocGuard,
 	DocRequest,
 	DocResponse
-} from "src/common/doc/decorators/doc.decorator"
+} from "@boilerplate/nest-kit"
 import { UserDocParamsId } from "src/modules/user/constants/user.doc.constant"
 
 export function AuthAdminUpdatePasswordDoc(): MethodDecorator {

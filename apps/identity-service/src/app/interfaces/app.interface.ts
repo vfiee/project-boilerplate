@@ -3,8 +3,8 @@ import {
 	IMessageValidationError,
 	IMessageValidationImportError,
 	IMessageValidationImportErrorParam
-} from "src/common/message/interfaces/message.interface"
-import { IResponseMetadata } from "src/common/response/interfaces/response.interface"
+} from "@boilerplate/nest-kit"
+import { IResponseMetadata } from "@boilerplate/nest-kit"
 
 export interface IAppException {
 	statusCode: number
