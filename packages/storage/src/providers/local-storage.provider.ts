@@ -2,9 +2,20 @@ import { translateCommon } from "@boilerplate/core"
 import { DEFAULT_LANGUAGE } from "@boilerplate/contracts"
 import { Injectable } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
-import { access, mkdir, unlink, writeFile } from "fs/promises"
+import { randomUUID } from "crypto"
+import { access, mkdir, stat, unlink, writeFile } from "fs/promises"
 import { dirname, resolve, sep } from "path"
 import {
+	IStorageAbortMultipartInput,
+	IStorageCompleteMultipartInput,
+	IStorageCompleteMultipartResult,
+	IStorageHeadResult,
+	IStorageListPartsInput,
+	IStorageMultipartInitInput,
+	IStorageMultipartInitResult,
+	IStoragePartInfo,
+	IStoragePresignPartInput,
+	IStoragePresignPartResult,
 	IStoragePresignPutInput,
 	IStoragePresignPutResult,
 	IStorageProvider,
@@ -88,6 +99,18 @@ export class LocalStorageProvider implements IStorageProvider {
 		}
 	}
 
+	async headObject(key: string): Promise<IStorageHeadResult | null> {
+		const { fullPath } = this.normalizeAndResolve(key)
+		try {
+			const info = await stat(fullPath)
+			return {
+				size: info.size
+			}
+		} catch {
+			return null
+		}
+	}
+
 	async getSignedUrl(key: string): Promise<string> {
 		const { normalizedKey } = this.normalizeAndResolve(key)
 		return `${this.baseUrl}/${normalizedKey}`
@@ -107,5 +130,46 @@ export class LocalStorageProvider implements IStorageProvider {
 			mime: input.contentType,
 			extension
 		}
+	}
+
+	async createMultipartUpload(
+		input: IStorageMultipartInitInput
+	): Promise<IStorageMultipartInitResult> {
+		const { normalizedKey } = this.normalizeAndResolve(input.key)
+		return {
+			uploadId: `local-${randomUUID()}`,
+			key: normalizedKey
+		}
+	}
+
+	async presignUploadPart(
+		input: IStoragePresignPartInput
+	): Promise<IStoragePresignPartResult> {
+		const { normalizedKey } = this.normalizeAndResolve(input.key)
+		return {
+			partNumber: input.partNumber,
+			uploadUrl: `${this.baseUrl}/${normalizedKey}?uploadId=${encodeURIComponent(input.uploadId)}&partNumber=${input.partNumber}`,
+			expiredIn: input.expiresInSeconds ?? 900
+		}
+	}
+
+	async listParts(_input: IStorageListPartsInput): Promise<IStoragePartInfo[]> {
+		return []
+	}
+
+	async completeMultipartUpload(
+		input: IStorageCompleteMultipartInput
+	): Promise<IStorageCompleteMultipartResult> {
+		const { normalizedKey } = this.normalizeAndResolve(input.key)
+		return {
+			key: normalizedKey,
+			etag: `local-${input.parts.length}`
+		}
+	}
+
+	async abortMultipartUpload(
+		_input: IStorageAbortMultipartInput
+	): Promise<void> {
+		return
 	}
 }

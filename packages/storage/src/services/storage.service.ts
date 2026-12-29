@@ -1,5 +1,15 @@
 import { Inject, Injectable } from "@nestjs/common"
 import {
+	IStorageAbortMultipartInput,
+	IStorageCompleteMultipartInput,
+	IStorageCompleteMultipartResult,
+	IStorageHeadResult,
+	IStorageListPartsInput,
+	IStorageMultipartInitInput,
+	IStorageMultipartInitResult,
+	IStoragePartInfo,
+	IStoragePresignPartInput,
+	IStoragePresignPartResult,
 	IStoragePresignPutInput,
 	IStoragePresignPutResult,
 	IStorageProvider,
@@ -31,6 +41,10 @@ export class StorageService {
 		return this.provider.exists(key)
 	}
 
+	headObject(key: string): Promise<IStorageHeadResult | null> {
+		return this.provider.headObject(key)
+	}
+
 	getSignedUrl(key: string, expiresInSeconds?: number): Promise<string> {
 		return this.provider.getSignedUrl(key, expiresInSeconds)
 	}
@@ -39,5 +53,31 @@ export class StorageService {
 		input: IStoragePresignPutInput
 	): Promise<IStoragePresignPutResult> {
 		return this.provider.presignPutItem(input)
+	}
+
+	createMultipartUpload(
+		input: IStorageMultipartInitInput
+	): Promise<IStorageMultipartInitResult> {
+		return this.provider.createMultipartUpload(input)
+	}
+
+	presignUploadPart(
+		input: IStoragePresignPartInput
+	): Promise<IStoragePresignPartResult> {
+		return this.provider.presignUploadPart(input)
+	}
+
+	listParts(input: IStorageListPartsInput): Promise<IStoragePartInfo[]> {
+		return this.provider.listParts(input)
+	}
+
+	completeMultipartUpload(
+		input: IStorageCompleteMultipartInput
+	): Promise<IStorageCompleteMultipartResult> {
+		return this.provider.completeMultipartUpload(input)
+	}
+
+	abortMultipartUpload(input: IStorageAbortMultipartInput): Promise<void> {
+		return this.provider.abortMultipartUpload(input)
 	}
 }

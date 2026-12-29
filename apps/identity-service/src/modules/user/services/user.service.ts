@@ -50,7 +50,9 @@ import {
 	UserDoc,
 	UserEntity
 } from "src/modules/user/repository/entities/user.entity"
+import { UserProfileEntity } from "src/modules/user/repository/entities/user-profile.entity"
 import { UserRepository } from "src/modules/user/repository/repositories/user.repository"
+import { UserProfileRepository } from "src/modules/user/repository/repositories/user-profile.repository"
 
 @Injectable()
 export class UserService implements IUserService {
@@ -61,6 +63,7 @@ export class UserService implements IUserService {
 
 	constructor(
 		private readonly userRepository: UserRepository,
+		private readonly userProfileRepository: UserProfileRepository,
 		private readonly helperDateService: HelperDateService,
 		private readonly configService: ConfigService,
 		private readonly helperStringService: HelperStringService
@@ -528,14 +531,41 @@ export class UserService implements IUserService {
 
 	async updateProfile(
 		repository: UserDoc,
-		{ country, name, gender }: UserUpdateProfileRequestDto,
+		{ country, name, gender, avatarUrl }: UserUpdateProfileRequestDto,
 		options?: IDatabaseSaveOptions
 	): Promise<UserDoc> {
-		repository.country = country
-		repository.name = name
-		repository.gender = gender
+		if (country !== undefined) {
+			repository.country = country
+		}
+		if (name !== undefined) {
+			repository.name = name
+		}
+		if (gender !== undefined) {
+			repository.gender = gender
+		}
 
-		return this.userRepository.save(repository, options)
+		const saved = await this.userRepository.save(repository, options)
+
+		if (avatarUrl !== undefined) {
+			const existingProfile = await this.userProfileRepository.findOne(
+				{ userId: repository._id },
+				options
+			)
+			if (existingProfile) {
+				existingProfile.avatarKey = avatarUrl
+				await this.userProfileRepository.save(existingProfile, options)
+			} else {
+				const profile = new UserProfileEntity()
+				profile.userId = repository._id
+				profile.nickname = repository.name
+				profile.avatarKey = avatarUrl
+				profile.status = repository.status
+				profile.tags = []
+				await this.userProfileRepository.create(profile, options)
+			}
+		}
+
+		return saved
 	}
 
 	async updateVerificationEmail(

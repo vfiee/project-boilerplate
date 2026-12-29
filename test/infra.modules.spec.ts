@@ -124,6 +124,50 @@ describe("Generic infrastructure modules (100% coverage)", () => {
 			get: () => undefined
 		} as unknown as ConfigService)
 		expect(defaultProvider.driver).toBe("local")
+
+		// HeadObject & Multipart upload stubs on LocalStorageProvider
+		const headFile = await storage.upload({
+			key: "avatars/head.txt",
+			body: "12345"
+		})
+		await expect(storage.headObject(headFile.key)).resolves.toEqual({
+			size: 5
+		})
+		await expect(storage.headObject("avatars/nope.txt")).resolves.toBeNull()
+		const mpInit = await storage.createMultipartUpload({
+			key: "video/big.mp4",
+			contentType: "video/mp4"
+		})
+		expect(mpInit.uploadId).toMatch(/^local-/)
+		const mpPart = await storage.presignUploadPart({
+			key: mpInit.key,
+			uploadId: mpInit.uploadId,
+			partNumber: 1
+		})
+		expect(mpPart.expiredIn).toBe(900)
+		const mpPartCustom = await storage.presignUploadPart({
+			key: mpInit.key,
+			uploadId: mpInit.uploadId,
+			partNumber: 2,
+			expiresInSeconds: 120
+		})
+		expect(mpPartCustom.expiredIn).toBe(120)
+		await expect(
+			storage.listParts({ key: mpInit.key, uploadId: mpInit.uploadId })
+		).resolves.toEqual([])
+		await expect(
+			storage.completeMultipartUpload({
+				key: mpInit.key,
+				uploadId: mpInit.uploadId,
+				parts: [{ partNumber: 1, etag: "e1" }]
+			})
+		).resolves.toEqual({ key: "video/big.mp4", etag: "local-1" })
+		await expect(
+			storage.abortMultipartUpload({
+				key: mpInit.key,
+				uploadId: mpInit.uploadId
+			})
+		).resolves.toBeUndefined()
 	})
 
 	it("covers LogMailProvider and MailService", async () => {

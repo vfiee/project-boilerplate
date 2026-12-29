@@ -16,7 +16,9 @@ describe("Cross-service contracts compatibility", () => {
 		expect(new Set(prefixes).size).toBe(prefixes.length)
 		for (const route of GATEWAY_ROUTES) {
 			expect(serviceNames).toContain(route.service)
-			expect(route.defaultTarget).toMatch(/^http:\/\/127\.0\.0\.1:700[3-9]$/)
+			expect(route.defaultTarget).toMatch(
+				/^http:\/\/127\.0\.0\.1:700[3-9](\/.*)?$/
+			)
 		}
 	})
 

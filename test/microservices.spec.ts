@@ -403,7 +403,8 @@ describe("packages/common & microservices (100% coverage)", () => {
 		expect(GATEWAY_ROUTES.map(r => r.prefix)).toEqual([
 			"/api/identity",
 			"/api/audit",
-			"/api/music"
+			"/api/music",
+			"/api/infrastructure/storage"
 		])
 		expect(matchGatewayRoute("/api/audit/records")?.service).toBe(
 			SERVICE_NAMES.AUDIT
@@ -523,7 +524,7 @@ describe("packages/common & microservices (100% coverage)", () => {
 
 		const gwHealth = new GatewayHealthController()
 		expect(gwHealth.live().status).toBe("ok")
-		expect(gwHealth.ready().routes).toHaveLength(3)
+		expect(gwHealth.ready().routes).toHaveLength(4)
 
 		const auditSvc = new AuditService(2)
 		const auditCtrl = new AuditController(auditSvc)

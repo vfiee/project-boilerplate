@@ -68,6 +68,12 @@ export const GATEWAY_ROUTES: IGatewayRouteRule[] = [
 		service: SERVICE_NAMES.MUSIC,
 		targetEnv: "MUSIC_SERVICE_URL",
 		defaultTarget: "http://127.0.0.1:7005"
+	},
+	{
+		prefix: "/api/infrastructure/storage",
+		service: SERVICE_NAMES.INFRASTRUCTURE,
+		targetEnv: "INFRASTRUCTURE_STORAGE_URL",
+		defaultTarget: "http://127.0.0.1:7006/storage"
 	}
 ]
 

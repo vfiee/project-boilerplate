@@ -160,6 +160,36 @@ services:
     networks:
       - app-network
 
+  infrastructure-service:
+    build:
+      context: .
+      dockerfile: dockerfile
+      args:
+        SERVICE: infrastructure-service
+        PORT: "7006"
+        HEALTH_PATH: /health/live
+    container_name: infrastructure-service
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - 7006:7006
+    environment:
+      - INFRASTRUCTURE_SERVICE_PORT=7006
+      - DATABASE_URL=mongodb://mongo:27017/nestjs-boilerplate?replicaSet=rs0
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app-network
+
   gateway:
     build:
       context: .
@@ -180,6 +210,7 @@ services:
       - IDENTITY_SERVICE_URL=http://identity-service:7003
       - AUDIT_SERVICE_URL=http://audit-service:7004
       - MUSIC_SERVICE_URL=http://music-service:7005
+      - INFRASTRUCTURE_STORAGE_URL=http://infrastructure-service:7006/storage
     volumes:
       - ./keys:/app/keys:ro
     depends_on:
@@ -188,6 +219,8 @@ services:
       audit-service:
         condition: service_started
       music-service:
+        condition: service_started
+      infrastructure-service:
         condition: service_started
     networks:
       - app-network

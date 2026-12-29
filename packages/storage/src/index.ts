@@ -3,6 +3,16 @@ export { default as storageConfig } from "./storage.config"
 export { StorageService } from "./services/storage.service"
 export { STORAGE_PROVIDER } from "./interfaces/storage.provider.interface"
 export type {
+	IStorageAbortMultipartInput,
+	IStorageCompleteMultipartInput,
+	IStorageCompleteMultipartResult,
+	IStorageHeadResult,
+	IStorageListPartsInput,
+	IStorageMultipartInitInput,
+	IStorageMultipartInitResult,
+	IStoragePartInfo,
+	IStoragePresignPartInput,
+	IStoragePresignPartResult,
 	IStoragePresignPutInput,
 	IStoragePresignPutResult,
 	IStorageProvider,

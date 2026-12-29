@@ -177,16 +177,7 @@ describe("music-service user module (100% coverage)", () => {
 	it("covers MusicUserAppController endpoints", async () => {
 		const repo = createRepoMock()
 		const service = new MusicUserService(repo as any)
-		const storage = {
-			presignPutItem: vi.fn().mockResolvedValue({
-				presignUrl: "https://s3.local/put",
-				key: "k",
-				expiredIn: 900,
-				mime: "image/png",
-				extension: "png"
-			})
-		}
-		const ctrl = new MusicUserAppController(service, storage as any)
+		const ctrl = new MusicUserAppController(service)
 		const doc = createMockDoc()
 		const req = { user: { userId: doc.userId } }
 
@@ -202,17 +193,6 @@ describe("music-service user module (100% coverage)", () => {
 		await expect(ctrl.updateMe(req, { bio: "New Bio" })).resolves.toMatchObject(
 			{ data: { bio: "New Bio" } }
 		)
-
-		await ctrl.avatarPresign(req, {
-			contentType: "image/png",
-			size: 1024,
-			extension: ".png"
-		})
-		await ctrl.avatarPresign(req, {
-			contentType: "image/jpeg",
-			size: 512
-		})
-		expect(storage.presignPutItem).toHaveBeenCalledTimes(2)
 
 		await expect(
 			ctrl.updatePreferences(req, { autoplay: false })

@@ -72,16 +72,35 @@
 			"sourceMaps": true,
 			"skipFiles": ["<node_internals>/**", "**/node_modules/**"],
 			"console": "integratedTerminal"
+		},
+		{
+			"name": "Debug: infrastructure-service (7006)",
+			"type": "node",
+			"request": "launch",
+			"preLaunchTask": "infra:up",
+			"program": "${workspaceFolder}/apps/infrastructure-service/src/main.ts",
+			"runtimeArgs": [
+				"-r",
+				"ts-node/register",
+				"-r",
+				"tsconfig-paths/register"
+			],
+			"cwd": "${workspaceFolder}",
+			"envFile": "${workspaceFolder}/.env",
+			"sourceMaps": true,
+			"skipFiles": ["<node_internals>/**", "**/node_modules/**"],
+			"console": "integratedTerminal"
 		}
 	],
 	"compounds": [
 		{
-			"name": "Debug: All 4 Services (Infra via Docker)",
+			"name": "Debug: All 5 Services (Infra via Docker)",
 			"configurations": [
 				"Debug: gateway (7002)",
 				"Debug: identity-service (7003)",
 				"Debug: audit-service (7004)",
-				"Debug: music-service (7005)"
+				"Debug: music-service (7005)",
+				"Debug: infrastructure-service (7006)"
 			],
 			"stopAll": true
 		}

@@ -1,10 +1,8 @@
 import { ZodValidationPipe } from "@boilerplate/core"
-import { IStoragePresignPutResult, StorageService } from "@boilerplate/storage"
-import { Body, Controller, Get, Param, Post, Put, Req } from "@nestjs/common"
+import { Body, Controller, Get, Param, Put, Req } from "@nestjs/common"
 import { ApiTags } from "@nestjs/swagger"
 import { Public, RequireAuth } from "../../../common/auth/music-auth.decorator"
 import {
-	MusicUserAppAvatarPresignDoc,
 	MusicUserAppMeDoc,
 	MusicUserAppPublicProfileDoc,
 	MusicUserAppStatsDoc,
@@ -12,8 +10,6 @@ import {
 	MusicUserAppUpdatePreferencesDoc
 } from "../docs/user.app.doc"
 import {
-	MusicUserAvatarPresignRequestDto,
-	MusicUserAvatarPresignSchema,
 	MusicUserUpdatePreferencesRequestDto,
 	MusicUserUpdatePreferencesSchema,
 	MusicUserUpdateProfileRequestDto,
@@ -34,10 +30,7 @@ import { MusicUserService } from "../services/user.service"
 	path: "/profile"
 })
 export class MusicUserAppController {
-	constructor(
-		private readonly musicUserService: MusicUserService,
-		private readonly storageService: StorageService
-	) {}
+	constructor(private readonly musicUserService: MusicUserService) {}
 
 	@MusicUserAppMeDoc()
 	@RequireAuth()
@@ -65,26 +58,6 @@ export class MusicUserAppController {
 		const updated = await this.musicUserService.updateProfile(user, body)
 		return {
 			data: this.musicUserService.mapMe(updated)
-		}
-	}
-
-	@MusicUserAppAvatarPresignDoc()
-	@RequireAuth()
-	@Post("/me/avatar/presign")
-	async avatarPresign(
-		@Req() req: any,
-		@Body(new ZodValidationPipe(MusicUserAvatarPresignSchema))
-		body: MusicUserAvatarPresignRequestDto
-	): Promise<{ data: IStoragePresignPutResult }> {
-		const ext = body.extension ? `.${body.extension.replace(/^\./, "")}` : ""
-		const key = `music/avatars/${req.user.userId}/${Date.now()}${ext}`
-		const presign = await this.storageService.presignPutItem({
-			key,
-			size: body.size,
-			contentType: body.contentType
-		})
-		return {
-			data: presign
 		}
 	}
 

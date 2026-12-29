@@ -4,7 +4,12 @@ const services = [
 	{ name: "gateway", entry: "apps/gateway/src/main.ts", port: 7002 },
 	{ name: "identity", entry: "apps/identity-service/src/main.ts", port: 7003 },
 	{ name: "audit", entry: "apps/audit-service/src/main.ts", port: 7004 },
-	{ name: "music", entry: "apps/music-service/src/main.ts", port: 7005 }
+	{ name: "music", entry: "apps/music-service/src/main.ts", port: 7005 },
+	{
+		name: "infrastructure",
+		entry: "apps/infrastructure-service/src/main.ts",
+		port: 7006
+	}
 ]
 
 const children = services.map(svc => {

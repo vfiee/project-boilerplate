@@ -1,9 +1,6 @@
-import { StoragePresignResponseDto, StorageService } from "@boilerplate/storage"
-import { UserSharedUploadPhotoProfileDoc } from "@app/modules/user/docs/user.shared.doc"
 import { UserUpdateClaimUsernameRequestDto } from "@app/modules/user/dtos/request/user.update-claim-username.dto"
 import { UserUpdateMobileNumberRequestDto } from "@app/modules/user/dtos/request/user.update-mobile-number.request.dto"
 import { UserUpdateProfileRequestDto } from "@app/modules/user/dtos/request/user.update-profile.dto"
-import { UserUploadPhotoProfileRequestDto } from "@app/modules/user/dtos/request/user.upload-photo.request.dto"
 import { InjectQueue } from "@nestjs/bullmq"
 import {
 	BadRequestException,
@@ -12,10 +9,7 @@ import {
 	Controller,
 	Delete,
 	Get,
-	HttpCode,
-	HttpStatus,
 	InternalServerErrorException,
-	Post,
 	Put
 } from "@nestjs/common"
 import { ApiTags } from "@nestjs/swagger"
@@ -64,8 +58,7 @@ export class UserAdminController {
 		_roleService: RoleService,
 		_authService: AuthService,
 		private readonly userService: UserService,
-		private readonly sessionService: SessionService,
-		private readonly storageService: StorageService
+		private readonly sessionService: SessionService
 	) {}
 
 	@UserAdminProfileDoc()
@@ -236,35 +229,5 @@ export class UserAdminController {
 		}
 
 		return
-	}
-
-	@UserSharedUploadPhotoProfileDoc()
-	@Response("user.uploadPhotoProfile")
-	@AuthJwtAccessProtected()
-	@HttpCode(HttpStatus.OK)
-	@Post("/upload/photo-profile")
-	async uploadPhotoProfile(
-		@AuthJwtPayload<IAuthJwtAccessTokenPayload>("user", UserParsePipe)
-		user: UserDoc,
-		@Body() { mime, size }: UserUploadPhotoProfileRequestDto
-	): Promise<IResponse<StoragePresignResponseDto>> {
-		const randomFilename: string = this.userService.createRandomFilenamePhoto(
-			user._id,
-			{
-				mime,
-				size
-			}
-		)
-
-		const presign: StoragePresignResponseDto =
-			await this.storageService.presignPutItem({
-				key: randomFilename,
-				size,
-				contentType: mime
-			})
-
-		return {
-			data: presign
-		}
 	}
 }
