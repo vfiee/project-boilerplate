@@ -1,5 +1,11 @@
-import { DeleteResult, InsertManyResult, UpdateResult } from "mongodb"
 import {
+	BulkWriteResult,
+	DeleteResult,
+	InsertManyResult,
+	UpdateResult
+} from "mongodb"
+import {
+	AnyBulkWriteOperation,
 	Document,
 	Model,
 	PipelineStage,
@@ -7,11 +13,15 @@ import {
 	RootFilterQuery,
 	UpdateQuery
 } from "mongoose"
+import { DEFAULT_QUERY_TIMEOUT_MS } from "../utils/database.utils"
 import { DatabaseEntityBase } from "./database.entity"
 import {
 	IDatabaseAggregateOptions,
+	IDatabaseBulkWriteOptions,
 	IDatabaseCreateManyOptions,
 	IDatabaseCreateOptions,
+	IDatabaseCursorOptions,
+	IDatabaseCursorResult,
 	IDatabaseDeleteManyOptions,
 	IDatabaseDeleteOptions,
 	IDatabaseDocument,
@@ -78,6 +88,8 @@ export class DatabaseRepositoryBase<
 			repository.session(options.session)
 		}
 
+		repository.maxTimeMS(options?.timeoutMs ?? DEFAULT_QUERY_TIMEOUT_MS)
+
 		return repository.exec()
 	}
 
@@ -115,6 +127,8 @@ export class DatabaseRepositoryBase<
 		if (options?.session) {
 			repository.session(options.session)
 		}
+
+		repository.maxTimeMS(options?.timeoutMs ?? DEFAULT_QUERY_TIMEOUT_MS)
 
 		return repository.exec()
 	}
@@ -279,6 +293,8 @@ export class DatabaseRepositoryBase<
 		if (options?.session) {
 			repository.session(options.session)
 		}
+
+		repository.maxTimeMS(options?.timeoutMs ?? DEFAULT_QUERY_TIMEOUT_MS)
 
 		return repository
 	}
@@ -806,7 +822,11 @@ export class DatabaseRepositoryBase<
 			aggregate.session(options?.session)
 		}
 
-		return aggregate
+		aggregate.option({
+			maxTimeMS: options?.timeoutMs ?? DEFAULT_QUERY_TIMEOUT_MS
+		})
+
+		return aggregate.exec()
 	}
 
 	async findAllAggregate<
@@ -860,6 +880,10 @@ export class DatabaseRepositoryBase<
 			aggregate.session(options?.session)
 		}
 
+		aggregate.option({
+			maxTimeMS: options?.timeoutMs ?? DEFAULT_QUERY_TIMEOUT_MS
+		})
+
 		return aggregate
 	}
 
@@ -894,8 +918,106 @@ export class DatabaseRepositoryBase<
 			aggregate.session(options.session)
 		}
 
+		aggregate.option({
+			maxTimeMS: options?.timeoutMs ?? DEFAULT_QUERY_TIMEOUT_MS
+		})
+
 		const raw = await aggregate
 		return raw && raw.length > 0 ? raw[0].count : 0
+	}
+
+	/**
+	 * Cursor-based pagination avoiding slow skip/offset scans on large collections.
+	 * Fetches limit + 1 documents ordered by `_id` to determine `hasMore` and `nextCursor`.
+	 */
+	async findAllCursor<T extends { _id: string } = EntityDocument>(
+		find: RootFilterQuery<Entity> | undefined,
+		options: IDatabaseCursorOptions
+	): Promise<IDatabaseCursorResult<T>> {
+		const direction = options.direction ?? "desc"
+		const cursorFilter = options.cursor
+			? {
+					_id:
+						direction === "asc"
+							? { $gt: options.cursor }
+							: { $lt: options.cursor }
+				}
+			: {}
+
+		const query = this._repository.find<T>({
+			...find,
+			...cursorFilter,
+			...(!options.withDeleted && {
+				deleted: false
+			})
+		})
+
+		if (options.select) {
+			query.select(options.select)
+		}
+
+		if (options.join) {
+			query.populate(
+				(typeof options.join === "boolean" && options.join
+					? this._join
+					: options.join) as PopulateOptions | (string | PopulateOptions)[]
+			)
+		}
+
+		if (options.session) {
+			query.session(options.session)
+		}
+
+		query
+			.sort({ _id: direction === "asc" ? 1 : -1 })
+			.limit(options.limit + 1)
+			.maxTimeMS(options.timeoutMs ?? DEFAULT_QUERY_TIMEOUT_MS)
+
+		const docs = await query.exec()
+		const hasMore = docs.length > options.limit
+		const items = hasMore ? docs.slice(0, options.limit) : docs
+		const nextCursor =
+			hasMore && items.length > 0 ? String(items[items.length - 1]._id) : null
+
+		return { items, nextCursor, hasMore }
+	}
+
+	/**
+	 * Counts documents grouped by a given field path.
+	 */
+	async countByField(
+		field: string,
+		find?: RootFilterQuery<Entity>,
+		options?: IDatabaseAggregateOptions
+	): Promise<Record<string, number>> {
+		const rows = await this.aggregate<
+			{ _id: string | number | null; count: number },
+			PipelineStage
+		>(
+			[
+				...(find ? [{ $match: find }] : []),
+				{ $group: { _id: `$${field}`, count: { $sum: 1 } } }
+			],
+			options
+		)
+		const result: Record<string, number> = {}
+		for (const row of rows) {
+			result[String(row._id)] = row.count
+		}
+		return result
+	}
+
+	/**
+	 * Executes multiple write operations in a single MongoDB round-trip.
+	 */
+	async bulkWrite(
+		operations: AnyBulkWriteOperation<any>[],
+		options?: IDatabaseBulkWriteOptions
+	): Promise<BulkWriteResult> {
+		return this._repository.bulkWrite(operations, {
+			ordered: options?.ordered ?? false,
+			session: options?.session
+		})
 	}
 
 	async model(): Promise<Model<Entity>> {

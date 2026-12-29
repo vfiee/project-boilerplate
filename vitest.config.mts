@@ -60,6 +60,7 @@ export default defineConfig({
 				"packages/common/src/utils/utils.ts",
 				"packages/contracts/src/**/*.ts",
 				"packages/database/src/decorators/database.decorator.ts",
+				"packages/database/src/plugins/slow-query.plugin.ts",
 				"packages/database/src/services/database.options.service.ts",
 				"packages/database/src/services/database.service.ts",
 				"packages/database/src/utils/database.utils.ts",

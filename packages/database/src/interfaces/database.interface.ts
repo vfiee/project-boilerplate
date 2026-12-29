@@ -14,6 +14,7 @@ export interface IDatabaseOptions {
 	join?: boolean | PopulateOptions | PopulateOptions[]
 	session?: ClientSession
 	withDeleted?: boolean
+	timeoutMs?: number
 }
 
 export interface IDatabaseExistsOptions extends IDatabaseOptions {
@@ -33,6 +34,23 @@ export interface IDatabaseFindAllPagingOptions {
 
 export interface IDatabaseFindAllOptions extends IDatabaseFindOneOptions {
 	paging?: IDatabaseFindAllPagingOptions
+}
+
+export interface IDatabaseCursorOptions extends IDatabaseOptions {
+	limit: number
+	cursor?: string
+	direction?: "asc" | "desc"
+}
+
+export interface IDatabaseCursorResult<T> {
+	items: T[]
+	nextCursor: string | null
+	hasMore: boolean
+}
+
+export interface IDatabaseBulkWriteOptions {
+	session?: ClientSession
+	ordered?: boolean
 }
 
 // Action
@@ -71,7 +89,7 @@ export type IDatabaseDeleteManyOptions = Pick<
 // Raw
 export type IDatabaseAggregateOptions = Pick<
 	IDatabaseOptions,
-	"session" | "withDeleted"
+	"session" | "withDeleted" | "timeoutMs"
 >
 export type IDatabaseFindAllAggregateOptions = Omit<
 	IDatabaseFindAllOptions,

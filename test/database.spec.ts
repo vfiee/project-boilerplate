@@ -2,14 +2,17 @@ import { ConfigService } from "@nestjs/config"
 import { describe, expect, it, vi } from "vitest"
 import {
 	DEFAULT_QUERY_TIMEOUT_MS,
+	DEFAULT_SLOW_QUERY_THRESHOLD_MS,
 	DatabaseEntity,
 	DatabaseHelperQueryContain,
 	DatabaseOptionService,
 	DatabaseProp,
+	DatabaseRepositoryBase,
 	DatabaseSchema,
 	DatabaseService,
 	InjectDatabaseConnection,
 	InjectDatabaseModel,
+	createSlowQueryPlugin,
 	escapeRegex,
 	getDuplicateKeyFields,
 	isDuplicateKeyError,
@@ -179,5 +182,136 @@ describe("packages/database (100% coverage)", () => {
 		expect(migOpts.autoCreate).toBe(false)
 		expect(migOpts.autoIndex).toBe(false)
 		expect(migOpts.maxPoolSize).toBe(20)
+	})
+
+	it("covers createSlowQueryPlugin (fast, slow callback, slow logger, aggregate)", () => {
+		expect(DEFAULT_SLOW_QUERY_THRESHOLD_MS).toBe(200)
+		const preHooks = new Map<string, (this: any) => void>()
+		const postHooks = new Map<string, (this: any) => void>()
+		const mockSchema = {
+			pre: (name: string, fn: (this: any) => void) => preHooks.set(name, fn),
+			post: (name: string, fn: (this: any) => void) => postHooks.set(name, fn)
+		}
+
+		const events: any[] = []
+		createSlowQueryPlugin({
+			thresholdMs: 50,
+			onSlowQuery: evt => events.push(evt)
+		})(mockSchema as any)
+
+		const ctxFast: any = { model: { collection: { name: "users" } } }
+		vi.spyOn(Date, "now").mockReturnValue(1000)
+		preHooks.get("find")!.call(ctxFast)
+		vi.spyOn(Date, "now").mockReturnValue(1020)
+		postHooks.get("find")!.call(ctxFast)
+		expect(events).toHaveLength(0)
+
+		const ctxSlow: any = { model: { collection: { name: "users" } } }
+		vi.spyOn(Date, "now").mockReturnValue(1000)
+		preHooks.get("findOne")!.call(ctxSlow)
+		vi.spyOn(Date, "now").mockReturnValue(1200)
+		postHooks.get("findOne")!.call(ctxSlow)
+		expect(events).toHaveLength(1)
+		expect(events[0]).toMatchObject({
+			operation: "findOne",
+			collection: "users",
+			durationMs: 200
+		})
+
+		const aggCtx: any = { _model: { collection: { name: "orders" } } }
+		vi.spyOn(Date, "now").mockReturnValue(1000)
+		preHooks.get("aggregate")!.call(aggCtx)
+		vi.spyOn(Date, "now").mockReturnValue(1500)
+		postHooks.get("aggregate")!.call(aggCtx)
+		expect(events).toHaveLength(2)
+
+		// No start timestamp branch
+		postHooks.get("find")!.call({})
+		postHooks.get("aggregate")!.call({})
+
+		// Default logger branch (no onSlowQuery) and no collection name
+		const warnPlugin = createSlowQueryPlugin()
+		const p2Pre = new Map<string, (this: any) => void>()
+		const p2Post = new Map<string, (this: any) => void>()
+		warnPlugin({
+			pre: (n: string, f: (this: any) => void) => p2Pre.set(n, f),
+			post: (n: string, f: (this: any) => void) => p2Post.set(n, f)
+		} as any)
+		const c2: any = {}
+		vi.spyOn(Date, "now").mockReturnValue(1000)
+		p2Pre.get("countDocuments")!.call(c2)
+		vi.spyOn(Date, "now").mockReturnValue(1300)
+		p2Post.get("countDocuments")!.call(c2)
+		vi.restoreAllMocks()
+	})
+
+	it("covers DatabaseRepositoryBase findAllCursor, aggregate, countByField, and bulkWrite", async () => {
+		const makeQuery = (result: any) => {
+			const q: any = {
+				select: vi.fn().mockReturnThis(),
+				populate: vi.fn().mockReturnThis(),
+				session: vi.fn().mockReturnThis(),
+				sort: vi.fn().mockReturnThis(),
+				limit: vi.fn().mockReturnThis(),
+				maxTimeMS: vi.fn().mockReturnThis(),
+				option: vi.fn().mockReturnThis(),
+				exec: vi.fn().mockResolvedValue(result)
+			}
+			return q
+		}
+
+		const qCursor1 = makeQuery([{ _id: "3" }, { _id: "2" }, { _id: "1" }])
+		const qCursor2 = makeQuery([{ _id: "1" }])
+		const qAgg: any = makeQuery([
+			{ _id: "ACTIVE", count: 5 },
+			{ _id: "INACTIVE", count: 2 }
+		])
+
+		const mockModel = {
+			find: vi.fn().mockReturnValueOnce(qCursor1).mockReturnValueOnce(qCursor2),
+			aggregate: vi.fn().mockReturnValue(qAgg),
+			bulkWrite: vi.fn().mockResolvedValue({ ok: 1, modifiedCount: 2 })
+		}
+
+		const repo = new DatabaseRepositoryBase<any, any>(mockModel as any, [
+			"roles"
+		])
+		const page1 = await repo.findAllCursor(
+			{ status: "ACTIVE" },
+			{
+				limit: 2,
+				cursor: "9",
+				direction: "asc",
+				select: "_id",
+				join: true,
+				session: {} as any,
+				timeoutMs: 3000
+			}
+		)
+		expect(page1).toEqual({
+			items: [{ _id: "3" }, { _id: "2" }],
+			nextCursor: "2",
+			hasMore: true
+		})
+
+		const page2 = await repo.findAllCursor(undefined, { limit: 2 })
+		expect(page2).toEqual({
+			items: [{ _id: "1" }],
+			nextCursor: null,
+			hasMore: false
+		})
+
+		const counts = await repo.countByField(
+			"status",
+			{ active: true },
+			{
+				session: {} as any,
+				timeoutMs: 2000
+			}
+		)
+		expect(counts).toEqual({ ACTIVE: 5, INACTIVE: 2 })
+
+		const bulk = await repo.bulkWrite([{ deleteOne: { filter: { _id: "1" } } }])
+		expect(bulk.modifiedCount).toBe(2)
 	})
 })
