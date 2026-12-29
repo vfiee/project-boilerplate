@@ -35,7 +35,6 @@ describe("Gateway E2E", () => {
 			.get("/health/ready")
 			.expect(200)
 		expect(res.body.status).toBe("ok")
-		expect(res.body.routes).toContain("/api/music/admin")
-		expect(res.body.routes).toContain("/api/music/app")
+		expect(res.body.routes).toContain("/api/music")
 	})
 })

@@ -1,4 +1,5 @@
 import { HttpStatus } from "@nestjs/common"
+import type { ZodType } from "zod"
 import { IFileRows } from "../../file/interfaces/file.interface"
 import { ENUM_HELPER_FILE_EXCEL_TYPE } from "../../helper/enums/helper.enum"
 import { IMessageOptionsProperties } from "../../message/interfaces/message.interface"
@@ -20,6 +21,7 @@ export interface IResponseMetadata {
 export interface IResponseOptions {
 	messageProperties?: IMessageOptionsProperties
 	cached?: IResponseCacheOptions | boolean
+	schema?: ZodType
 }
 
 export interface IResponseFileExcelOptions {

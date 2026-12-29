@@ -1,3 +1,4 @@
+import { ZodValidationPipe } from "@boilerplate/core"
 import { IStoragePresignPutResult, StorageService } from "@boilerplate/storage"
 import { Body, Controller, Get, Param, Post, Put, Req } from "@nestjs/common"
 import { ApiTags } from "@nestjs/swagger"
@@ -12,8 +13,11 @@ import {
 } from "../docs/user.app.doc"
 import {
 	MusicUserAvatarPresignRequestDto,
+	MusicUserAvatarPresignSchema,
 	MusicUserUpdatePreferencesRequestDto,
-	MusicUserUpdateProfileRequestDto
+	MusicUserUpdatePreferencesSchema,
+	MusicUserUpdateProfileRequestDto,
+	MusicUserUpdateProfileSchema
 } from "../dtos/request/user.request.dto"
 import {
 	MusicUserMeResponseDto,
@@ -63,7 +67,8 @@ export class MusicUserAppController {
 	@Put("/me")
 	async updateMe(
 		@Req() req: any,
-		@Body() body: MusicUserUpdateProfileRequestDto
+		@Body(new ZodValidationPipe(MusicUserUpdateProfileSchema))
+		body: MusicUserUpdateProfileRequestDto
 	): Promise<{ data: MusicUserMeResponseDto }> {
 		const user = await this.musicUserService.getOrCreateByUserId(
 			req.user.userId
@@ -79,7 +84,8 @@ export class MusicUserAppController {
 	@Post("/me/avatar/presign")
 	async avatarPresign(
 		@Req() req: any,
-		@Body() body: MusicUserAvatarPresignRequestDto
+		@Body(new ZodValidationPipe(MusicUserAvatarPresignSchema))
+		body: MusicUserAvatarPresignRequestDto
 	): Promise<{ data: IStoragePresignPutResult }> {
 		const ext = body.extension ? `.${body.extension.replace(/^\./, "")}` : ""
 		const key = `music/avatars/${req.user.userId}/${Date.now()}${ext}`
@@ -98,7 +104,8 @@ export class MusicUserAppController {
 	@Put("/me/preferences")
 	async updatePreferences(
 		@Req() req: any,
-		@Body() body: MusicUserUpdatePreferencesRequestDto
+		@Body(new ZodValidationPipe(MusicUserUpdatePreferencesSchema))
+		body: MusicUserUpdatePreferencesRequestDto
 	): Promise<{ data: MusicUserMeResponseDto }> {
 		const user = await this.musicUserService.getOrCreateByUserId(
 			req.user.userId

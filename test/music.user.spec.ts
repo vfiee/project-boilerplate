@@ -1,7 +1,12 @@
-import { NotFoundException } from "@nestjs/common"
+import { ZodValidationPipe } from "@boilerplate/core"
+import { BadRequestException, NotFoundException } from "@nestjs/common"
 import { describe, expect, it, vi } from "vitest"
 import { MusicUserAdminController } from "../apps/music-service/src/modules/user/controllers/user.admin.controller"
 import { MusicUserAppController } from "../apps/music-service/src/modules/user/controllers/user.app.controller"
+import {
+	MusicUserAvatarPresignSchema,
+	MusicUserListQuerySchema
+} from "../apps/music-service/src/modules/user/dtos/request/user.request.dto"
 import {
 	ENUM_MUSIC_AUDIO_QUALITY,
 	ENUM_MUSIC_USER_STATUS
@@ -213,5 +218,33 @@ describe("music-service user module (100% coverage)", () => {
 			ctrl.updatePreferences(req, { autoplay: false })
 		).resolves.toMatchObject({ data: { preferences: { autoplay: false } } })
 		await expect(ctrl.stats(req)).resolves.toEqual({ data: doc.stats })
+	})
+
+	it("covers ZodValidationPipe with explicit schema and global APP_PIPE metatype mode", () => {
+		const queryPipe = new ZodValidationPipe(MusicUserListQuerySchema)
+		expect(queryPipe.transform({ page: "2", perPage: "10" })).toEqual({
+			page: 2,
+			perPage: 10
+		})
+
+		const presignPipe = new ZodValidationPipe(MusicUserAvatarPresignSchema)
+		expect(() => presignPipe.transform({ contentType: "", size: 0 })).toThrow(
+			BadRequestException
+		)
+
+		// Global APP_PIPE mode: reads static schema from metatype
+		class SampleDto {
+			static readonly schema = MusicUserAvatarPresignSchema
+		}
+		const globalPipe = new ZodValidationPipe()
+		expect(
+			globalPipe.transform(
+				{ contentType: "image/png", size: 100 },
+				{ type: "body", metatype: SampleDto }
+			)
+		).toEqual({ contentType: "image/png", size: 100 })
+		expect(
+			globalPipe.transform({ raw: true }, { type: "body", metatype: Object })
+		).toEqual({ raw: true })
 	})
 })

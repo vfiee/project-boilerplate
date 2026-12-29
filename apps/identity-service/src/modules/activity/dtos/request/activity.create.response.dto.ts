@@ -1,13 +1,17 @@
 import { faker } from "@faker-js/faker"
 import { ApiProperty } from "@nestjs/swagger"
-import { IsNotEmpty, IsString } from "class-validator"
+import { z } from "zod"
+
+export const ActivityCreateResponseSchema = z.object({
+	description: z.string().min(1)
+})
 
 export class ActivityCreateResponse {
+	static readonly schema = ActivityCreateResponseSchema
+
 	@ApiProperty({
 		example: faker.string.uuid(),
 		required: true
 	})
-	@IsNotEmpty()
-	@IsString()
 	description: string
 }

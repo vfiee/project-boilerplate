@@ -95,7 +95,8 @@
 		"uuid": "^14.0.3",
 		"verify-apple-id-token": "^3.1.2",
 		"xlsx": "^0.18.5",
-		"yargs": "^17.7.2"
+		"yargs": "^17.7.2",
+		"zod": "^4.6.7"
 	},
 	"devDependencies": {
 		"@commitlint/cli": "^19.8.0",

@@ -1,15 +1,17 @@
 import { ApiProperty } from "@nestjs/swagger"
-import { IsNotEmpty, IsNumber, Max, Min } from "class-validator"
+import { z } from "zod"
+
+export const UserUpdatePasswordAttemptRequestSchema = z.object({
+	passwordAttempt: z.number().finite().min(0).max(3)
+})
 
 export class UserUpdatePasswordAttemptRequestDto {
+	static readonly schema = UserUpdatePasswordAttemptRequestSchema
+
 	@ApiProperty({
 		required: true,
 		minimum: 0,
 		maximum: 3
 	})
-	@IsNumber({ allowNaN: false, allowInfinity: false })
-	@IsNotEmpty()
-	@Min(0)
-	@Max(3)
 	passwordAttempt: number
 }

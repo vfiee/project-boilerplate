@@ -8,10 +8,6 @@ import {
 } from "@boilerplate/core"
 import { applyDecorators } from "@nestjs/common"
 import { MusicUserDocParamsId } from "../constants/user.doc.constant"
-import {
-	MusicUserAdminUpdateRequestDto,
-	MusicUserAdminUpdateStatusRequestDto
-} from "../dtos/request/user.request.dto"
 import { MusicUserAdminResponseDto } from "../dtos/response/user.response.dto"
 
 export function MusicUserAdminListDoc() {
@@ -41,8 +37,7 @@ export function MusicUserAdminUpdateDoc() {
 		DocAuth({ jwtAccessToken: true }),
 		DocRequest({
 			params: MusicUserDocParamsId,
-			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
-			dto: MusicUserAdminUpdateRequestDto
+			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON
 		}),
 		DocResponse<MusicUserAdminResponseDto>("user.update", {
 			dto: MusicUserAdminResponseDto
@@ -56,8 +51,7 @@ export function MusicUserAdminUpdateStatusDoc() {
 		DocAuth({ jwtAccessToken: true }),
 		DocRequest({
 			params: MusicUserDocParamsId,
-			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
-			dto: MusicUserAdminUpdateStatusRequestDto
+			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON
 		}),
 		DocResponse<MusicUserAdminResponseDto>("user.updateStatus", {
 			dto: MusicUserAdminResponseDto

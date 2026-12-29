@@ -1,15 +1,18 @@
 import { faker } from "@faker-js/faker"
 import { ApiProperty } from "@nestjs/swagger"
-import { IsNotEmpty, IsString, MaxLength } from "class-validator"
+import { z } from "zod"
+
+export const ApiKeyUpdateRequestSchema = z.object({
+	name: z.string().min(1).max(100)
+})
 
 export class ApiKeyUpdateRequestDto {
+	static readonly schema = ApiKeyUpdateRequestSchema
+
 	@ApiProperty({
 		description: "Api Key name",
 		example: faker.company.name(),
 		required: true
 	})
-	@IsNotEmpty()
-	@IsString()
-	@MaxLength(100)
 	name: string
 }

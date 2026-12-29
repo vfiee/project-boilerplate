@@ -1,15 +1,19 @@
 import { faker } from "@faker-js/faker"
 import { ApiProperty } from "@nestjs/swagger"
-import { IsEmail, IsNotEmpty, IsString } from "class-validator"
+import { z } from "zod"
+
+export const AuthLoginRequestSchema = z.object({
+	email: z.string().trim().email(),
+	password: z.string().min(1)
+})
 
 export class AuthLoginRequestDto {
+	static readonly schema = AuthLoginRequestSchema
+
 	@ApiProperty({
 		required: true,
 		example: faker.internet.email()
 	})
-	@IsString()
-	@IsNotEmpty()
-	@IsEmail()
 	email: string
 
 	@ApiProperty({
@@ -17,7 +21,5 @@ export class AuthLoginRequestDto {
 		required: true,
 		example: faker.string.alphanumeric(10)
 	})
-	@IsString()
-	@IsNotEmpty()
 	password: string
 }

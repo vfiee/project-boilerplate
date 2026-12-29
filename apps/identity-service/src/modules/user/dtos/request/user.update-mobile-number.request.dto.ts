@@ -1,22 +1,20 @@
 import { faker } from "@faker-js/faker"
 import { ApiProperty } from "@nestjs/swagger"
-import {
-	IsNotEmpty,
-	IsOptional,
-	IsString,
-	MaxLength,
-	MinLength
-} from "class-validator"
+import { z } from "zod"
+
+export const UserUpdateMobileNumberRequestSchema = z.object({
+	countryCode: z.string().max(10).optional(),
+	number: z.string().min(8).max(22)
+})
 
 export class UserUpdateMobileNumberRequestDto {
+	static readonly schema = UserUpdateMobileNumberRequestSchema
+
 	@ApiProperty({
 		example: "CN",
 		required: false,
 		maxLength: 10
 	})
-	@IsString()
-	@IsOptional()
-	@MaxLength(10)
 	countryCode?: string
 
 	@ApiProperty({
@@ -28,9 +26,5 @@ export class UserUpdateMobileNumberRequestDto {
 		maxLength: 20,
 		minLength: 8
 	})
-	@IsString()
-	@IsNotEmpty()
-	@MinLength(8)
-	@MaxLength(22)
 	number: string
 }

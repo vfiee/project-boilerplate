@@ -1,28 +1,27 @@
 import { ApiProperty, getSchemaPath } from "@nestjs/swagger"
 import { faker } from "@faker-js/faker"
+import { z } from "zod"
 import {
-	IsArray,
-	IsEnum,
-	IsNotEmpty,
-	IsOptional,
-	IsString,
-	MaxLength,
-	ValidateNested
-} from "class-validator"
-import { Type } from "class-transformer"
-import { RolePermissionDto } from "src/modules/role/dtos/role.permission.dto"
+	RolePermissionDto,
+	RolePermissionSchema
+} from "src/modules/role/dtos/role.permission.dto"
 import { ENUM_POLICY_ROLE_TYPE } from "src/modules/policy/enums/policy.enum"
 
+export const RoleUpdateRequestSchema = z.object({
+	description: z.string().max(500).optional(),
+	type: z.enum(ENUM_POLICY_ROLE_TYPE),
+	permissions: z.array(RolePermissionSchema)
+})
+
 export class RoleUpdateRequestDto {
+	static readonly schema = RoleUpdateRequestSchema
+
 	@ApiProperty({
 		description: "Description of role",
 		example: faker.lorem.sentence(),
 		required: false,
 		maxLength: 500
 	})
-	@IsString()
-	@IsOptional()
-	@MaxLength(500)
 	description?: string
 
 	@ApiProperty({
@@ -31,8 +30,6 @@ export class RoleUpdateRequestDto {
 		required: true,
 		enum: ENUM_POLICY_ROLE_TYPE
 	})
-	@IsEnum(ENUM_POLICY_ROLE_TYPE)
-	@IsNotEmpty()
 	type: ENUM_POLICY_ROLE_TYPE
 
 	@ApiProperty({
@@ -42,9 +39,5 @@ export class RoleUpdateRequestDto {
 		type: RolePermissionDto,
 		oneOf: [{ $ref: getSchemaPath(RolePermissionDto) }]
 	})
-	@Type(() => RolePermissionDto)
-	@IsNotEmpty()
-	@ValidateNested()
-	@IsArray()
 	permissions: RolePermissionDto[]
 }

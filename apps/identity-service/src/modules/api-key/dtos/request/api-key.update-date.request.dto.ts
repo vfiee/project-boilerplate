@@ -1,19 +1,25 @@
 import { faker } from "@faker-js/faker"
 import { ApiProperty } from "@nestjs/swagger"
-import { Type } from "class-transformer"
-import { IsNotEmpty } from "class-validator"
-import { DateGreaterThanEqual } from "@boilerplate/core"
-import { GreaterThanEqualOtherProperty } from "@boilerplate/core"
+import { z } from "zod"
+
+export const ApiKeyUpdateDateRequestSchema = z
+	.object({
+		startDate: z.coerce.date(),
+		endDate: z.coerce.date()
+	})
+	.refine(data => data.endDate >= data.startDate, {
+		path: ["endDate"],
+		message: "endDate must be greater than or equal to startDate"
+	})
 
 export class ApiKeyUpdateDateRequestDto {
+	static readonly schema = ApiKeyUpdateDateRequestSchema
+
 	@ApiProperty({
 		description: "Api Key start date",
 		example: faker.date.recent(),
 		required: false
 	})
-	@DateGreaterThanEqual(new Date())
-	@Type(() => Date)
-	@IsNotEmpty()
 	startDate: Date
 
 	@ApiProperty({
@@ -21,8 +27,5 @@ export class ApiKeyUpdateDateRequestDto {
 		example: faker.date.recent(),
 		required: false
 	})
-	@GreaterThanEqualOtherProperty("startDate")
-	@Type(() => Date)
-	@IsNotEmpty()
 	endDate: Date
 }

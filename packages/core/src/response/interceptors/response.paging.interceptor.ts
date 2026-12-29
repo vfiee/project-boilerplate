@@ -17,9 +17,11 @@ import { ENUM_MESSAGE_LANGUAGE } from "../../message/enums/message.enum"
 import { IMessageOptionsProperties } from "../../message/interfaces/message.interface"
 import { MessageService } from "../../message/services/message.service"
 import { IRequestApp } from "../../request/interfaces/request.interface"
+import type { ZodType } from "zod"
 import {
 	RESPONSE_MESSAGE_PATH_META_KEY,
-	RESPONSE_MESSAGE_PROPERTIES_META_KEY
+	RESPONSE_MESSAGE_PROPERTIES_META_KEY,
+	RESPONSE_ZOD_SCHEMA_META_KEY
 } from "../constants/response.constant"
 import {
 	ResponsePagingDto,
@@ -112,6 +114,14 @@ export class ResponsePagingInterceptor implements NestInterceptor<
 							...xPagination,
 							...responseData._pagination
 						}
+					}
+
+					const responseSchema = this.reflector.get<ZodType | undefined>(
+						RESPONSE_ZOD_SCHEMA_META_KEY,
+						context.getHandler()
+					)
+					if (responseSchema) {
+						data = data.map(item => responseSchema.parse(item))
 					}
 
 					const message: string = this.messageService.setMessage(messagePath, {

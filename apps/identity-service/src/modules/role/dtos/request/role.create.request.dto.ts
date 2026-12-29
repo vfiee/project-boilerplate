@@ -5,21 +5,26 @@ import {
 	OmitType,
 	PickType
 } from "@nestjs/swagger"
-import { IsString, IsNotEmpty, MaxLength, MinLength } from "class-validator"
-import { RoleUpdateRequestDto } from "src/modules/role/dtos/request/role.update.request.dto"
+import { z } from "zod"
+import {
+	RoleUpdateRequestDto,
+	RoleUpdateRequestSchema
+} from "src/modules/role/dtos/request/role.update.request.dto"
+
+export const RoleCreateRequestSchema = RoleUpdateRequestSchema.extend({
+	name: z.string().min(3).max(30)
+})
 
 export class RoleCreateRequestDto extends IntersectionType(
 	OmitType(RoleUpdateRequestDto, ["description"] as const),
 	PickType(RoleUpdateRequestDto, ["description"] as const)
 ) {
+	static readonly schema = RoleCreateRequestSchema
+
 	@ApiProperty({
 		description: "Name of role",
 		example: faker.person.jobTitle(),
 		required: true
 	})
-	@IsString()
-	@IsNotEmpty()
-	@MinLength(3)
-	@MaxLength(30)
 	name: string
 }

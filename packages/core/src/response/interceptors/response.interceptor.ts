@@ -17,9 +17,11 @@ import { ENUM_MESSAGE_LANGUAGE } from "../../message/enums/message.enum"
 import { IMessageOptionsProperties } from "../../message/interfaces/message.interface"
 import { MessageService } from "../../message/services/message.service"
 import { IRequestApp } from "../../request/interfaces/request.interface"
+import type { ZodType } from "zod"
 import {
 	RESPONSE_MESSAGE_PATH_META_KEY,
-	RESPONSE_MESSAGE_PROPERTIES_META_KEY
+	RESPONSE_MESSAGE_PROPERTIES_META_KEY,
+	RESPONSE_ZOD_SCHEMA_META_KEY
 } from "../constants/response.constant"
 import { ResponseDto, ResponseMetadataDto } from "../dtos/response.dto"
 import { IResponse } from "../interfaces/response.interface"
@@ -101,6 +103,14 @@ export class ResponseInterceptor implements NestInterceptor<
 							...metadata,
 							..._metadata
 						}
+					}
+
+					const responseSchema = this.reflector.get<ZodType | undefined>(
+						RESPONSE_ZOD_SCHEMA_META_KEY,
+						context.getHandler()
+					)
+					if (responseSchema && data !== undefined) {
+						data = responseSchema.parse(data) as Record<string, any>
 					}
 
 					const message: string = this.messageService.setMessage(messagePath, {

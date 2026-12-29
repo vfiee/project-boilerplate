@@ -1,5 +1,5 @@
 import { Controller, Get, Module, Req } from "@nestjs/common"
-import { Public, RequireAuth } from "../../common/auth/music-auth.decorator"
+import { Public } from "../../common/auth/music-auth.decorator"
 
 @Controller({
 	version: "1",
@@ -15,7 +15,7 @@ export class MusicAppOverviewController {
 		}
 	}
 
-	@RequireAuth()
+	// Protected automatically by global APP_GUARD (MusicAuthGuard)
 	@Get("me")
 	me(@Req() req: any) {
 		return {

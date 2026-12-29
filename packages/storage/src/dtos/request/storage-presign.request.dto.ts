@@ -1,15 +1,20 @@
 import { faker } from "@faker-js/faker"
 import { ApiProperty } from "@nestjs/swagger"
-import { IsInt, IsNotEmpty, IsString, Min } from "class-validator"
+import { z } from "zod"
+
+export const StoragePresignRequestSchema = z.object({
+	key: z.string().min(1),
+	size: z.coerce.number().int().min(1)
+})
 
 export class StoragePresignRequestDto {
+	static readonly schema = StoragePresignRequestSchema
+
 	@ApiProperty({
 		required: true,
 		example: faker.system.filePath(),
 		description: "Object key in storage"
 	})
-	@IsString()
-	@IsNotEmpty()
 	key: string
 
 	@ApiProperty({
@@ -17,8 +22,5 @@ export class StoragePresignRequestDto {
 		example: 1,
 		description: "Unit in bytes"
 	})
-	@Min(1)
-	@IsInt()
-	@IsNotEmpty()
 	size: number
 }

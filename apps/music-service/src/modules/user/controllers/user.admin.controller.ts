@@ -1,3 +1,4 @@
+import { ZodValidationPipe } from "@boilerplate/core"
 import { escapeRegex } from "@boilerplate/database"
 import {
 	Body,
@@ -21,8 +22,11 @@ import {
 } from "../docs/user.admin.doc"
 import {
 	MusicUserAdminUpdateRequestDto,
+	MusicUserAdminUpdateSchema,
 	MusicUserAdminUpdateStatusRequestDto,
-	MusicUserListQueryRequestDto
+	MusicUserAdminUpdateStatusSchema,
+	MusicUserListQueryRequestDto,
+	MusicUserListQuerySchema
 } from "../dtos/request/user.request.dto"
 import { MusicUserAdminResponseDto } from "../dtos/response/user.response.dto"
 import { MusicUserParsePipe } from "../pipes/user.parse.pipe"
@@ -40,7 +44,10 @@ export class MusicUserAdminController {
 
 	@MusicUserAdminListDoc()
 	@Get("/list")
-	async list(@Query() query: MusicUserListQueryRequestDto): Promise<{
+	async list(
+		@Query(new ZodValidationPipe(MusicUserListQuerySchema))
+		query: MusicUserListQueryRequestDto
+	): Promise<{
 		data: MusicUserAdminResponseDto[]
 		_pagination: { total: number; totalPage: number }
 	}> {
@@ -86,7 +93,8 @@ export class MusicUserAdminController {
 	@Put("/update/:userId")
 	async update(
 		@Param("userId", MusicUserParsePipe) user: MusicUserDoc,
-		@Body() body: MusicUserAdminUpdateRequestDto
+		@Body(new ZodValidationPipe(MusicUserAdminUpdateSchema))
+		body: MusicUserAdminUpdateRequestDto
 	): Promise<{ data: MusicUserAdminResponseDto }> {
 		const updated = await this.musicUserService.adminUpdate(user, body)
 		return {
@@ -98,7 +106,8 @@ export class MusicUserAdminController {
 	@Patch("/status/:userId")
 	async updateStatus(
 		@Param("userId", MusicUserParsePipe) user: MusicUserDoc,
-		@Body() body: MusicUserAdminUpdateStatusRequestDto
+		@Body(new ZodValidationPipe(MusicUserAdminUpdateStatusSchema))
+		body: MusicUserAdminUpdateStatusRequestDto
 	): Promise<{ data: MusicUserAdminResponseDto }> {
 		const updated = await this.musicUserService.updateStatus(user, body.status)
 		return {

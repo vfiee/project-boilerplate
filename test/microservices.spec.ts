@@ -403,8 +403,7 @@ describe("packages/common & microservices (100% coverage)", () => {
 		expect(GATEWAY_ROUTES.map(r => r.prefix)).toEqual([
 			"/api/identity",
 			"/api/audit",
-			"/api/music/admin",
-			"/api/music/app"
+			"/api/music"
 		])
 		expect(matchGatewayRoute("/api/audit/records")?.service).toBe(
 			SERVICE_NAMES.AUDIT
@@ -438,9 +437,10 @@ describe("packages/common & microservices (100% coverage)", () => {
 		expect(next1).toHaveBeenCalledWith()
 		expect(req1.headers[CONTEXT_HEADERS.INTERNAL_KEY]).toBe("gw-key")
 
+		// Gateway no longer guesses downstream auth; missing token passes through to downstream APP_GUARD
 		const next2 = vi.fn()
 		mw({ url: "/api/audit/records", headers: {} }, {}, next2)
-		expect(next2.mock.calls[0][0]).toBeInstanceOf(UnauthorizedException)
+		expect(next2).toHaveBeenCalledWith()
 
 		const next3 = vi.fn()
 		mw(
@@ -491,7 +491,7 @@ describe("packages/common & microservices (100% coverage)", () => {
 		)
 		expect(nextBad.mock.calls[0][0]).toBeInstanceOf(UnauthorizedException)
 
-		// Optional-auth route (/api/music/app): guest allowed, valid token verified, invalid/expired token -> 401
+		// Optional / public / protected routes: Gateway verifies ANY supplied Bearer token uniformly
 		vi.stubEnv("INTERNAL_API_KEY", "gw-key")
 		const reqAppGuest = {
 			url: "/api/music/app/v1/home",
@@ -521,19 +521,9 @@ describe("packages/common & microservices (100% coverage)", () => {
 			UnauthorizedException
 		)
 
-		const reqMusicAdmin = {
-			url: "/api/music/admin/v1/overview",
-			headers: {} as Record<string, string>
-		}
-		const nextMusicAdmin = vi.fn()
-		mwVerified(reqMusicAdmin, {}, nextMusicAdmin)
-		expect(nextMusicAdmin.mock.calls[0][0]).toBeInstanceOf(
-			UnauthorizedException
-		)
-
 		const gwHealth = new GatewayHealthController()
 		expect(gwHealth.live().status).toBe("ok")
-		expect(gwHealth.ready().routes).toHaveLength(4)
+		expect(gwHealth.ready().routes).toHaveLength(3)
 
 		const auditSvc = new AuditService(2)
 		const auditCtrl = new AuditController(auditSvc)
@@ -561,9 +551,9 @@ describe("packages/common & microservices (100% coverage)", () => {
 		expect(auditCtrl.records()).toHaveLength(2)
 		expect(new AuditService().list()).toEqual([])
 
-		// MusicAuthGuard & dual-end controllers (100% branch coverage)
+		// MusicAuthGuard (global default-deny + @Public / @OptionalAuth / @RequireAdmin)
 		const guardPublic = new MusicAuthGuard({
-			getAllAndOverride: (key: string) => key === "music:isPublic"
+			getAllAndOverride: (key: string) => key === "auth:isPublic"
 		} as any)
 		expect(
 			guardPublic.canActivate({
@@ -572,6 +562,28 @@ describe("packages/common & microservices (100% coverage)", () => {
 				switchToHttp: () => ({ getRequest: () => ({ headers: {} }) })
 			} as any)
 		).toBe(true)
+
+		const guardOptional = new MusicAuthGuard({
+			getAllAndOverride: (key: string) => key === "auth:isOptional"
+		} as any)
+		expect(
+			guardOptional.canActivate({
+				getHandler: () => ({}),
+				getClass: () => ({}),
+				switchToHttp: () => ({ getRequest: () => ({ headers: {} }) })
+			} as any)
+		).toBe(true)
+
+		const guardDefaultDeny = new MusicAuthGuard({
+			getAllAndOverride: () => undefined
+		} as any)
+		expect(() =>
+			guardDefaultDeny.canActivate({
+				getHandler: () => ({}),
+				getClass: () => ({}),
+				switchToHttp: () => ({ getRequest: () => ({ headers: {} }) })
+			} as any)
+		).toThrow(UnauthorizedException)
 
 		const guardAdmin = new MusicAuthGuard({
 			getAllAndOverride: () => true

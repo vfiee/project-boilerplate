@@ -1,31 +1,7 @@
-import {
-	DynamicModule,
-	HttpStatus,
-	Module,
-	ValidationPipe
-} from "@nestjs/common"
+import { DynamicModule, Module } from "@nestjs/common"
 import { APP_INTERCEPTOR, APP_PIPE } from "@nestjs/core"
-import { ValidationError } from "class-validator"
-import { RequestValidationException } from "./exceptions/request.validation.exception"
+import { ZodValidationPipe } from "../http/zod-validation.pipe"
 import { RequestTimeoutInterceptor } from "./interceptors/request.timeout.interceptor"
-import { IsCustomEmailConstraint } from "./validations/request.custom-email.validation"
-import {
-	DateGreaterThanConstraint,
-	DateGreaterThanEqualConstraint
-} from "./validations/request.date-greater-than.validation"
-import {
-	DateLessThanConstraint,
-	DateLessThanEqualConstraint
-} from "./validations/request.date-less-than.validation"
-import {
-	GreaterThanEqualOtherPropertyConstraint,
-	GreaterThanOtherPropertyConstraint
-} from "./validations/request.greater-than-other-property.validation"
-import { IsPasswordConstraint } from "./validations/request.is-password.validation"
-import {
-	LessThanEqualOtherPropertyConstraint,
-	LessThanOtherPropertyConstraint
-} from "./validations/request.less-than-other-property.validation"
 
 @Module({})
 export class RequestModule {
@@ -40,25 +16,8 @@ export class RequestModule {
 				},
 				{
 					provide: APP_PIPE,
-					useFactory: () =>
-						new ValidationPipe({
-							transform: true,
-							forbidUnknownValues: true,
-							errorHttpStatusCode: HttpStatus.UNPROCESSABLE_ENTITY,
-							exceptionFactory: async (errors: ValidationError[]) =>
-								new RequestValidationException(errors)
-						})
-				},
-				DateGreaterThanEqualConstraint,
-				DateGreaterThanConstraint,
-				DateLessThanEqualConstraint,
-				DateLessThanConstraint,
-				GreaterThanEqualOtherPropertyConstraint,
-				GreaterThanOtherPropertyConstraint,
-				IsPasswordConstraint,
-				IsCustomEmailConstraint,
-				LessThanEqualOtherPropertyConstraint,
-				LessThanOtherPropertyConstraint
+					useFactory: () => new ZodValidationPipe()
+				}
 			],
 			imports: []
 		}

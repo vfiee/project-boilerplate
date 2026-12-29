@@ -4,7 +4,8 @@ import { ENUM_HELPER_FILE_EXCEL_TYPE } from "../../helper/enums/helper.enum"
 import {
 	RESPONSE_FILE_EXCEL_TYPE_META_KEY,
 	RESPONSE_MESSAGE_PATH_META_KEY,
-	RESPONSE_MESSAGE_PROPERTIES_META_KEY
+	RESPONSE_MESSAGE_PROPERTIES_META_KEY,
+	RESPONSE_ZOD_SCHEMA_META_KEY
 } from "../constants/response.constant"
 import { ResponseFileExcelInterceptor } from "../interceptors/response.file.interceptor"
 import { ResponseInterceptor } from "../interceptors/response.interceptor"
@@ -24,7 +25,10 @@ export function Response(
 		SetMetadata(
 			RESPONSE_MESSAGE_PROPERTIES_META_KEY,
 			options?.messageProperties
-		)
+		),
+		...(options?.schema
+			? [SetMetadata(RESPONSE_ZOD_SCHEMA_META_KEY, options.schema)]
+			: [])
 	]
 
 	if (options?.cached) {
@@ -54,7 +58,10 @@ export function ResponsePaging(
 		SetMetadata(
 			RESPONSE_MESSAGE_PROPERTIES_META_KEY,
 			options?.messageProperties
-		)
+		),
+		...(options?.schema
+			? [SetMetadata(RESPONSE_ZOD_SCHEMA_META_KEY, options.schema)]
+			: [])
 	]
 
 	if (options?.cached) {

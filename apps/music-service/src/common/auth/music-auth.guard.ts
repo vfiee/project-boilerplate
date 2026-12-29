@@ -1,50 +1,56 @@
 import { CONTEXT_HEADERS } from "@boilerplate/contracts"
 import {
+	IS_OPTIONAL_AUTH_KEY,
+	IS_PUBLIC_KEY,
+	REQUIRE_ADMIN_KEY
+} from "@boilerplate/core"
+import {
 	CanActivate,
 	ExecutionContext,
 	Injectable,
 	UnauthorizedException
 } from "@nestjs/common"
 import { Reflector } from "@nestjs/core"
-import {
-	MUSIC_IS_PUBLIC_KEY,
-	MUSIC_REQUIRE_ADMIN_KEY
-} from "./music-auth.decorator"
 
 @Injectable()
 export class MusicAuthGuard implements CanActivate {
 	constructor(private readonly reflector: Reflector) {}
 
 	canActivate(context: ExecutionContext): boolean {
+		const targets = [context.getHandler(), context.getClass()]
 		const requireAdmin = this.reflector.getAllAndOverride<boolean>(
-			MUSIC_REQUIRE_ADMIN_KEY,
-			[context.getHandler(), context.getClass()]
+			REQUIRE_ADMIN_KEY,
+			targets
 		)
 		const isPublic = this.reflector.getAllAndOverride<boolean>(
-			MUSIC_IS_PUBLIC_KEY,
-			[context.getHandler(), context.getClass()]
+			IS_PUBLIC_KEY,
+			targets
 		)
-
-		// Defense in depth: admin endpoints can never be bypassed by @Public()
-		if (isPublic && !requireAdmin) {
-			return true
-		}
+		const isOptional = this.reflector.getAllAndOverride<boolean>(
+			IS_OPTIONAL_AUTH_KEY,
+			targets
+		)
 
 		const req = context.switchToHttp().getRequest()
 		const rawUserId = req?.headers?.[CONTEXT_HEADERS.USER_ID]
 		const userId = typeof rawUserId === "string" ? rawUserId.trim() : ""
 
-		if (!userId) {
-			throw new UnauthorizedException("未登录或登录已过期")
+		if (userId) {
+			req.user = {
+				userId,
+				roles: String(req?.headers?.[CONTEXT_HEADERS.USER_ROLES] || "")
+					.split(",")
+					.map(r => r.trim())
+					.filter(Boolean)
+			}
+			return true
 		}
 
-		req.user = {
-			userId,
-			roles: String(req?.headers?.[CONTEXT_HEADERS.USER_ROLES] || "")
-				.split(",")
-				.map(r => r.trim())
-				.filter(Boolean)
+		// Defense in depth: admin endpoints can never be bypassed by @Public() / @OptionalAuth()
+		if ((isPublic || isOptional) && !requireAdmin) {
+			return true
 		}
-		return true
+
+		throw new UnauthorizedException("未登录或登录已过期")
 	}
 }

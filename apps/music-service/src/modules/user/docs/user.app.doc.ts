@@ -9,11 +9,6 @@ import { StoragePresignResponseDto } from "@boilerplate/storage"
 import { applyDecorators } from "@nestjs/common"
 import { MusicUserDocParamsId } from "../constants/user.doc.constant"
 import {
-	MusicUserAvatarPresignRequestDto,
-	MusicUserUpdatePreferencesRequestDto,
-	MusicUserUpdateProfileRequestDto
-} from "../dtos/request/user.request.dto"
-import {
 	MusicUserMeResponseDto,
 	MusicUserPublicProfileResponseDto,
 	MusicUserStatsResponseDto
@@ -44,8 +39,7 @@ export function MusicUserAppUpdateMeDoc() {
 		Doc({ summary: "更新当前用户资料" }),
 		DocAuth({ jwtAccessToken: true }),
 		DocRequest({
-			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
-			dto: MusicUserUpdateProfileRequestDto
+			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON
 		}),
 		DocResponse<MusicUserMeResponseDto>("user.update", {
 			dto: MusicUserMeResponseDto
@@ -58,8 +52,7 @@ export function MusicUserAppAvatarPresignDoc() {
 		Doc({ summary: "获取头像上传预签名地址" }),
 		DocAuth({ jwtAccessToken: true }),
 		DocRequest({
-			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
-			dto: MusicUserAvatarPresignRequestDto
+			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON
 		}),
 		DocResponse<StoragePresignResponseDto>("user.avatarPresign", {
 			dto: StoragePresignResponseDto
@@ -72,8 +65,7 @@ export function MusicUserAppUpdatePreferencesDoc() {
 		Doc({ summary: "更新当前用户音乐偏好" }),
 		DocAuth({ jwtAccessToken: true }),
 		DocRequest({
-			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
-			dto: MusicUserUpdatePreferencesRequestDto
+			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON
 		}),
 		DocResponse<MusicUserMeResponseDto>("user.updatePreferences", {
 			dto: MusicUserMeResponseDto

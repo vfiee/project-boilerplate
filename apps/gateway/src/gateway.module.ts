@@ -25,7 +25,6 @@ export interface IGatewayRouteRule {
 	service: string
 	targetEnv: string
 	defaultTarget: string
-	authRequired: boolean
 }
 
 export const DEFAULT_PROXY_TIMEOUT_MS = 10_000
@@ -56,29 +55,19 @@ export const GATEWAY_ROUTES: IGatewayRouteRule[] = [
 		prefix: "/api/identity",
 		service: SERVICE_NAMES.IDENTITY,
 		targetEnv: "IDENTITY_SERVICE_URL",
-		defaultTarget: "http://127.0.0.1:7003",
-		authRequired: false
+		defaultTarget: "http://127.0.0.1:7003"
 	},
 	{
 		prefix: "/api/audit",
 		service: SERVICE_NAMES.AUDIT,
 		targetEnv: "AUDIT_SERVICE_URL",
-		defaultTarget: "http://127.0.0.1:7004",
-		authRequired: true
+		defaultTarget: "http://127.0.0.1:7004"
 	},
 	{
-		prefix: "/api/music/admin",
+		prefix: "/api/music",
 		service: SERVICE_NAMES.MUSIC,
 		targetEnv: "MUSIC_SERVICE_URL",
-		defaultTarget: "http://127.0.0.1:7005",
-		authRequired: true
-	},
-	{
-		prefix: "/api/music/app",
-		service: SERVICE_NAMES.MUSIC,
-		targetEnv: "MUSIC_SERVICE_URL",
-		defaultTarget: "http://127.0.0.1:7005",
-		authRequired: false
+		defaultTarget: "http://127.0.0.1:7005"
 	}
 ]
 
@@ -180,20 +169,7 @@ export function createGatewayAuthMiddleware(verifier?: GatewayJwtVerifier) {
 		const authHeader: string = req.headers?.authorization || ""
 		const hasBearer = authHeader.startsWith("Bearer ") && authHeader.length > 7
 
-		if (!route.authRequired && !hasBearer) {
-			if (process.env.INTERNAL_API_KEY) {
-				req.headers[CONTEXT_HEADERS.INTERNAL_KEY] = process.env.INTERNAL_API_KEY
-			}
-			return next()
-		}
-
-		if (!hasBearer) {
-			return next(
-				new UnauthorizedException(translateCommon("missingBearerToken", lang))
-			)
-		}
-
-		if (verifier) {
+		if (hasBearer && verifier) {
 			try {
 				const token = authHeader.slice(7).trim()
 				const identity = verifier(token)
