@@ -8,7 +8,7 @@ import {
 	IDatabaseGetTotalOptions,
 	IDatabaseSaveOptions,
 	IDatabaseUpdateManyOptions
-} from "src/common/database/interfaces/database.interface"
+} from "@boilerplate/database"
 import { ResetPasswordCreateRequestDto } from "src/modules/reset-password/dtos/request/reset-password.create.request.dto"
 import { IResetPasswordRequest } from "src/modules/reset-password/interfaces/reset-password.interface"
 import {

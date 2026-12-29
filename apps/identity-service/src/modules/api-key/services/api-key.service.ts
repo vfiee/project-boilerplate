@@ -9,7 +9,7 @@ import {
 	IDatabaseGetTotalOptions,
 	IDatabaseSaveOptions,
 	IDatabaseUpdateManyOptions
-} from "src/common/database/interfaces/database.interface"
+} from "@boilerplate/database"
 import { HelperDateService } from "src/common/helper/services/helper.date.service"
 import { HelperHashService } from "src/common/helper/services/helper.hash.service"
 import { HelperStringService } from "src/common/helper/services/helper.string.service"

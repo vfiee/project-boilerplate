@@ -5,12 +5,9 @@ import { Module } from "@nestjs/common"
 import { ConfigModule, ConfigService } from "@nestjs/config"
 import { MongooseModule } from "@nestjs/mongoose"
 import { LoggerModule as PinoLoggerModule } from "nestjs-pino"
-import { DATABASE_CONNECTION_NAME } from "src/common/database/constants/database.constant"
-import {
-	DatabaseModule,
-	DatabaseOptionModule
-} from "src/common/database/database.module"
-import { DatabaseOptionService } from "src/common/database/services/database.options.service"
+import { DATABASE_CONNECTION_NAME } from "@boilerplate/database"
+import { DatabaseModule, DatabaseOptionModule } from "@boilerplate/database"
+import { DatabaseOptionService } from "@boilerplate/database"
 import { FileModule } from "src/common/file/file.module"
 import { HelperModule } from "src/common/helper/helper.module"
 import { LoggerOptionModule } from "src/common/logger/logger.option.module"

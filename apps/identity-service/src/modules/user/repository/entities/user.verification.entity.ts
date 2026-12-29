@@ -2,8 +2,8 @@ import {
 	DatabaseEntity,
 	DatabaseProp,
 	DatabaseSchema
-} from "src/common/database/decorators/database.decorator"
-import { IDatabaseDocument } from "src/common/database/interfaces/database.interface"
+} from "@boilerplate/database"
+import { IDatabaseDocument } from "@boilerplate/database"
 
 @DatabaseEntity({
 	_id: false,

@@ -42,7 +42,7 @@ import { ResetPasswordResetRequestDto } from "src/modules/reset-password/dtos/re
 import { AuthService } from "src/modules/auth/services/auth.service"
 import { IAuthPassword } from "src/modules/auth/interfaces/auth.interface"
 import { ResetPasswordVerifyRequestDto } from "src/modules/reset-password/dtos/request/reset-password.verify.request.dto"
-import { DatabaseService } from "src/common/database/services/database.service"
+import { DatabaseService } from "@boilerplate/database"
 
 @ApiTags("modules.public.resetPassword")
 @Controller({

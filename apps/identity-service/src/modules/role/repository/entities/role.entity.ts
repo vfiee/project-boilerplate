@@ -1,10 +1,10 @@
-import { DatabaseEntityBase } from "src/common/database/bases/database.entity"
+import { DatabaseEntityBase } from "@boilerplate/database"
 import {
 	DatabaseEntity,
 	DatabaseProp,
 	DatabaseSchema
-} from "src/common/database/decorators/database.decorator"
-import { IDatabaseDocument } from "src/common/database/interfaces/database.interface"
+} from "@boilerplate/database"
+import { IDatabaseDocument } from "@boilerplate/database"
 import { ENUM_POLICY_ROLE_TYPE } from "src/modules/policy/enums/policy.enum"
 import {
 	RolePermissionEntity,

@@ -1,7 +1,7 @@
 import { Inject, Injectable, mixin, Type } from "@nestjs/common"
 import { PipeTransform, Scope } from "@nestjs/common"
 import { REQUEST } from "@nestjs/core"
-import { DatabaseService } from "src/common/database/services/database.service"
+import { DatabaseService } from "@boilerplate/database"
 import { IPaginationFilterOptions } from "src/common/pagination/interfaces/pagination.interface"
 import { IRequestApp } from "src/common/request/interfaces/request.interface"
 

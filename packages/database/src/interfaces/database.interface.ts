@@ -1,5 +1,6 @@
 import { ClientSession, HydratedDocument, PopulateOptions } from "mongoose"
-import { IPaginationOrder } from "src/common/pagination/interfaces/pagination.interface"
+
+export type IPaginationOrder = Record<string, "asc" | "desc">
 
 export interface IDatabaseQueryContainOptions {
 	fullWord: boolean

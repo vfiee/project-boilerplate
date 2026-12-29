@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { DatabaseHelperQueryContain } from "src/common/database/decorators/database.decorator"
+import { DatabaseHelperQueryContain } from "@boilerplate/database"
 import {
 	PAGINATION_DEFAULT_AVAILABLE_ORDER_BY,
 	PAGINATION_DEFAULT_MAX_PAGE,

@@ -7,7 +7,7 @@ import {
 	RootFilterQuery,
 	UpdateQuery
 } from "mongoose"
-import { DatabaseEntityBase } from "src/common/database/bases/database.entity"
+import { DatabaseEntityBase } from "./database.entity"
 import {
 	IDatabaseAggregateOptions,
 	IDatabaseCreateManyOptions,
@@ -25,8 +25,7 @@ import {
 	IDatabaseUpdateManyOptions,
 	IDatabaseUpdateOptions,
 	IDatabaseUpsertOptions
-} from "src/common/database/interfaces/database.interface"
-import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from "src/common/pagination/enums/pagination.enum"
+} from "../interfaces/database.interface"
 
 export class DatabaseRepositoryBase<
 	Entity extends DatabaseEntityBase,
@@ -838,10 +837,7 @@ export class DatabaseRepositoryBase<
 				$sort: keysOrder.reduce(
 					(a, b) => ({
 						...a,
-						[b]:
-							options.order![b] === ENUM_PAGINATION_ORDER_DIRECTION_TYPE.ASC
-								? 1
-								: -1
+						[b]: options.order![b] === "asc" ? 1 : -1
 					}),
 					{}
 				)

@@ -41,7 +41,7 @@ import { ApiTags } from "@nestjs/swagger"
 import { Queue } from "bullmq"
 import { ClientSession } from "mongoose"
 import { ENUM_APP_STATUS_CODE_ERROR } from "src/app/enums/app.status-code.enum"
-import { DatabaseService } from "src/common/database/services/database.service"
+import { DatabaseService } from "@boilerplate/database"
 import { Response } from "src/common/response/decorators/response.decorator"
 import {
 	AuthJwtPayload,

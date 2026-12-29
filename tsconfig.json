@@ -26,6 +26,8 @@
 			"@boilerplate/common/*": ["packages/common/src/*"],
 			"@boilerplate/contracts": ["packages/contracts/src/index.ts"],
 			"@boilerplate/contracts/*": ["packages/contracts/src/*"],
+			"@boilerplate/database": ["packages/database/src/index.ts"],
+			"@boilerplate/database/*": ["packages/database/src/*"],
 			"src/*": ["apps/identity-service/src/*"],
 			"@app/*": ["apps/identity-service/src/*"],
 			"@common/*": ["apps/identity-service/src/common/*"],

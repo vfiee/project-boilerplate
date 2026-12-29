@@ -6,7 +6,7 @@ import {
 	IDatabaseGetTotalOptions,
 	IDatabaseOptions,
 	IDatabaseUpdateManyOptions
-} from "src/common/database/interfaces/database.interface"
+} from "@boilerplate/database"
 import { SessionCreateRequestDto } from "src/modules/session/dtos/request/session.create.request.dto"
 import { SessionListResponseDto } from "src/modules/session/dtos/response/session.list.response.dto"
 import {

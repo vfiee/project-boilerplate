@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import { plainToInstance } from "class-transformer"
 import { Document, PipelineStage, Types } from "mongoose"
-import { DatabaseHelperQueryContain } from "src/common/database/decorators/database.decorator"
+import { DatabaseHelperQueryContain } from "@boilerplate/database"
 import {
 	IDatabaseAggregateOptions,
 	IDatabaseCreateOptions,
@@ -16,7 +16,7 @@ import {
 	IDatabaseSaveOptions,
 	IDatabaseSoftDeleteOptions,
 	IDatabaseUpdateOptions
-} from "src/common/database/interfaces/database.interface"
+} from "@boilerplate/database"
 import { HelperDateService } from "src/common/helper/services/helper.date.service"
 import { HelperStringService } from "src/common/helper/services/helper.string.service"
 import { AuthSignUpRequestDto } from "src/modules/auth/dtos/request/auth.sign-up.request.dto"

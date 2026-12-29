@@ -2,7 +2,7 @@ import {
 	DatabaseEntity,
 	DatabaseProp,
 	DatabaseSchema
-} from "src/common/database/decorators/database.decorator"
+} from "@boilerplate/database"
 import {
 	ENUM_POLICY_ACTION,
 	ENUM_POLICY_SUBJECT

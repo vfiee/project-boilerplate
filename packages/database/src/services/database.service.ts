@@ -3,8 +3,8 @@ import { ClientSession, Connection } from "mongoose"
 import {
 	DatabaseHelperQueryContain,
 	InjectDatabaseConnection
-} from "src/common/database/decorators/database.decorator"
-import { IDatabaseService } from "src/common/database/interfaces/database.service.interface"
+} from "../decorators/database.decorator"
+import { IDatabaseService } from "../interfaces/database.service.interface"
 
 @Injectable()
 export class DatabaseService implements IDatabaseService {

@@ -1,5 +1,5 @@
 import { applyDecorators, HttpStatus } from "@nestjs/common"
-import { DatabaseIdResponseDto } from "src/common/database/dtos/response/database.id.response.dto"
+import { DatabaseIdResponseDto } from "@boilerplate/database"
 import {
 	Doc,
 	DocAuth,

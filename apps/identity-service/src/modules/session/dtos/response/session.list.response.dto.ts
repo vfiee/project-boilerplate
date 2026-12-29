@@ -1,6 +1,6 @@
 import { faker } from "@faker-js/faker"
 import { ApiProperty } from "@nestjs/swagger"
-import { DatabaseDto } from "src/common/database/dtos/database.dto"
+import { DatabaseDto } from "@boilerplate/database"
 import { ENUM_SESSION_STATUS } from "src/modules/session/enums/session.enum"
 
 export class SessionListResponseDto extends DatabaseDto {

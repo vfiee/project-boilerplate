@@ -4,7 +4,7 @@ import {
 	IDatabaseFindAllOptions,
 	IDatabaseGetTotalOptions,
 	IDatabaseOptions
-} from "src/common/database/interfaces/database.interface"
+} from "@boilerplate/database"
 import { ActivityCreateByAdminResponse } from "src/modules/activity/dtos/request/activity.create-by-admin.response.dto"
 import { ActivityCreateResponse } from "src/modules/activity/dtos/request/activity.create.response.dto"
 import { ActivityListResponseDto } from "src/modules/activity/dtos/response/activity.list.response.dto"

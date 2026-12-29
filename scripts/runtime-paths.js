@@ -7,6 +7,7 @@ const aliases = {
 	"package.json": path.join(root, "..", "package.json"),
 	"@boilerplate/common": path.join(root, "packages/common/src"),
 	"@boilerplate/contracts": path.join(root, "packages/contracts/src"),
+	"@boilerplate/database": path.join(root, "packages/database/src"),
 	"@app/": path.join(root, "apps/identity-service/src") + path.sep,
 	"src/": path.join(root, "apps/identity-service/src") + path.sep
 }

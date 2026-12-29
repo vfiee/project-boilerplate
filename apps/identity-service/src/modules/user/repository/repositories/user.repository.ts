@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import { Model, PopulateOptions } from "mongoose"
-import { DatabaseRepositoryBase } from "src/common/database/bases/database.repository"
-import { InjectDatabaseModel } from "src/common/database/decorators/database.decorator"
+import { DatabaseRepositoryBase } from "@boilerplate/database"
+import { InjectDatabaseModel } from "@boilerplate/database"
 import { RoleEntity } from "src/modules/role/repository/entities/role.entity"
 import {
 	UserDoc,

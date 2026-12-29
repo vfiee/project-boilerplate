@@ -3,7 +3,7 @@ import {
 	DatabaseEntity,
 	DatabaseProp,
 	DatabaseSchema
-} from "src/common/database/decorators/database.decorator"
+} from "@boilerplate/database"
 
 @DatabaseEntity({ timestamps: false, _id: false })
 export class StorageFileEntity {

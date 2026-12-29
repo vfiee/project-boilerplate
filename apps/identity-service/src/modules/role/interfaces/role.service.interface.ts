@@ -8,7 +8,7 @@ import {
 	IDatabaseGetTotalOptions,
 	IDatabaseOptions,
 	IDatabaseSaveOptions
-} from "src/common/database/interfaces/database.interface"
+} from "@boilerplate/database"
 import { ENUM_POLICY_ROLE_TYPE } from "src/modules/policy/enums/policy.enum"
 import { RoleCreateRequestDto } from "src/modules/role/dtos/request/role.create.request.dto"
 import { RoleUpdateRequestDto } from "src/modules/role/dtos/request/role.update.request.dto"

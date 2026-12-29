@@ -12,7 +12,7 @@ import {
 	IDatabaseOptions,
 	IDatabaseSaveOptions,
 	IDatabaseUpdateOptions
-} from "src/common/database/interfaces/database.interface"
+} from "@boilerplate/database"
 import { AuthSignUpRequestDto } from "src/modules/auth/dtos/request/auth.sign-up.request.dto"
 import { IAuthPassword } from "src/modules/auth/interfaces/auth.interface"
 import { StorageFileDto } from "src/modules/user/dtos/storage/storage-file.dto"

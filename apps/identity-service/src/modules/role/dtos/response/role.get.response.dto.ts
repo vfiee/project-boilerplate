@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker"
 import { ApiProperty, getSchemaPath } from "@nestjs/swagger"
 import { Type } from "class-transformer"
-import { DatabaseDto } from "src/common/database/dtos/database.dto"
+import { DatabaseDto } from "@boilerplate/database"
 import { ENUM_POLICY_ROLE_TYPE } from "src/modules/policy/enums/policy.enum"
 import { RolePermissionDto } from "src/modules/role/dtos/role.permission.dto"
 

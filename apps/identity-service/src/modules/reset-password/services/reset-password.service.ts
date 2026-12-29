@@ -8,7 +8,7 @@ import {
 	IDatabaseGetTotalOptions,
 	IDatabaseSaveOptions,
 	IDatabaseUpdateManyOptions
-} from "src/common/database/interfaces/database.interface"
+} from "@boilerplate/database"
 import { HelperDateService } from "src/common/helper/services/helper.date.service"
 import { ConfigService } from "@nestjs/config"
 import { HelperNumberService } from "src/common/helper/services/helper.number.service"

@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker"
 import { ApiHideProperty, ApiProperty, getSchemaPath } from "@nestjs/swagger"
 import { Exclude, Type } from "class-transformer"
-import { DatabaseDto } from "src/common/database/dtos/database.dto"
+import { DatabaseDto } from "@boilerplate/database"
 import { StorageFileResponseDto } from "src/modules/user/dtos/storage/storage-file.response.dto"
 import { UserUpdateMobileNumberRequestDto } from "src/modules/user/dtos/request/user.update-mobile-number.request.dto"
 import { UserVerificationResponseDto } from "src/modules/user/dtos/response/user.verification.response.dto"

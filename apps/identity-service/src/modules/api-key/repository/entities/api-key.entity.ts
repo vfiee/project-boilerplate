@@ -2,10 +2,10 @@ import {
 	DatabaseEntity,
 	DatabaseProp,
 	DatabaseSchema
-} from "src/common/database/decorators/database.decorator"
+} from "@boilerplate/database"
 import { ENUM_API_KEY_TYPE } from "src/modules/api-key/enums/api-key.enum"
-import { IDatabaseDocument } from "src/common/database/interfaces/database.interface"
-import { DatabaseEntityBase } from "src/common/database/bases/database.entity"
+import { IDatabaseDocument } from "@boilerplate/database"
+import { DatabaseEntityBase } from "@boilerplate/database"
 
 export const ApiKeyTableName = "ApiKeys"
 

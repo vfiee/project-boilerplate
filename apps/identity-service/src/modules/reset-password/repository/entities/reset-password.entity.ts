@@ -1,9 +1,9 @@
 import { Prop, SchemaFactory } from "@nestjs/mongoose"
-import { DatabaseEntity } from "src/common/database/decorators/database.decorator"
+import { DatabaseEntity } from "@boilerplate/database"
 import { UserEntity } from "src/modules/user/repository/entities/user.entity"
-import { DatabaseEntityBase } from "src/common/database/bases/database.entity"
+import { DatabaseEntityBase } from "@boilerplate/database"
 import { ENUM_RESET_PASSWORD_TYPE } from "src/modules/reset-password/enums/reset-password.enum"
-import { IDatabaseDocument } from "src/common/database/interfaces/database.interface"
+import { IDatabaseDocument } from "@boilerplate/database"
 
 export const ResetPasswordTableName = "ResetPasswords"
 

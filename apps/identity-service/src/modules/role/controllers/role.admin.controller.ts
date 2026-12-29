@@ -11,7 +11,7 @@ import {
 	Query
 } from "@nestjs/common"
 import { ApiTags } from "@nestjs/swagger"
-import { DatabaseIdResponseDto } from "src/common/database/dtos/response/database.id.response.dto"
+import { DatabaseIdResponseDto } from "@boilerplate/database"
 import {
 	PaginationQuery,
 	PaginationQueryFilterInBoolean,
