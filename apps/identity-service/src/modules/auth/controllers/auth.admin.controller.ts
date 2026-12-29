@@ -1,7 +1,4 @@
-import { MessageService } from "@boilerplate/core"
-import { IRequestApp } from "@boilerplate/core"
-import { IResponse } from "@boilerplate/core"
-import { ActivityService } from "@app/modules/activity/services/activity.service"
+import { IRequestApp, IResponse } from "@boilerplate/core"
 import { AuthLoginRequestDto } from "@app/modules/auth/dtos/request/auth.login.request.dto"
 import { AuthSignUpRequestDto } from "@app/modules/auth/dtos/request/auth.sign-up.request.dto"
 import { AuthLoginResponseDto } from "@app/modules/auth/dtos/response/auth.login.response.dto"
@@ -70,9 +67,7 @@ export class AuthAdminController {
 		private readonly authService: AuthService,
 		private readonly userService: UserService,
 		private readonly roleService: RoleService,
-		private readonly sessionService: SessionService,
-		private readonly activityService: ActivityService,
-		private readonly messageService: MessageService
+		private readonly sessionService: SessionService
 	) {}
 
 	@AuthAdminRefreshDoc()
@@ -269,14 +264,6 @@ export class AuthAdminController {
 			)
 
 			await this.userService.updateVerificationEmail(user, { session })
-
-			await this.activityService.createByUser(
-				user,
-				{
-					description: this.messageService.setMessage("activity.user.signUp")
-				},
-				{ session }
-			)
 
 			await this.emailQueue.add(
 				ENUM_SEND_EMAIL_PROCESS.WELCOME,

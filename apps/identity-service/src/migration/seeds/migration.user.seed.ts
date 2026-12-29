@@ -1,7 +1,5 @@
 import { Injectable } from "@nestjs/common"
 import { Command } from "nestjs-command"
-import { MessageService } from "@boilerplate/core"
-import { ActivityService } from "src/modules/activity/services/activity.service"
 import { AuthService } from "src/modules/auth/services/auth.service"
 import { RoleDoc } from "src/modules/role/repository/entities/role.entity"
 import { RoleService } from "src/modules/role/services/role.service"
@@ -18,8 +16,6 @@ export class MigrationUserSeed {
 		private readonly authService: AuthService,
 		private readonly userService: UserService,
 		private readonly roleService: RoleService,
-		private readonly activityService: ActivityService,
-		private readonly messageService: MessageService,
 		private readonly sessionService: SessionService
 	) {}
 
@@ -111,15 +107,7 @@ export class MigrationUserSeed {
 			])
 
 			for (const user of users) {
-				await Promise.all([
-					this.userService.updateVerificationEmail(user),
-					this.activityService.createByAdmin(user, {
-						by: user._id,
-						description: this.messageService.setMessage(
-							"activity.user.createByAdmin"
-						)
-					})
-				])
+				await this.userService.updateVerificationEmail(user)
 			}
 		} catch (err: any) {
 			throw new Error(err)
@@ -134,7 +122,6 @@ export class MigrationUserSeed {
 	})
 	async remove(): Promise<void> {
 		try {
-			await this.activityService.deleteMany()
 			await this.sessionService.resetLoginSession()
 			await this.sessionService.deleteMany()
 			await this.userService.deleteMany()

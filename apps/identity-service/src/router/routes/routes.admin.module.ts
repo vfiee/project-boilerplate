@@ -1,4 +1,3 @@
-import { ActivityModule } from "@app/modules/activity/activity.module"
 import { ApiKeyModule } from "@app/modules/api-key/api-key.module"
 import { AuthModule } from "@app/modules/auth/auth.module"
 import { AuthAdminController } from "@app/modules/auth/controllers/auth.admin.controller"
@@ -18,7 +17,6 @@ import { Module } from "@nestjs/common"
 		UserModule,
 		AuthModule,
 		SessionModule,
-		ActivityModule,
 		ApiKeyModule,
 		RoleModule,
 		BullModule.registerQueueAsync({

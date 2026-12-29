@@ -4,7 +4,6 @@ import { CommonModule } from "src/app/common.module"
 import { MigrationApiKeySeed } from "src/migration/seeds/migration.api-key.seed"
 import { MigrationRoleSeed } from "src/migration/seeds/migration.role.seed"
 import { MigrationUserSeed } from "src/migration/seeds/migration.user.seed"
-import { ActivityModule } from "src/modules/activity/activity.module"
 import { ApiKeyModule } from "src/modules/api-key/api-key.module"
 import { AuthModule } from "src/modules/auth/auth.module"
 import { RoleModule } from "src/modules/role/role.module"
@@ -20,7 +19,6 @@ import { MigrationCommand } from "./commands/migration.command"
 		AuthModule,
 		RoleModule,
 		UserModule,
-		ActivityModule,
 		SessionModule
 	],
 	providers: [

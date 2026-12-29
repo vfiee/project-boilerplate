@@ -23,10 +23,8 @@ import { Queue } from "bullmq"
 import { ClientSession } from "mongoose"
 import { ENUM_APP_STATUS_CODE_ERROR } from "src/app/enums/app.status-code.enum"
 import { DatabaseService } from "@boilerplate/database"
-import { MessageService } from "@boilerplate/core"
 import { Response } from "@boilerplate/core"
 import { IResponse } from "@boilerplate/core"
-import { ActivityService } from "src/modules/activity/services/activity.service"
 import {
 	AuthJwtAccessProtected,
 	AuthJwtPayload
@@ -66,8 +64,6 @@ export class UserAdminController {
 		_roleService: RoleService,
 		_authService: AuthService,
 		private readonly userService: UserService,
-		private readonly activityService: ActivityService,
-		private readonly messageService: MessageService,
 		private readonly sessionService: SessionService,
 		private readonly storageService: StorageService
 	) {}
@@ -104,16 +100,6 @@ export class UserAdminController {
 				{ session }
 			)
 
-			await this.activityService.createByUser(
-				user,
-				{
-					description: this.messageService.setMessage(
-						"activity.user.updateProfile"
-					)
-				},
-				{ session }
-			)
-
 			await this.databaseService.commitTransaction(session)
 		} catch (err: unknown) {
 			await this.databaseService.abortTransaction(session)
@@ -144,15 +130,6 @@ export class UserAdminController {
 			await this.userService.updateMobileNumber(
 				user,
 				{ number, countryCode },
-				{ session }
-			)
-			await this.activityService.createByUser(
-				user,
-				{
-					description: this.messageService.setMessage(
-						"activity.user.updateMobileNumber"
-					)
-				},
 				{ session }
 			)
 
@@ -213,16 +190,6 @@ export class UserAdminController {
 				{ session }
 			)
 
-			await this.activityService.createByUser(
-				user,
-				{
-					description: this.messageService.setMessage(
-						"activity.user.updateClaimUsername"
-					)
-				},
-				{ session }
-			)
-
 			await this.databaseService.commitTransaction(session)
 		} catch (err: unknown) {
 			await this.databaseService.abortTransaction(session)
@@ -252,14 +219,6 @@ export class UserAdminController {
 				session,
 				actionBy: user._id
 			})
-
-			await this.activityService.createByUser(
-				user,
-				{
-					description: this.messageService.setMessage("activity.delete")
-				},
-				{ session }
-			)
 
 			await this.sessionService.updateManyRevokeByUser(user._id, {
 				session
