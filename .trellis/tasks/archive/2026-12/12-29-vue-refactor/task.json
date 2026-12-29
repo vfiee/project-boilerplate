@@ -1,0 +1,33 @@
+{
+  "id": "vue-refactor",
+  "name": "vue-refactor",
+  "title": "全量 Vue 文件优化（hooks化、组件化、解耦与可读性）",
+  "description": "对项目内全部 51 个 .vue 文件进行系统性优化：抽离可复用 hooks、拆分过长组件、解耦业务逻辑与视图渲染、清理冗余代码，确保简单清晰易懂且行为不变。",
+  "status": "completed",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "vyron",
+  "assignee": "vyron",
+  "createdAt": "2026-12-29",
+  "completedAt": "2026-12-29",
+  "branch": "vue-pc",
+  "base_branch": "main",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "12-29-vue-refactor-layout-core",
+    "12-29-vue-refactor-user-profile",
+    "12-29-vue-refactor-theme-drawer",
+    "12-29-vue-refactor-components",
+    "12-29-vue-refactor-tab-header-menu",
+    "12-29-vue-refactor-views-and-verify"
+  ],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {}
+}

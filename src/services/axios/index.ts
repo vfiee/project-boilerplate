@@ -15,7 +15,9 @@ const { DEV, APP_ENV } = import.meta.env
 
 export const isTest = APP_ENV === "test"
 
-const DEFAULT_BASE_URL = DEV ? "/identity-api" : "http://127.0.0.1:7003"
+const DEFAULT_BASE_URL = DEV
+	? "/api/identity"
+	: "http://127.0.0.1:7002/api/identity"
 
 export const axios = _axios.create({
 	timeout: 30000,

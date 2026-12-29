@@ -98,7 +98,11 @@ export const useAuthStore = defineStore("auth", () => {
 				name: profile.name,
 				userName: profile.name || profile.username,
 				email: profile.email,
-				avatar: profile.photo?.completedUrl || profile.photo?.cdnUrl || ""
+				avatar:
+					profile.avatarUrl ||
+					profile.photo?.completedUrl ||
+					profile.photo?.cdnUrl ||
+					""
 			})
 		} catch {
 			// 登录主流程不因拉取资料失败而中断

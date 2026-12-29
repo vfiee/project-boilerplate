@@ -33,6 +33,7 @@ export interface UserProfileResponseDto {
 	signUpDate?: string
 	signUpFrom?: UserSignUpFrom
 	status: UserStatus
+	avatarUrl?: string
 	photo?: {
 		cdnUrl?: string
 		completedUrl?: string
