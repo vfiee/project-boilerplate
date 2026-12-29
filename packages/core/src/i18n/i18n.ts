@@ -95,6 +95,21 @@ export function translateCommon(
 	)
 }
 
+export function translateMessage(
+	key: string,
+	lang: SupportedLanguage = DEFAULT_LANGUAGE
+): string {
+	if (activeI18nService && /^[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+)+$/.test(key)) {
+		const translated = activeI18nService.translate(key, {
+			lang
+		}) as string
+		if (translated && translated !== key) {
+			return translated
+		}
+	}
+	return key
+}
+
 export function getRequestLanguage(req: {
 	headers?: Record<string, string | string[] | undefined>
 }): SupportedLanguage {

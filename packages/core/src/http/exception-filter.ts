@@ -7,7 +7,11 @@ import {
 	Logger
 } from "@nestjs/common"
 import { CONTEXT_HEADERS } from "../../../contracts/src"
-import { getRequestLanguage, translateCommon } from "../i18n/i18n"
+import {
+	getRequestLanguage,
+	translateCommon,
+	translateMessage
+} from "../i18n/i18n"
 
 export interface IErrorResponseBody {
 	statusCode: number
@@ -44,12 +48,12 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
 			statusCode = exception.getStatus()
 			const res = exception.getResponse()
 			if (typeof res === "string") {
-				message = res
+				message = translateMessage(res, lang)
 			} else if (res && typeof res === "object") {
 				const body = res as Record<string, unknown>
 				message =
 					typeof body.message === "string"
-						? body.message
+						? translateMessage(body.message, lang)
 						: Array.isArray(body.message)
 							? body.message.join("; ")
 							: message

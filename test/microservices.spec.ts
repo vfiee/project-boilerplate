@@ -37,6 +37,7 @@ import {
 	resolveLanguage,
 	safeCompareSecret,
 	translateCommon,
+	translateMessage,
 	validateRequiredEnv
 } from "../packages/core/src"
 import {
@@ -947,7 +948,21 @@ describe("packages/common & microservices (100% coverage)", () => {
 		registerCommonI18nService(mockI18n as any)
 		expect(translateCommon("internalError", "zh-cn")).toBe("来自 nestjs-i18n")
 		expect(translateCommon("missing", "zh-cn", "fb")).toBe("fb")
+		registerCommonI18nService({
+			translate: (k: string) =>
+				k === "role.error.notFound" ? "抱歉，我们找不到您请求的角色。" : k
+		} as any)
+		expect(translateMessage("role.error.notFound", "zh-cn")).toBe(
+			"抱歉，我们找不到您请求的角色。"
+		)
+		expect(translateMessage("other.missing.key", "zh-cn")).toBe(
+			"other.missing.key"
+		)
+		expect(translateMessage("plain message", "zh-cn")).toBe("plain message")
 		registerCommonI18nService(undefined)
+		expect(translateMessage("role.error.notFound", "zh-cn")).toBe(
+			"role.error.notFound"
+		)
 
 		expect(
 			getRequestLanguage({ headers: { [CONTEXT_HEADERS.LANG]: "en" } })
