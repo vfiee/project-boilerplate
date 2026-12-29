@@ -16,6 +16,7 @@ export interface IBootstrapOptions {
 	serviceName: string
 	port: number
 	host?: string
+	beforeListen?: (app: NestNodeApplication) => void | Promise<void>
 }
 
 export function createTraceIdMiddleware() {
@@ -67,6 +68,10 @@ export async function bootstrapMicroservice(
 		logger.log(
 			`Swagger UI enabled on http://127.0.0.1:${options.port}/${swaggerPath}`
 		)
+	}
+
+	if (options.beforeListen) {
+		await options.beforeListen(app)
 	}
 
 	const host = options.host ?? "0.0.0.0"
