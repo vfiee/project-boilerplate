@@ -1,6 +1,6 @@
 import { spawn } from "child_process"
-import { existsSync } from "fs"
-import { resolve } from "path"
+import { existsSync, watch } from "fs"
+import { dirname, resolve } from "path"
 
 const defaultPubKey = resolve("keys/access-token.pub")
 const gatewayEnv =
@@ -27,23 +27,98 @@ const services = [
 	}
 ]
 
-const children = services.map(svc => {
-	const child = spawn(
-		process.execPath,
-		["-r", "ts-node/register", "-r", "tsconfig-paths/register", svc.entry],
-		{ stdio: ["ignore", "pipe", "pipe"], env: svc.env ?? process.env }
-	)
-	const prefix = `[${svc.name}:${svc.port}]`
-	child.stdout.on("data", chunk => process.stdout.write(`${prefix} ${chunk}`))
-	child.stderr.on("data", chunk => process.stderr.write(`${prefix} ${chunk}`))
-	child.on("exit", code => console.log(`${prefix} exited with code ${code}`))
-	return child
-})
+const sharedDirs = ["libs", "src"].filter(dir => existsSync(resolve(dir)))
+const runners = []
+let shuttingDown = false
 
-const shutdown = () => {
-	for (const child of children) {
-		child.kill("SIGTERM")
+function killChild(child) {
+	return new Promise(resolveKill => {
+		if (!child || child.exitCode !== null || child.killed) {
+			resolveKill()
+			return
+		}
+		const onExit = () => resolveKill()
+		child.once("exit", onExit)
+		if (process.platform === "win32") {
+			spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], {
+				stdio: "ignore"
+			})
+		} else {
+			child.kill("SIGTERM")
+		}
+	})
+}
+
+function createRunner(svc) {
+	const prefix = `[${svc.name}:${svc.port}]`
+	const watchDirs = [
+		resolve(dirname(svc.entry)),
+		...sharedDirs.map(d => resolve(d))
+	]
+	let child = null
+	let restartTimer = null
+	let restarting = false
+
+	const start = () => {
+		child = spawn(
+			process.execPath,
+			["-r", "ts-node/register", "-r", "tsconfig-paths/register", svc.entry],
+			{ stdio: ["ignore", "pipe", "pipe"], env: svc.env ?? process.env }
+		)
+		const current = child
+		current.stdout.on("data", chunk =>
+			process.stdout.write(`${prefix} ${chunk}`)
+		)
+		current.stderr.on("data", chunk =>
+			process.stderr.write(`${prefix} ${chunk}`)
+		)
+		current.on("exit", code => {
+			if (!restarting && !shuttingDown) {
+				console.log(`${prefix} exited with code ${code}`)
+			}
+		})
 	}
+
+	const restart = async filename => {
+		if (shuttingDown || restarting) return
+		restarting = true
+		console.log(`${prefix} restarting (${filename})...`)
+		await killChild(child)
+		restarting = false
+		if (!shuttingDown) {
+			start()
+		}
+	}
+
+	const watchers = watchDirs.map(dir =>
+		watch(dir, { recursive: true }, (_event, filename) => {
+			if (!filename || !/\.(ts|js|json)$/i.test(String(filename))) return
+			clearTimeout(restartTimer)
+			restartTimer = setTimeout(() => {
+				restart(filename)
+			}, 300)
+		})
+	)
+
+	start()
+
+	return {
+		stop: async () => {
+			clearTimeout(restartTimer)
+			for (const w of watchers) w.close()
+			await killChild(child)
+		}
+	}
+}
+
+for (const svc of services) {
+	runners.push(createRunner(svc))
+}
+
+const shutdown = async () => {
+	if (shuttingDown) return
+	shuttingDown = true
+	await Promise.all(runners.map(r => r.stop()))
 	process.exit(0)
 }
 

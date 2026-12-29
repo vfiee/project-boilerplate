@@ -7,6 +7,7 @@ import { UserUpdateMobileNumberRequestDto } from "src/modules/user/dtos/request/
 import { UserVerificationResponseDto } from "src/modules/user/dtos/response/user.verification.response.dto"
 import {
 	ENUM_USER_GENDER,
+	ENUM_USER_REGISTER_SOURCE,
 	ENUM_USER_SIGN_UP_FROM,
 	ENUM_USER_STATUS
 } from "src/modules/user/enums/user.enum"
@@ -80,6 +81,10 @@ export class UserGetResponseDto extends DatabaseDto {
 		enum: ENUM_USER_SIGN_UP_FROM
 	})
 	signUpFrom: ENUM_USER_SIGN_UP_FROM
+
+	@ApiHideProperty()
+	@Exclude()
+	registerSource?: ENUM_USER_REGISTER_SOURCE
 
 	@ApiHideProperty()
 	@Exclude()
