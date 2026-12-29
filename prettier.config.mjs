@@ -1,1 +1,1 @@
-module.exports = require("@vyron/prettier-config")
+export { default } from '@vyron/prettier-config'
