@@ -1,6 +1,6 @@
 import { Injectable, UnprocessableEntityException } from "@nestjs/common"
 import { PipeTransform } from "@nestjs/common"
-import { IMessageValidationImportErrorParam } from "../../message/interfaces/message.interface"
+import { IMessageValidationImportErrorParam } from "../../i18n/message/interfaces/message.interface"
 import { FileImportException } from "../exceptions/file.import.exception"
 import { plainToInstance } from "class-transformer"
 import { ValidationError, validate } from "class-validator"

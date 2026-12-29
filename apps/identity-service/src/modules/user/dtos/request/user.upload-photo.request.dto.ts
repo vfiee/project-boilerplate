@@ -1,7 +1,7 @@
 import { ApiProperty, PickType } from "@nestjs/swagger"
 import { ENUM_FILE_MIME_IMAGE } from "@boilerplate/core"
 import { z } from "zod"
-import { StoragePresignRequestDto } from "src/modules/user/dtos/storage/storage-presign.request.dto"
+import { StoragePresignRequestDto } from "@boilerplate/storage"
 
 export const UserUploadPhotoRequestSchema = z.object({
 	size: z.coerce.number().int().min(1),

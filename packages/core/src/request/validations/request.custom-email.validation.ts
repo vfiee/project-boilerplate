@@ -8,7 +8,7 @@ import {
 	ValidatorConstraintInterface
 } from "class-validator"
 import { HelperStringService } from "../../helper/services/helper.string.service"
-import { MessageService } from "../../message/services/message.service"
+import { MessageService } from "../../i18n/message/services/message.service"
 
 @ValidatorConstraint({ async: true })
 @Injectable()

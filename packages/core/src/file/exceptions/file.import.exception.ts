@@ -1,5 +1,5 @@
 import { HttpStatus } from "@nestjs/common"
-import { IMessageValidationImportErrorParam } from "../../message/interfaces/message.interface"
+import { IMessageValidationImportErrorParam } from "../../i18n/message/interfaces/message.interface"
 import { ENUM_REQUEST_STATUS_CODE_ERROR } from "../../request/enums/request.status-code.enum"
 
 export class FileImportException extends Error {

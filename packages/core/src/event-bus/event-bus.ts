@@ -4,7 +4,7 @@ import type {
 	IEventEnvelope,
 	ServiceName
 } from "../../../contracts/src"
-import { generateTraceId } from "../utils/utils"
+import { generateTraceId } from "../helper/utils"
 
 export const DEFAULT_RETRY_LIMIT = 3
 

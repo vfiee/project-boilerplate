@@ -4,7 +4,7 @@ import {
 	type SupportedLanguage
 } from "../../../contracts/src"
 import { translateCommon } from "../i18n/i18n"
-import { normalizeBaseUrl } from "../utils/utils"
+import { normalizeBaseUrl } from "../helper/utils"
 
 export interface IServiceRequestOptions {
 	method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"

@@ -1,6 +1,6 @@
 import { DEFAULT_LANGUAGE } from "../../../contracts/src"
 import { translateCommon } from "../i18n/i18n"
-import { generateTraceId } from "../utils/utils"
+import { generateTraceId } from "../helper/utils"
 
 export interface IDistributedLock {
 	acquire(key: string, ttlMs: number): Promise<string | null>

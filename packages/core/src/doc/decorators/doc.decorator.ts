@@ -27,7 +27,7 @@ import {
 	IDocResponseOptions
 } from "../interfaces/doc.interface"
 import { ENUM_FILE_MIME } from "../../file/enums/file.enum"
-import { ENUM_MESSAGE_LANGUAGE } from "../../message/enums/message.enum"
+import { ENUM_MESSAGE_LANGUAGE } from "../../i18n/message/enums/message.enum"
 import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from "../../pagination/enums/pagination.enum"
 import { ENUM_REQUEST_STATUS_CODE_ERROR } from "../../request/enums/request.status-code.enum"
 import { ResponseDto } from "../../response/dtos/response.dto"

@@ -1,8 +1,10 @@
 import { applyDecorators } from "@nestjs/common"
 import { Doc, DocAuth, DocRequest, DocResponse } from "@boilerplate/core"
 import { ENUM_DOC_REQUEST_BODY_TYPE } from "@boilerplate/core"
-import { StoragePresignRequestDto } from "src/modules/user/dtos/storage/storage-presign.request.dto"
-import { StoragePresignResponseDto } from "src/modules/user/dtos/storage/storage-presign.response.dto"
+import {
+	StoragePresignRequestDto,
+	StoragePresignResponseDto
+} from "@boilerplate/storage"
 import { UserUpdateProfileRequestDto } from "src/modules/user/dtos/request/user.update-profile.dto"
 import { UserProfileResponseDto } from "src/modules/user/dtos/response/user.profile.response.dto"
 

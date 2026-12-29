@@ -7,7 +7,7 @@ import {
 	createLanguageMiddleware,
 	registerCommonI18nService
 } from "../i18n/i18n"
-import { generateTraceId } from "../utils/utils"
+import { generateTraceId } from "../helper/utils"
 import { I18nService } from "nestjs-i18n"
 
 export interface IBootstrapOptions {

@@ -1,6 +1,8 @@
 import { FileSingleDto } from "@boilerplate/core"
-import { StoragePresignRequestDto } from "@app/modules/user/dtos/storage/storage-presign.request.dto"
-import { StoragePresignResponseDto } from "@app/modules/user/dtos/storage/storage-presign.response.dto"
+import {
+	StoragePresignRequestDto,
+	StoragePresignResponseDto
+} from "@boilerplate/storage"
 import { UserCheckMobileNumberRequestDto } from "@app/modules/user/dtos/request/user.check-mobile-number.dto"
 import {
 	UserCheckEmailRequestDto,
