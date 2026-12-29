@@ -1,3 +1,5 @@
+import { themeSettings } from '@/config'
+import type { AppThemeSettings } from '@/config'
 import { themeVars } from '@/config/theme/vars'
 import {
   getHex,
@@ -11,12 +13,29 @@ import {
   mixColor
 } from '@/utils'
 import { theme } from 'ant-design-vue'
+import type { ThemeConfig } from 'ant-design-vue/es/config-provider/context'
+import type { AnyColor, HsvColor } from 'colord'
 
 const DARK_CLASS = 'dark'
 
-export function getAntdTheme(colors, darkMode) {
-  const { defaultAlgorithm, darkAlgorithm } = theme
+export interface ThemeColors {
+  primary: string
+  info: string
+  success: string
+  warning: string
+  error: string
+}
 
+interface ThemeTokenMap {
+  colors: Record<string, string>
+  boxShadow: Record<string, string>
+}
+
+export function getAntdTheme(
+  colors: ThemeColors,
+  darkMode: boolean
+): ThemeConfig {
+  const { defaultAlgorithm, darkAlgorithm } = theme
   const { primary, info, success, warning, error } = colors
 
   return {
@@ -28,18 +47,13 @@ export function getAntdTheme(colors, darkMode) {
       colorError: error
     },
     algorithm: [darkMode ? darkAlgorithm : defaultAlgorithm]
-    // components: {
-    //   Button: {
-    //     controlHeightSM: 28
-    //   },
-    //   Menu: {
-    //     colorSubItemBg: 'transparent'
-    //   }
-    // }
   }
 }
 
-export function getAntDPaletteColorByIndex(color, index) {
+export function getAntDPaletteColorByIndex(
+  color: AnyColor,
+  index: number
+): string {
   if (!isValidColor(color)) {
     throw new Error('invalid input color value')
   }
@@ -52,7 +66,7 @@ export function getAntDPaletteColorByIndex(color, index) {
   const hsv = getHsv(color)
   const i = isLight ? lightColorCount + 1 - index : index - lightColorCount - 1
 
-  const newHsv = {
+  const newHsv: HsvColor = {
     h: getHue(hsv, i, isLight),
     s: getSaturation(hsv, i, isLight),
     v: getValue(hsv, i, isLight)
@@ -62,10 +76,10 @@ export function getAntDPaletteColorByIndex(color, index) {
 }
 
 export function getAntDColorPalette(
-  color,
+  color: AnyColor,
   darkTheme = false,
   darkThemeMixColor = '#141414'
-) {
+): string[] {
   const indexes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
   const patterns = indexes.map((index) =>
@@ -88,9 +102,7 @@ export function getAntDColorPalette(
 
   if (darkTheme) {
     const darkPatterns = darkColorMap.map(({ index, opacity }) => {
-      const darkColor = mixColor(darkThemeMixColor, patterns[index], opacity)
-
-      return darkColor
+      return mixColor(darkThemeMixColor, patterns[index], opacity)
     })
 
     return darkPatterns.map((item) => getHex(item))
@@ -99,8 +111,8 @@ export function getAntDColorPalette(
   return patterns
 }
 
-export function getColorPalette(color) {
-  const colorMap = new Map()
+export function getColorPalette(color: AnyColor): Map<number, string> {
+  const colorMap = new Map<number, string>()
 
   const colors = getAntDColorPalette(color)
 
@@ -113,14 +125,14 @@ export function getColorPalette(color) {
   return colorMap
 }
 
-function createThemePaletteColors(colors) {
-  const colorKeys = Object.keys(colors)
-  const colorPaletteVar = {}
+function createThemePaletteColors(colors: ThemeColors): Record<string, string> {
+  const colorKeys = Object.keys(colors) as (keyof ThemeColors)[]
+  const colorPaletteVar: Record<string, string> = {}
 
   colorKeys.forEach((key) => {
     const colorMap = getColorPalette(colors[key])
 
-    colorPaletteVar[key] = colorMap.get(500)
+    colorPaletteVar[key] = colorMap.get(500) ?? colors[key]
 
     colorMap.forEach((hex, number) => {
       colorPaletteVar[`${key}-${number}`] = hex
@@ -130,12 +142,15 @@ function createThemePaletteColors(colors) {
   return colorPaletteVar
 }
 
-export function createThemeToken(colors, tokens) {
+export function createThemeToken(
+  colors: ThemeColors,
+  tokens?: AppThemeSettings['tokens']
+): { themeTokens: ThemeTokenMap; darkThemeTokens: ThemeTokenMap } {
   const paletteColors = createThemePaletteColors(colors)
 
   const { light, dark } = tokens || themeSettings.tokens
 
-  const themeTokens = {
+  const themeTokens: ThemeTokenMap = {
     colors: {
       ...paletteColors,
       nprogress: paletteColors.primary,
@@ -146,14 +161,13 @@ export function createThemeToken(colors, tokens) {
     }
   }
 
-  const darkThemeTokens = {
+  const darkThemeTokens: ThemeTokenMap = {
     colors: {
       ...themeTokens.colors,
       ...dark?.colors
     },
     boxShadow: {
-      ...themeTokens.boxShadow,
-      ...dark?.boxShadow
+      ...themeTokens.boxShadow
     }
   }
 
@@ -163,23 +177,24 @@ export function createThemeToken(colors, tokens) {
   }
 }
 
-function getCssVarByTokens(tokens) {
-  const styles = []
+function getCssVarByTokens(tokens: ThemeTokenMap): string {
+  const styles: string[] = []
 
-  function removeVarPrefix(value) {
+  function removeVarPrefix(value: string): string {
     return value.replace('var(', '').replace(')', '')
   }
 
-  function removeRgbPrefix(value) {
+  function removeRgbPrefix(value: string): string {
     return value.replace('rgb(', '').replace(')', '')
   }
 
   for (const [key, tokenValues] of Object.entries(themeVars)) {
+    const tokenSection = tokens[key as keyof ThemeTokenMap]
     for (const [tokenKey, tokenValue] of Object.entries(tokenValues)) {
       let cssVarsKey = removeVarPrefix(tokenValue)
-      let cssValue = tokens[key][tokenKey]
+      let cssValue = tokenSection[tokenKey]
 
-      if (key === 'colors') {
+      if (key === 'colors' && cssValue) {
         cssVarsKey = removeRgbPrefix(cssVarsKey)
         const { r, g, b } = getRgbOfColor(cssValue)
         cssValue = `${r} ${g} ${b}`
@@ -189,12 +204,13 @@ function getCssVarByTokens(tokens) {
     }
   }
 
-  const styleStr = styles.join(';')
-
-  return styleStr
+  return styles.join(';')
 }
 
-export function addThemeVarsToGlobal(tokens, darkTokens) {
+export function addThemeVarsToGlobal(
+  tokens: ThemeTokenMap,
+  darkTokens: ThemeTokenMap
+): void {
   const cssVarStr = getCssVarByTokens(tokens)
   const darkCssVarStr = getCssVarByTokens(darkTokens)
 
@@ -225,7 +241,7 @@ export function addThemeVarsToGlobal(tokens, darkTokens) {
 export function toggleAuxiliaryColorModes(
   grayscaleMode = false,
   colourWeakness = false
-) {
+): void {
   const htmlElement = document.documentElement
   htmlElement.style.filter = [
     grayscaleMode ? 'grayscale(100%)' : '',
@@ -235,7 +251,7 @@ export function toggleAuxiliaryColorModes(
     .join(' ')
 }
 
-export function toggleCssDarkMode(darkMode = false) {
+export function toggleCssDarkMode(darkMode = false): void {
   const { add, remove } = toggleHtmlClass(DARK_CLASS)
 
   if (darkMode) {
@@ -245,7 +261,10 @@ export function toggleCssDarkMode(darkMode = false) {
   }
 }
 
-export function toggleHtmlClass(className) {
+export function toggleHtmlClass(className: string): {
+  add: () => void
+  remove: () => void
+} {
   function add() {
     document.documentElement.classList.add(className)
   }

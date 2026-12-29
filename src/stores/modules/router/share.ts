@@ -1,8 +1,21 @@
 import { Icon } from '@iconify/vue'
 import { h } from 'vue'
+import type { VNode } from 'vue'
+import type { RouteLocationNormalizedLoaded, RouteRecordName } from 'vue-router'
+import type { AppRouteConfig } from '@/router/modules'
 
-export function getGlobalMenusByRoutes(routes) {
-  const menus = []
+export interface AppMenu {
+  title?: string
+  label?: string
+  icon: () => VNode
+  key: string
+  routeKey: string
+  routePath: string
+  children?: AppMenu[]
+}
+
+export function getGlobalMenusByRoutes(routes: AppRouteConfig[]): AppMenu[] {
+  const menus: AppMenu[] = []
 
   routes.forEach((route) => {
     if (!route.meta?.hideInMenu) {
@@ -17,25 +30,29 @@ export function getGlobalMenusByRoutes(routes) {
   return menus
 }
 
-function getGlobalMenuByBaseRoute(route) {
+function getGlobalMenuByBaseRoute(route: AppRouteConfig): AppMenu {
   const { name, path } = route
   const { label, title, icon, iconFontSize } = route.meta ?? {}
   const size = iconFontSize || 20
+  const key = String(name ?? path)
   return {
     title,
     label: label || title,
-    icon: () => h(Icon, { icon, width: size, height: size }),
-    key: name,
-    routeKey: name,
+    icon: () => h(Icon, { icon: icon ?? '', width: size, height: size }),
+    key,
+    routeKey: key,
     routePath: path
   }
 }
 
-export function getBreadcrumbsByRoute(route, menus) {
-  const menuKey = route.name
+export function getBreadcrumbsByRoute(
+  route: RouteLocationNormalizedLoaded,
+  menus: AppMenu[]
+): AppMenu[] {
+  const menuKey: RouteRecordName | null | undefined = route.name
 
   for (const menu of menus) {
-    if (menu.key === menuKey) {
+    if (menu.key === String(menuKey ?? '')) {
       return [menu]
     }
 
@@ -50,15 +67,18 @@ export function getBreadcrumbsByRoute(route, menus) {
   return []
 }
 
-export function getSelectedMenuKeyPathByKey(selectedKey, menus) {
-  const keyPath = []
+export function getSelectedMenuKeyPathByKey(
+  selectedKey: string,
+  menus: AppMenu[]
+): string[] {
+  const keyPath: string[] = []
 
   menus.some((menu) => {
     const path = findMenuPath(selectedKey, menu)
 
     const find = Boolean(path?.length)
 
-    if (find) {
+    if (find && path) {
       keyPath.push(...path)
     }
 
@@ -68,10 +88,10 @@ export function getSelectedMenuKeyPathByKey(selectedKey, menus) {
   return keyPath
 }
 
-function findMenuPath(targetKey, menu) {
-  const path = []
+function findMenuPath(targetKey: string, menu: AppMenu): string[] | null {
+  const path: string[] = []
 
-  function dfs(item) {
+  function dfs(item: AppMenu): boolean {
     path.push(item.key)
     if (item.key === targetKey) {
       return true

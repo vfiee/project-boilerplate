@@ -1,4 +1,6 @@
-export default [
+import type { AppRouteConfig } from '..'
+
+const homeRoutes: AppRouteConfig[] = [
   {
     path: '/index',
     layout: 'base',
@@ -54,3 +56,5 @@ export default [
     ]
   }
 ]
+
+export default homeRoutes

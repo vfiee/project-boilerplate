@@ -1,4 +1,6 @@
-import { STORAGE_THEME_SETTING, initThemeSetting } from '@/config'
+import { STORAGE_THEME_SETTING, initThemeSetting, themeSettings } from '@/config'
+import type { ThemeLayoutMode, ThemeScheme } from '@/config'
+import { cloneDeep } from 'lodash-es'
 import { setStorage } from '@/utils'
 import {
   useEventListener,
@@ -14,13 +16,14 @@ import {
   toggleAuxiliaryColorModes,
   toggleCssDarkMode
 } from './share'
+import type { ThemeColors } from './share'
 
 export const useThemeStore = defineStore('theme', () => {
   const [themeDrawerVisible, toggleThemeDrawerVisible] = useToggle(false)
   const osTheme = usePreferredColorScheme()
   const settings = ref(initThemeSetting())
 
-  const themeColors = computed(() => {
+  const themeColors = computed<ThemeColors>(() => {
     const { themeColor, otherColor, isInfoFollowPrimary } = settings.value
     return {
       primary: themeColor,
@@ -29,7 +32,7 @@ export const useThemeStore = defineStore('theme', () => {
     }
   })
 
-  const darkMode = computed(() => {
+  const darkMode = computed<boolean>(() => {
     const themeScheme = settings.value.themeScheme
     if (themeScheme === 'auto') {
       return osTheme.value === 'dark'
@@ -37,26 +40,28 @@ export const useThemeStore = defineStore('theme', () => {
     return themeScheme === 'dark'
   })
 
-  const grayscaleMode = computed(() => settings.value.grayscale)
-  const colorWeaknessMode = computed(() => settings.value.colourWeakness)
+  const grayscaleMode = computed<boolean>(() => settings.value.grayscale)
+  const colorWeaknessMode = computed<boolean>(
+    () => settings.value.colourWeakness
+  )
   const antdTheme = computed(() =>
     getAntdTheme(themeColors.value, darkMode.value)
   )
 
-  function setThemeScheme(themeScheme) {
+  function setThemeScheme(themeScheme: ThemeScheme): void {
     settings.value.themeScheme = themeScheme
   }
 
-  function setGrayscale(isGrayscale) {
+  function setGrayscale(isGrayscale: boolean): void {
     settings.value.grayscale = Boolean(isGrayscale)
   }
 
-  function setColourWeakness(isColourWeakness) {
+  function setColourWeakness(isColourWeakness: boolean): void {
     settings.value.colourWeakness = Boolean(isColourWeakness)
   }
 
-  function toggleThemeScheme() {
-    const themeSchemes = ['light', 'dark', 'auto']
+  function toggleThemeScheme(): void {
+    const themeSchemes: ThemeScheme[] = ['light', 'dark', 'auto']
 
     const index = themeSchemes.findIndex(
       (item) => item === settings.value.themeScheme
@@ -69,15 +74,26 @@ export const useThemeStore = defineStore('theme', () => {
     setThemeScheme(nextThemeScheme)
   }
 
-  function setThemeLayout(mode) {
+  function setThemeLayout(mode: ThemeLayoutMode): void {
     settings.value.layout.mode = mode
   }
 
-  function cacheThemeSettings() {
+  function setLayoutReverseHorizontalMix(reverse: boolean): void {
+    settings.value.layout.reverseHorizontalMix = reverse
+  }
+
+  const settingsJson = computed(() => JSON.stringify(settings.value, null, 2))
+
+  function resetStore(): void {
+    settings.value = cloneDeep(themeSettings)
+    cacheThemeSettings()
+  }
+
+  function cacheThemeSettings(): void {
     setStorage(STORAGE_THEME_SETTING, settings.value)
   }
 
-  function setupThemeVarsToGlobal() {
+  function setupThemeVarsToGlobal(): void {
     const { themeTokens, darkThemeTokens } = createThemeToken(
       themeColors.value,
       settings.value.tokens
@@ -85,13 +101,11 @@ export const useThemeStore = defineStore('theme', () => {
     addThemeVarsToGlobal(themeTokens, darkThemeTokens)
   }
 
-  function updateThemeColors(key, color) {
-    let colorValue = color
-
+  function updateThemeColors(key: keyof ThemeColors, color: string): void {
     if (key === 'primary') {
-      settings.value.themeColor = colorValue
+      settings.value.themeColor = color
     } else {
-      settings.value.otherColor[key] = colorValue
+      settings.value.otherColor[key] = color
     }
   }
 
@@ -137,6 +151,9 @@ export const useThemeStore = defineStore('theme', () => {
     setColourWeakness,
     toggleThemeScheme,
     setThemeLayout,
+    setLayoutReverseHorizontalMix,
+    settingsJson,
+    resetStore,
     themeDrawerVisible,
     toggleThemeDrawerVisible
   }

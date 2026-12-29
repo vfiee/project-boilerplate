@@ -1,4 +1,6 @@
-export default [
+import type { AppRouteConfig } from '..'
+
+const documentRoutes: AppRouteConfig[] = [
   {
     path: '/document',
     layout: 'base',
@@ -50,3 +52,5 @@ export default [
     ]
   }
 ]
+
+export default documentRoutes

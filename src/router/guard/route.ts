@@ -1,8 +1,14 @@
 import { useAuthStore, useRouterStore, useTabStore } from '@/stores'
 import { isEmpty } from 'lodash-es'
-import router from '..'
+import type {
+  RouteLocationNormalized,
+  RouteLocationRaw,
+  RouteRecordName,
+  Router
+} from 'vue-router'
+import routerInstance from '..'
 
-export function createRouteGuard(router) {
+export function createRouteGuard(router: Router): void {
   router.beforeEach(async (to, from, next) => {
     const {
       path,
@@ -37,7 +43,7 @@ export function createRouteGuard(router) {
     }
 
     if (href) {
-      window.open(href, '__blank')
+      window.open(href, '_blank')
       next({
         path: from.fullPath,
         replace: true,
@@ -51,13 +57,15 @@ export function createRouteGuard(router) {
   })
 }
 
-function getRouteName(routePath) {
-  const routes = router.getRoutes()
-  const route = routes.find((route) => route.path === routePath)
+function getRouteName(routePath: string): RouteRecordName | undefined {
+  const routes = routerInstance.getRoutes()
+  const route = routes.find((r) => r.path === routePath)
   return route?.name
 }
 
-async function initRoute(route) {
+async function initRoute(
+  route: RouteLocationNormalized
+): Promise<RouteLocationRaw | undefined> {
   const routerStore = useRouterStore()
   const authStore = useAuthStore()
   const tabStore = useTabStore()
@@ -66,7 +74,8 @@ async function initRoute(route) {
   const isNotFound = route.name === 'not-found'
   if (isNotFound) {
     const routeName = getRouteName(route.path)
-    const isExitRoute = router.hasRoute(routeName)
+    const isExitRoute =
+      routeName !== undefined && routerInstance.hasRoute(routeName)
     const targetPath = isExitRoute ? route.fullPath : '/index'
     return {
       replace: true,
@@ -75,4 +84,5 @@ async function initRoute(route) {
       path: authStore.isLogin ? targetPath : '/login'
     }
   }
+  return undefined
 }

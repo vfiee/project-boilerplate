@@ -5,6 +5,7 @@ import { useEventListener } from '@vueuse/core'
 import { filter, last, map } from 'lodash-es'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { useThemeStore } from '../theme'
 import {
   extractTabsByAllRoutes,
@@ -16,17 +17,20 @@ import {
   getTabByRoute,
   isTabInTabs
 } from './shared'
+import type { AppTab } from './shared'
+
+export type { AppTab }
 
 export const useTabStore = defineStore('tab', () => {
   const themeStore = useThemeStore()
 
-  const tabs = ref([])
-  const homeTab = ref()
-  const activeTabId = ref()
-  const allTabs = computed(() => getAllTabs(tabs.value, homeTab.value))
+  const tabs = ref<AppTab[]>([])
+  const homeTab = ref<AppTab | undefined>()
+  const activeTabId = ref<string>('')
+  const allTabs = computed<AppTab[]>(() => getAllTabs(tabs.value, homeTab.value))
 
-  function initTabStore(currentRoute) {
-    const storageTabs = getStorage(GLOBAL_TABS)
+  function initTabStore(currentRoute: RouteLocationNormalizedLoaded): void {
+    const storageTabs = getStorage<AppTab[]>(GLOBAL_TABS)
 
     if (themeStore.tab.cache && storageTabs) {
       tabs.value = extractTabsByAllRoutes(router, storageTabs)
@@ -35,12 +39,12 @@ export const useTabStore = defineStore('tab', () => {
     addTab(currentRoute)
   }
 
-  function initHomeTab() {
+  function initHomeTab(): void {
     if (homeTab.value) return
     homeTab.value = getDefaultHomeTab()
   }
 
-  function addTab(route, active = true) {
+  function addTab(route: RouteLocationNormalizedLoaded, active = true): void {
     const tab = getTabByRoute(route)
 
     const isHomeTab = tab.id === homeTab.value?.id
@@ -54,7 +58,7 @@ export const useTabStore = defineStore('tab', () => {
     }
   }
 
-  async function removeTab(tabId) {
+  async function removeTab(tabId: string): Promise<void> {
     const isRemoveActiveTab = activeTabId.value === tabId
     const updatedTabs = filterTabsById(tabId, tabs.value)
 
@@ -74,24 +78,24 @@ export const useTabStore = defineStore('tab', () => {
     }
   }
 
-  async function removeActiveTab() {
+  async function removeActiveTab(): Promise<void> {
     await removeTab(activeTabId.value)
   }
 
-  async function removeTabByRouteName(routeName) {
+  async function removeTabByRouteName(routeName: string): Promise<void> {
     const tab = findTabByRouteName(routeName, tabs.value)
     if (!tab) return
-    await removeTab(tab.value)
+    await removeTab(tab.id)
   }
 
-  async function switchRouteByTab(tab) {
+  async function switchRouteByTab(tab: AppTab): Promise<void> {
     const fail = await router.push(tab.fullPath)
     if (!fail) {
       setActiveTabId(tab.id)
     }
   }
 
-  async function clearTabs(excludes = []) {
+  async function clearTabs(excludes: string[] = []): Promise<void> {
     const remainTabIds = [...getFixedTabIds(tabs.value), ...excludes]
     const removeTabIds = map(tabs.value, 'id').filter(
       (id) => !remainTabIds.includes(id)
@@ -111,11 +115,13 @@ export const useTabStore = defineStore('tab', () => {
       return
     }
     const activeTab = last(updatedTabs) || homeTab.value
-    await switchRouteByTab(activeTab)
+    if (activeTab) {
+      await switchRouteByTab(activeTab)
+    }
     update()
   }
 
-  async function clearLeftTabs(tabId) {
+  async function clearLeftTabs(tabId: string): Promise<void> {
     const tabIds = tabs.value.map((tab) => tab.id)
     const index = tabIds.indexOf(tabId)
     if (index === -1) return
@@ -124,10 +130,10 @@ export const useTabStore = defineStore('tab', () => {
     await clearTabs(excludes)
   }
 
-  async function clearRightTabs(tabId) {
+  async function clearRightTabs(tabId: string): Promise<void> {
     const isHomeTab = tabId === homeTab.value?.id
     if (isHomeTab) {
-      clearTabs()
+      await clearTabs()
       return
     }
 
@@ -139,11 +145,11 @@ export const useTabStore = defineStore('tab', () => {
     await clearTabs(excludes)
   }
 
-  function setActiveTabId(id) {
+  function setActiveTabId(id: string): void {
     activeTabId.value = id
   }
 
-  function isTabRetain(tabId) {
+  function isTabRetain(tabId: string): boolean {
     if (tabId === homeTab.value?.id) return true
 
     const fixedTabIds = getFixedTabIds(tabs.value)
@@ -151,7 +157,7 @@ export const useTabStore = defineStore('tab', () => {
     return fixedTabIds.includes(tabId)
   }
 
-  function cacheTabs() {
+  function cacheTabs(): void {
     if (!themeStore.tab.cache) return
 
     setStorage(GLOBAL_TABS, tabs.value)

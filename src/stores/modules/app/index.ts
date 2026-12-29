@@ -10,10 +10,10 @@ export const useAppStore = defineStore('app', () => {
 
   const isMobile = breakpoints.smaller('sm')
 
-  async function reloadPage(duration = 300) {
+  async function reloadPage(duration = 300): Promise<void> {
     setReloadFlag(false)
 
-    await new Promise((resolve) => {
+    await new Promise<void>((resolve) => {
       setTimeout(resolve, duration)
     })
 
