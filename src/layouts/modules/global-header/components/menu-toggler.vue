@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import ButtonIcon from '@/components/buttonIcon/index.vue'
 import { Icon } from '@iconify/vue'
 import { get } from 'lodash-es'
@@ -15,22 +15,24 @@ const props = defineProps({
   }
 })
 
-const icon = computed(() => {
+const icon = computed<string>(() => {
   const arrowIcon = Number(props.arrowIcon || false)
 
   const collapsed = Number(props.collapsed || false)
-  return get(
-    {
-      0: {
-        0: 'line-md:menu-fold-left',
-        1: 'line-md:menu-fold-right'
+  return (
+    get(
+      {
+        0: {
+          0: 'line-md:menu-fold-left',
+          1: 'line-md:menu-fold-right'
+        },
+        1: {
+          0: 'ph-caret-double-left-bold',
+          1: 'ph-caret-double-right-bold'
+        }
       },
-      1: {
-        0: 'ph-caret-double-left-bold',
-        1: 'ph-caret-double-right-bold'
-      }
-    },
-    `[${arrowIcon}][${collapsed}]`
+      `[${arrowIcon}][${collapsed}]`
+    ) || 'line-md:menu-fold-left'
   )
 })
 </script>

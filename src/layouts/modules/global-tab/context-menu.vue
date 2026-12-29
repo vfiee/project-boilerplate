@@ -1,35 +1,44 @@
-<script setup>
+<script setup lang="ts">
 import { useTabStore } from '@/stores'
 import { Icon } from '@iconify/vue'
+import type { Trigger } from 'ant-design-vue/es/dropdown/props'
 import { computed } from 'vue'
 
 defineOptions({
   name: 'ContextMenu'
 })
 
-const props = defineProps({
-  tabId: {
-    type: String,
-    required: true
-  },
-  trigger: {
-    type: Array,
-    default: () => ['contextmenu']
-  },
-  excludeKeys: {
-    type: Array,
-    default: () => []
-  },
-  disabledKeys: {
-    type: Array,
-    default: () => []
-  }
+type DropdownKey =
+  | 'closeCurrent'
+  | 'closeOther'
+  | 'closeLeft'
+  | 'closeRight'
+  | 'closeAll'
+
+interface DropdownOption {
+  key: DropdownKey
+  label: string
+  icon: string
+  disabled?: boolean
+}
+
+interface Props {
+  tabId: string
+  trigger?: Trigger[]
+  excludeKeys?: DropdownKey[]
+  disabledKeys?: DropdownKey[]
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  trigger: () => ['contextmenu'],
+  excludeKeys: () => [],
+  disabledKeys: () => []
 })
 
 const { removeTab, clearTabs, clearLeftTabs, clearRightTabs } = useTabStore()
 
-const options = computed(() => {
-  const opts = [
+const options = computed<DropdownOption[]>(() => {
+  const opts: DropdownOption[] = [
     {
       key: 'closeCurrent',
       label: '关闭当前',
@@ -70,7 +79,7 @@ const options = computed(() => {
   return result
 })
 
-const dropdownAction = {
+const dropdownAction: Record<DropdownKey, () => void> = {
   closeCurrent() {
     removeTab(props.tabId)
   },

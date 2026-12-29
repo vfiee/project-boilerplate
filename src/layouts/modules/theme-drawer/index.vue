@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import ButtonIcon from '@/components/buttonIcon/index.vue'
 import { useThemeStore } from '@/stores'
 import ConfigOperation from './modules/config-operation.vue'

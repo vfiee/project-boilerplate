@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { GLOBAL_SIDER_MENU_ID } from '@/config'
 import { useAppStore, useThemeStore } from '@/stores'
 import { computed } from 'vue'

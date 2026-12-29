@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useAppStore, useThemeStore } from '@/stores'
 import { computed } from 'vue'
 import { AdminLayout, __SCROLL_EL_ID } from '../modules/admin'
@@ -17,9 +17,12 @@ defineOptions({
 const appStore = useAppStore()
 const themeStore = useThemeStore()
 
-const siderWidth = computed(() => themeStore.sider.siderWidth)
+const siderWidth = computed(() => themeStore.sider.width)
 const siderVisible = computed(() => themeStore.layout.mode !== 'horizontal')
 const siderCollapsedWidth = computed(() => themeStore.sider.collapsedWidth)
+const layoutMode = computed(() =>
+  themeStore.layout.mode.includes('horizontal') ? 'horizontal' : 'vertical'
+)
 
 const headerProps = computed(() => {
   const { mode } = themeStore.layout
@@ -58,7 +61,7 @@ const headerProps = computed(() => {
     :mode="layoutMode"
     :scroll-el-id="__SCROLL_EL_ID"
     :scroll-mode="themeStore.layout.scrollMode"
-    :is-mobile="themeStore.isMobile"
+    :is-mobile="appStore.isMobile"
     :full-content="appStore.fullContent"
     :fixed-top="themeStore.fixedHeaderAndTab"
     :header-height="themeStore.header.height"

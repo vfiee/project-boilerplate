@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useAppStore, useThemeStore } from '@/stores';
 import LayoutModeCard from '../components/layout-mode-card.vue';
 // import SettingItem from '../components/setting-item.vue';
@@ -10,7 +10,7 @@ defineOptions({
 const appStore = useAppStore()
 const themeStore = useThemeStore()
 
-function handleReverseHorizontalMixChange(value) {
+function handleReverseHorizontalMixChange(value: boolean) {
   themeStore.setLayoutReverseHorizontalMix(value)
 }
 </script>

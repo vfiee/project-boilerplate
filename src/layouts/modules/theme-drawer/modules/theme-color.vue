@@ -1,4 +1,5 @@
-<script setup>
+<script setup lang="ts">
+import type { ThemeColors } from '@/stores/modules/theme/share'
 import ColorPicker from '@/components/colorPicker/index.vue'
 import { useThemeStore } from '@/stores'
 import SettingItem from '../components/setting-item.vue'
@@ -9,8 +10,8 @@ defineOptions({
 
 const themeStore = useThemeStore()
 
-function getThemeColorLabel(key) {
-  const colorMap = {
+function getThemeColorLabel(key: keyof ThemeColors) {
+  const colorMap: Record<keyof ThemeColors, string> = {
     primary: '主色',
     info: '信息色',
     success: '成功色',
@@ -20,7 +21,7 @@ function getThemeColorLabel(key) {
   return colorMap[key]
 }
 
-function handleUpdateColor(color, key) {
+function handleUpdateColor(color: string, key: keyof ThemeColors) {
   themeStore.updateThemeColors(key, color)
 }
 </script>

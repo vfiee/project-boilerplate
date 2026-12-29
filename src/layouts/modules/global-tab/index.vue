@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import BetterScroll from '@/components/betterScroll/index.vue'
 import DarkModeContainer from '@/components/darkModeContainer/index.vue'
 import FullScreen from '@/components/fullScreenIcon/index.vue'
@@ -52,7 +52,7 @@ async function scrollToActiveTab() {
   }
 }
 
-function scrollByClientX(clientX) {
+function scrollByClientX(clientX: number) {
   const currentX = clientX - bsWrapperLeft.value
   const deltaX = currentX - bsWrapperWidth.value / 2
 
@@ -67,7 +67,9 @@ function scrollByClientX(clientX) {
   }
 }
 
-function getContextMenuDisabledKeys(tabId) {
+function getContextMenuDisabledKeys(
+  tabId: string
+): ('closeCurrent' | 'closeLeft')[] {
   return tabStore.isTabRetain(tabId) ? ['closeCurrent', 'closeLeft'] : []
 }
 
@@ -76,7 +78,9 @@ async function refresh() {
 }
 
 function removeFocus() {
-  document.activeElement?.blur()
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur()
+  }
 }
 
 function init() {
@@ -135,7 +139,7 @@ init()
             >
               <template #prefix>
                 <Icon
-                  :icon="tab.icon"
+                  :icon="tab.icon || ''"
                   class="inline-block align-text-bottom text-16px"
                 />
               </template>

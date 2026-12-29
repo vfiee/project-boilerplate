@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useRouterStore, useThemeStore } from '@/stores'
 import { createReusableTemplate } from '@vueuse/core'
 import { useAttrs } from 'vue'
@@ -14,9 +14,13 @@ const router = useRouter()
 const themeStore = useThemeStore()
 const routerStore = useRouterStore()
 
-const [DefineBreadcrumbContent, BreadcrumbContent] = createReusableTemplate()
+import type { AppMenu } from '@/stores/modules/router/share'
 
-function handleClickMenu(key) {
+const [DefineBreadcrumbContent, BreadcrumbContent] = createReusableTemplate<{
+  breadcrumb: AppMenu
+}>()
+
+function handleClickMenu(key: string) {
   router.push({ name: key })
 }
 </script>

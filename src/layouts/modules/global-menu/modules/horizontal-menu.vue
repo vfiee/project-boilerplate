@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { GLOBAL_HEADER_MENU_ID } from '@/config'
 import { useRouterStore, useThemeStore } from '@/stores'
 import { useRouter } from 'vue-router'
@@ -13,8 +13,14 @@ const themeStore = useThemeStore()
 const routeStore = useRouterStore()
 const { selectedKey } = useMenu()
 
-function handleClickMenu(menuInfo) {
-  router.push(menuInfo.item.originItemValue.routePath)
+import type { AppMenu } from '@/stores/modules/router/share'
+import type { MenuInfo } from 'ant-design-vue/es/menu/src/interface'
+
+function handleClickMenu(menuInfo: MenuInfo) {
+  const origin = menuInfo.item.originItemValue as AppMenu | undefined
+  if (origin?.routePath) {
+    router.push(origin.routePath)
+  }
 }
 </script>
 

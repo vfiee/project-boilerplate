@@ -1,6 +1,11 @@
 import { merge } from 'lodash-es'
+import type { ExtractPropTypes, PropType } from 'vue'
 
 export const __SCROLL_EL_ID = 'ADMIN_LAYOUT_SCROLL_ID'
+export const LAYOUT_MAX_Z_INDEX = 100
+
+export type LayoutMode = 'horizontal' | 'vertical'
+export type LayoutScrollMode = 'wrapper' | 'content'
 
 export const layoutHeaderProps = {
   headerVisible: {
@@ -93,52 +98,68 @@ export const layoutFooterProps = {
   }
 }
 
-export const adminLayoutProps = merge(
-  {
-    mode: {
-      type: String,
-      // 'horizontal' | 'vertical'
-      default: 'vertical'
-    },
-    scrollMode: {
-      type: String,
-      // 'wrapper' | 'content';
-      default: 'content'
-    },
-    scrollElId: {
-      type: String,
-      default: __SCROLL_EL_ID
-    },
-    scrollElClass: {
-      type: String
-    },
-    scrollWrapperClass: {
-      type: String
-    },
-    commonClass: {
-      type: String,
-      default: 'transition-all-300'
-    },
-    fixedTop: {
-      type: Boolean,
-      default: true
-    },
-    isMobile: {
-      type: Boolean
-    },
-    maxZIndex: {
-      type: Number,
-      default: 100
-    }
+export const adminLayoutProps = {
+  mode: {
+    type: String as PropType<LayoutMode>,
+    default: 'vertical'
   },
-  layoutHeaderProps,
-  layoutContentProps,
-  layoutFooterProps,
-  layoutSiderProps,
-  layoutTabProps
-)
+  scrollMode: {
+    type: String as PropType<LayoutScrollMode>,
+    default: 'content'
+  },
+  scrollElId: {
+    type: String,
+    default: __SCROLL_EL_ID
+  },
+  scrollElClass: {
+    type: String,
+    default: ''
+  },
+  scrollWrapperClass: {
+    type: String,
+    default: ''
+  },
+  commonClass: {
+    type: String,
+    default: 'transition-all-300'
+  },
+  fixedTop: {
+    type: Boolean,
+    default: true
+  },
+  isMobile: {
+    type: Boolean,
+    default: false
+  },
+  maxZIndex: {
+    type: Number,
+    default: LAYOUT_MAX_Z_INDEX
+  },
+  ...layoutHeaderProps,
+  ...layoutContentProps,
+  ...layoutFooterProps,
+  ...layoutSiderProps,
+  ...layoutTabProps
+}
 
-function createLayoutCssVarsByCssVarsProps(props) {
+export type AdminLayoutProps = ExtractPropTypes<typeof adminLayoutProps>
+
+interface LayoutCssVarsProps {
+  headerHeight: number
+  headerZIndex: number
+  tabHeight: number
+  tabZIndex: number
+  siderWidth: number
+  siderCollapsedWidth: number
+  siderZIndex: number
+  mobileSiderZIndex: number
+  footerHeight: number
+  footerZIndex: number
+}
+
+function createLayoutCssVarsByCssVarsProps(
+  props: LayoutCssVarsProps
+): Record<string, string | number> {
   const {
     headerHeight,
     headerZIndex,
@@ -167,19 +188,19 @@ function createLayoutCssVarsByCssVarsProps(props) {
 
 /**
  * Create layout css vars
- *
- * @param props
  */
-export function createLayoutCssVars(props) {
+export function createLayoutCssVars(
+  props: Partial<AdminLayoutProps>
+): Record<string, string | number> {
   const {
-    mode,
-    isMobile,
+    mode = 'vertical',
+    isMobile = false,
     maxZIndex = LAYOUT_MAX_Z_INDEX,
-    headerHeight,
-    tabHeight,
-    siderWidth,
-    siderCollapsedWidth,
-    footerHeight
+    headerHeight = 56,
+    tabHeight = 48,
+    siderWidth = 220,
+    siderCollapsedWidth = 64,
+    footerHeight = 48
   } = props
 
   const headerZIndex = maxZIndex - 3

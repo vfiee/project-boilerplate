@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
 import { adminLayoutProps, createLayoutCssVars } from './props'
 
@@ -70,7 +70,7 @@ const siderPaddingClass = computed(() => {
 })
 
 function handleClickMask() {
-  emit('update:siderCollapse', true)
+  emits('update:siderCollapse', true)
 }
 </script>
 <template>

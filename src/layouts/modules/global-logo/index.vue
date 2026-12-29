@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { SYSTEM_NAME } from '@/config'
 import { Icon } from '@iconify/vue'
 

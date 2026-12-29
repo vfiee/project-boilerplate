@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import DarkModeContainer from '@/components/darkModeContainer/index.vue'
 import FullScreen from '@/components/fullScreenIcon/index.vue'
 import { GLOBAL_HEADER_MENU_ID } from '@/config'

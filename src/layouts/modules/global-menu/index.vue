@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useAppStore, useThemeStore } from '@/stores'
 import { transformColorWithOpacity } from '@/utils'
 import { computed } from 'vue'
@@ -16,16 +16,12 @@ const appStore = useAppStore()
 const themeStore = useThemeStore()
 
 const activeMenu = computed(() => {
-  const menuMap = {
+  const menuMap: Record<string, typeof VerticalMenu> = {
     vertical: VerticalMenu,
-    // 'vertical-mix': VerticalMixMenu
     horizontal: HorizontalMenu
-    // 'horizontal-mix': themeStore.layout.reverseHorizontalMix
-    //   ? ReversedHorizontalMixMenu
-    //   : HorizontalMixMenu
   }
 
-  return menuMap[themeStore.layout.mode]
+  return menuMap[themeStore.layout.mode] || VerticalMenu
 })
 
 const reRenderVertical = computed(
@@ -43,7 +39,7 @@ const selectedBgColor = computed(() => {
 </script>
 
 <template>
-  <component :is="activeMenu" :key="reRenderVertical" />
+  <component :is="activeMenu" :key="String(reRenderVertical)" />
 </template>
 
 <style>

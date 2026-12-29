@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 defineOptions({
   name: 'LayoutModeCard'
 })
@@ -16,7 +16,18 @@ const props = defineProps({
 const slots = defineSlots()
 const emit = defineEmits(['update:mode'])
 
-const layoutConfig = {
+import type { TooltipPlacement } from 'ant-design-vue/es/tooltip'
+
+const layoutConfig: Record<
+  string,
+  {
+    placement: TooltipPlacement
+    headerClass: string
+    menuClass: string
+    mainClass: string
+    title: string
+  }
+> = {
   vertical: {
     placement: 'bottom',
     headerClass: '',
@@ -47,7 +58,7 @@ const layoutConfig = {
   // }
 }
 
-function handleChangeMode(mode) {
+function handleChangeMode(mode: string) {
   if (props.disabled) return
 
   emit('update:mode', mode)

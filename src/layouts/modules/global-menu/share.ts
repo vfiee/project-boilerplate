@@ -4,13 +4,11 @@ import { useRoute } from 'vue-router'
 export function useMenu() {
   const route = useRoute()
 
-  const selectedKey = computed(() => {
+  const selectedKey = computed<string>(() => {
     const { hideInMenu, activeMenu } = route.meta
-    const name = route.name
+    const name = String(route.name ?? '')
 
-    const routeName = (hideInMenu ? activeMenu : name) || name
-
-    return routeName
+    return (hideInMenu ? activeMenu : name) || name
   })
 
   return {

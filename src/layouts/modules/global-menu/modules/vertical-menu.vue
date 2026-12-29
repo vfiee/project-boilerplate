@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { GLOBAL_SIDER_MENU_ID } from '@/config'
 import { useAppStore, useRouterStore, useThemeStore } from '@/stores'
 import { computed, Teleport } from 'vue'
@@ -30,8 +30,14 @@ const openKeys = computed(() => {
   return routerStore.getSelectedMenuKeyPath(selectedKey.value)
 })
 
-function handleClickMenu(menuInfo) {
-  router.push(menuInfo.item.originItemValue.routePath)
+import type { AppMenu } from '@/stores/modules/router/share'
+import type { MenuInfo } from 'ant-design-vue/es/menu/src/interface'
+
+function handleClickMenu(menuInfo: MenuInfo) {
+  const origin = menuInfo.item.originItemValue as AppMenu | undefined
+  if (origin?.routePath) {
+    router.push(origin.routePath)
+  }
 }
 </script>
 

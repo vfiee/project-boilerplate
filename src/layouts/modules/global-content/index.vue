@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useAppStore, useRouterStore, useThemeStore } from '@/stores'
 import { computed } from 'vue'
 import { __SCROLL_EL_ID } from '../admin'

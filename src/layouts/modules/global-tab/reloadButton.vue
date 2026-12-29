@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import ButtonIcon from '@/components/buttonIcon/index.vue'
 import { Icon } from '@iconify/vue'
 

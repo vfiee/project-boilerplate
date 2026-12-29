@@ -1,4 +1,5 @@
-<script setup>
+<script setup lang="ts">
+import type { ThemeScheme } from '@/config'
 import { useThemeStore } from '@/stores'
 import { Icon } from '@iconify/vue'
 import { computed } from 'vue'
@@ -10,20 +11,19 @@ defineOptions({
 
 const themeStore = useThemeStore()
 
-const icons = {
+const icons: Record<ThemeScheme, string> = {
   light: 'material-symbols:sunny',
   dark: 'material-symbols:nightlight-rounded',
   auto: 'material-symbols:hdr-auto'
 }
 
 function getSegmentOptions() {
-  const themeKeys = ['light', 'dark', 'auto']
+  const themeKeys: ThemeScheme[] = ['light', 'dark', 'auto']
   const opts = themeKeys.map((item) => {
-    const key = item
     return {
       value: item,
       payload: {
-        icon: icons[key]
+        icon: icons[item]
       }
     }
   })
@@ -33,20 +33,20 @@ function getSegmentOptions() {
 
 const options = getSegmentOptions()
 
-function handleSegmentChange(value) {
-  themeStore.setThemeScheme(value)
+function handleSegmentChange(value: string | number) {
+  themeStore.setThemeScheme(value as ThemeScheme)
 }
 
 const showSiderInverted = computed(
   () => !themeStore.darkMode && themeStore.layout.mode.includes('vertical')
 )
 
-function handleGrayscaleChange(value) {
-  themeStore.setGrayscale(value)
+function handleGrayscaleChange(value: boolean | string | number) {
+  themeStore.setGrayscale(Boolean(value))
 }
 
-function handleColourWeaknessChange(value) {
-  themeStore.setColourWeakness(value)
+function handleColourWeaknessChange(value: boolean | string | number) {
+  themeStore.setColourWeakness(Boolean(value))
 }
 </script>
 

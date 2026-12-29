@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useAuthStore } from '@/stores'
 import { Icon } from '@iconify/vue'
 import { Modal } from 'ant-design-vue'
