@@ -232,6 +232,22 @@ export function createGatewayProxyMiddleware(
 			forwardHeaders["x-forwarded-for"] = req.socket.remoteAddress
 		}
 
+		const hasParsedBody =
+			req.body !== undefined &&
+			req.method !== "GET" &&
+			req.method !== "HEAD" &&
+			Boolean(req.readableEnded || req.complete)
+		const serializedBody = hasParsedBody
+			? typeof req.body === "string" || Buffer.isBuffer(req.body)
+				? req.body
+				: JSON.stringify(req.body)
+			: undefined
+		if (serializedBody !== undefined) {
+			forwardHeaders["content-length"] = String(
+				Buffer.byteLength(serializedBody)
+			)
+		}
+
 		const upstreamReq = httpRequest(
 			targetUrl,
 			{
@@ -266,7 +282,13 @@ export function createGatewayProxyMiddleware(
 			}
 		})
 
-		req.pipe(upstreamReq, { end: true })
+		if (serializedBody !== undefined) {
+			upstreamReq.end(serializedBody)
+		} else if (req.method === "GET" || req.method === "HEAD") {
+			upstreamReq.end()
+		} else {
+			req.pipe(upstreamReq, { end: true })
+		}
 	}
 }
 

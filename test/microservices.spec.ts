@@ -740,6 +740,64 @@ describe("packages/common & microservices (100% coverage)", () => {
 			})
 			expect(JSON.parse(body)).toEqual({ proxied: true })
 
+			// Parsed JSON object body (already consumed stream)
+			let postBody = ""
+			const resPostObj: any = new Writable({
+				write(chunk, _enc, cb) {
+					postBody += chunk.toString()
+					cb()
+				}
+			})
+			resPostObj.writeHead = vi.fn()
+			const reqPostObj: any = {
+				originalUrl: "/api/music/app/music/create",
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: { title: "Song" },
+				readableEnded: true
+			}
+			await new Promise<void>(resolve => {
+				resPostObj.on("finish", resolve)
+				proxy(reqPostObj, resPostObj, vi.fn())
+			})
+			expect(JSON.parse(postBody)).toEqual({ proxied: true })
+
+			// Parsed string body & unparsed POST stream
+			const resPostStr: any = new Writable({
+				write(_chunk, _enc, cb) {
+					cb()
+				}
+			})
+			resPostStr.writeHead = vi.fn()
+			await new Promise<void>(resolve => {
+				resPostStr.on("finish", resolve)
+				proxy(
+					{
+						url: "/api/music/app/music/raw",
+						method: "POST",
+						headers: {},
+						body: "raw-text",
+						complete: true
+					},
+					resPostStr,
+					vi.fn()
+				)
+			})
+			const resPostStream: any = new Writable({
+				write(_chunk, _enc, cb) {
+					cb()
+				}
+			})
+			resPostStream.writeHead = vi.fn()
+			const reqPostStream = Readable.from(["chunk"]) as any
+			reqPostStream.url = "/api/music/app/music/stream"
+			reqPostStream.method = "POST"
+			reqPostStream.headers = {}
+			await new Promise<void>(resolve => {
+				resPostStream.on("finish", resolve)
+				proxy(reqPostStream, resPostStream, vi.fn())
+			})
+
 			// Slow upstream -> 504 Gateway Timeout
 			process.env.MUSIC_SERVICE_URL = `http://127.0.0.1:${slowAddr.port}`
 			const resTimeout: any = {
