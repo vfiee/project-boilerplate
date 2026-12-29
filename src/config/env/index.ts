@@ -18,12 +18,16 @@ export const envs: EnvItemConfig[] = [
 		name: "测试环境",
 		modules: {
 			common: {
-				proxyPrefix: "book-test",
-				url: "https://test-book.xxx.com"
+				proxyPrefix: "identity-api",
+				url: "http://127.0.0.1:7003"
 			},
-			login: {
-				proxyPrefix: "login-test",
-				url: "https://test-login.xxx.com"
+			auth: {
+				proxyPrefix: "identity-api",
+				url: "http://127.0.0.1:7003"
+			},
+			storage: {
+				proxyPrefix: "storage-api",
+				url: "http://127.0.0.1:7006"
 			}
 		}
 	},
@@ -32,12 +36,16 @@ export const envs: EnvItemConfig[] = [
 		name: "正式环境",
 		modules: {
 			common: {
-				proxyPrefix: "book",
-				url: "https://book.xxx.com"
+				proxyPrefix: "identity-api",
+				url: "http://127.0.0.1:7003"
 			},
-			login: {
-				proxyPrefix: "login",
-				url: "https://login.xxx.com"
+			auth: {
+				proxyPrefix: "identity-api",
+				url: "http://127.0.0.1:7003"
+			},
+			storage: {
+				proxyPrefix: "storage-api",
+				url: "http://127.0.0.1:7006"
 			}
 		}
 	}

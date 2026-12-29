@@ -3,6 +3,7 @@ import { visualizer } from "rollup-plugin-visualizer"
 import { defineConfig, loadEnv } from "vite-plus"
 import type { PluginOption } from "vite"
 import { getBuildTime, setupVitePlugins } from "./build"
+import { getProxyConfig } from "./src/config/env"
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -23,7 +24,7 @@ export default defineConfig(({ mode }) => {
 			open: false,
 			port: 4433,
 			host: "0.0.0.0",
-			// proxy: getProxyConfig(),
+			proxy: getProxyConfig(),
 			envPrefix: ["VITE_", "APP_"]
 		},
 		build: {

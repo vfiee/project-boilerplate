@@ -4,6 +4,9 @@ declare module "axios" {
 	export interface AxiosRequestConfig {
 		module?: string
 		toast?: boolean
+		skipAuth?: boolean
+		useRefreshToken?: boolean
+		_retry?: boolean
 	}
 }
 
