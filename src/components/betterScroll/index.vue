@@ -1,23 +1,25 @@
 <script setup lang="ts">
 import BScroll from "@better-scroll/core"
+import type { Options } from "@better-scroll/core"
 import { useElementSize } from "@vueuse/core"
-import { computed, onMounted, ref, watch } from "vue"
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
 
 defineOptions({ name: "BetterScroll" })
 
-const props = defineProps({
-	options: {
-		type: Object,
-		default: () => ({})
-	}
+interface Props {
+	options?: Options
+}
+
+const props = withDefaults(defineProps<Props>(), {
+	options: () => ({})
 })
 
-const bsWrapper = ref()
-const bsContent = ref()
+const bsWrapper = ref<HTMLElement | null>(null)
+const bsContent = ref<HTMLElement | null>(null)
 const { width: wrapWidth } = useElementSize(bsWrapper)
 const { width, height } = useElementSize(bsContent)
 
-const instance = ref()
+const instance = ref<BScroll | null>(null)
 const isScrollY = computed(() => Boolean(props.options.scrollY))
 
 function initBetterScroll() {
@@ -25,13 +27,17 @@ function initBetterScroll() {
 	instance.value = new BScroll(bsWrapper.value, props.options)
 }
 
-// refresh BS when scroll element size changed
-watch([() => wrapWidth.value, () => width.value, () => height.value], () => {
+watch([wrapWidth, width, height], () => {
 	instance.value?.refresh()
 })
 
 onMounted(() => {
 	initBetterScroll()
+})
+
+onBeforeUnmount(() => {
+	instance.value?.destroy()
+	instance.value = null
 })
 
 defineExpose({ instance })

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ColorPicker from "@simonwep/pickr"
 import "@simonwep/pickr/dist/themes/nano.min.css"
-import { onMounted, ref, watch } from "vue"
+import { onBeforeUnmount, onMounted, ref, watch } from "vue"
 
 defineOptions({
 	name: "ColorPicker"
@@ -106,6 +106,11 @@ watch(
 
 onMounted(() => {
 	initColorPicker()
+})
+
+onBeforeUnmount(() => {
+	instance.value?.destroyAndRemove()
+	instance.value = null
 })
 </script>
 

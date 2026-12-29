@@ -5,11 +5,12 @@ import FullScreen from "@/components/fullScreenIcon/index.vue"
 import PageTab from "@/components/pageTab/index.vue"
 import { useAppStore, useTabStore, useThemeStore } from "@/stores"
 import { Icon } from "@iconify/vue"
-import { useElementBounding } from "@vueuse/core"
-import { nextTick, ref, watch } from "vue"
+import { storeToRefs } from "pinia"
+import { watch } from "vue"
 import { useRoute } from "vue-router"
 import ContextMenu from "./context-menu.vue"
 import ReloadButton from "./reloadButton.vue"
+import { TAB_DATA_ID, useTabScroll } from "./useTabScroll"
 
 defineOptions({
 	name: "GlobalTab"
@@ -19,53 +20,10 @@ const route = useRoute()
 const appStore = useAppStore()
 const themeStore = useThemeStore()
 const tabStore = useTabStore()
+const { activeTabId } = storeToRefs(tabStore)
 
-const bsWrapper = ref()
-const { width: bsWrapperWidth, left: bsWrapperLeft } =
-	useElementBounding(bsWrapper)
-const bsScroll = ref()
-const tabRef = ref()
-
-const TAB_DATA_ID = "data-tab-id"
-
-async function scrollToActiveTab() {
-	await nextTick()
-	if (!tabRef.value) return
-
-	const { children } = tabRef.value
-
-	for (let i = 0; i < children.length; i += 1) {
-		const child = children[i]
-
-		const { value: tabId } = child.attributes[TAB_DATA_ID]
-
-		if (tabId === tabStore.activeTabId) {
-			const { left, width } = child.getBoundingClientRect()
-			const clientX = left + width / 2
-
-			setTimeout(() => {
-				scrollByClientX(clientX)
-			}, 50)
-
-			break
-		}
-	}
-}
-
-function scrollByClientX(clientX: number) {
-	const currentX = clientX - bsWrapperLeft.value
-	const deltaX = currentX - bsWrapperWidth.value / 2
-
-	if (bsScroll.value?.instance) {
-		const { maxScrollX, x: leftX, scrollBy } = bsScroll.value.instance
-
-		const rightX = maxScrollX - leftX
-		const update =
-			deltaX > 0 ? Math.max(-deltaX, rightX) : Math.min(-deltaX, -leftX)
-
-		scrollBy(update, 0, 300)
-	}
-}
+const { bsWrapper, bsScroll, tabRef, scrollToActiveTab, removeFocus } =
+	useTabScroll(activeTabId)
 
 function getContextMenuDisabledKeys(
 	tabId: string
@@ -73,35 +31,20 @@ function getContextMenuDisabledKeys(
 	return tabStore.isTabRetain(tabId) ? ["closeCurrent", "closeLeft"] : []
 }
 
-async function refresh() {
+function refresh() {
 	appStore.reloadPage(500)
 }
 
-function removeFocus() {
-	if (document.activeElement instanceof HTMLElement) {
-		document.activeElement.blur()
-	}
-}
-
-function init() {
-	tabStore.initTabStore(route)
-}
-
-// watch
 watch(
 	() => route.fullPath,
-	() => {
-		tabStore.addTab(route)
-	}
-)
-watch(
-	() => tabStore.activeTabId,
-	() => {
-		scrollToActiveTab()
-	}
+	() => tabStore.addTab(route)
 )
 
-init()
+watch(activeTabId, () => {
+	scrollToActiveTab()
+})
+
+tabStore.initTabStore(route)
 </script>
 
 <template>

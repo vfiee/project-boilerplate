@@ -24,7 +24,7 @@ const rules = computed(() => {
 	return {
 		phone: formRules.phone,
 		password: formRules.pwd,
-		confirmPassword: createConfirmPwdRule(model.password)
+		confirmPassword: createConfirmPwdRule(() => model.password)
 	}
 })
 

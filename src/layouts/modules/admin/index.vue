@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue"
-import { adminLayoutProps, createLayoutCssVars } from "./props"
+import { adminLayoutProps } from "./props"
+import { useAdminLayout } from "./useAdminLayout"
 
 defineOptions({
 	name: "AdminLayout"
@@ -8,66 +8,25 @@ defineOptions({
 
 const slots = defineSlots()
 const props = defineProps(adminLayoutProps)
-const emits = defineEmits(["update:siderCollapse"])
+const emits = defineEmits<{
+	"update:siderCollapse": [collapse: boolean]
+}>()
 
-const cssVars = computed(() => createLayoutCssVars(props))
-
-// config visible
-const showHeader = computed(() => Boolean(slots.header) && props.headerVisible)
-const showTab = computed(() => Boolean(slots.tab) && props.tabVisible)
-const showSider = computed(
-	() => !props.isMobile && Boolean(slots.sider) && props.siderVisible
-)
-const showMobileSider = computed(
-	() => props.isMobile && Boolean(slots.sider) && props.siderVisible
-)
-const showFooter = computed(() => Boolean(slots.footer) && props.footerVisible)
-
-// scroll mode
-const isWrapperScroll = computed(() => props.scrollMode === "wrapper")
-const isContentScroll = computed(() => props.scrollMode === "content")
-
-// layout direction
-const isVertical = computed(() => props.mode === "vertical")
-const isHorizontal = computed(() => props.mode === "horizontal")
-
-const fixedHeaderAndTab = computed(
-	() => props.fixedTop || (isHorizontal.value && isWrapperScroll.value)
-)
-
-// css
-const leftGapClass = computed(() => {
-	if (!props.fullContent && showSider.value) {
-		return props.siderCollapse ? "left-gap_collapsed" : "left-gap"
-	}
-	return ""
-})
-
-const headerLeftGapClass = computed(() =>
-	isVertical.value ? leftGapClass.value : ""
-)
-
-const footerLeftGapClass = computed(() => {
-	const condition1 = isVertical.value
-	const condition2 =
-		isHorizontal.value && isWrapperScroll.value && !props.fixedFooter
-	const condition3 = Boolean(isHorizontal.value && props.rightFooter)
-
-	return condition1 || condition2 || condition3 ? leftGapClass.value : ""
-})
-
-const siderPaddingClass = computed(() => {
-	const cls = []
-
-	if (showHeader.value && !headerLeftGapClass.value) {
-		cls.push("sider-padding-top")
-	}
-	if (showFooter.value && !footerLeftGapClass.value) {
-		cls.push("sider-padding-bottom")
-	}
-
-	return cls.join(" ")
-})
+const {
+	cssVars,
+	showHeader,
+	showTab,
+	showSider,
+	showMobileSider,
+	showFooter,
+	isWrapperScroll,
+	isContentScroll,
+	fixedHeaderAndTab,
+	leftGapClass,
+	headerLeftGapClass,
+	footerLeftGapClass,
+	siderPaddingClass
+} = useAdminLayout(props, slots)
 
 function handleClickMask() {
 	emits("update:siderCollapse", true)

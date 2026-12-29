@@ -2,7 +2,6 @@
 import { GLOBAL_SIDER_MENU_ID } from "@/config"
 import { useAppStore, useRouterStore, useThemeStore } from "@/stores"
 import { computed, Teleport } from "vue"
-import { useRouter } from "vue-router"
 import { useMenu } from "../share"
 
 defineOptions({
@@ -12,9 +11,7 @@ defineOptions({
 const appStore = useAppStore()
 const themeStore = useThemeStore()
 const routerStore = useRouterStore()
-const router = useRouter()
-
-const { selectedKey } = useMenu()
+const { selectedKey, handleClickMenu } = useMenu()
 
 const darkTheme = computed(
 	() => !themeStore.darkMode && themeStore.sider.inverted
@@ -24,21 +21,8 @@ const menuTheme = computed(() => (darkTheme.value ? "dark" : "light"))
 
 const openKeys = computed(() => {
 	if (appStore.siderCollapse || !selectedKey.value) return []
-
-	if (!selectedKey.value) return []
-
 	return routerStore.getSelectedMenuKeyPath(selectedKey.value)
 })
-
-import type { AppMenu } from "@/stores/modules/router/share"
-import type { MenuInfo } from "ant-design-vue/es/menu/src/interface"
-
-function handleClickMenu(menuInfo: MenuInfo) {
-	const origin = menuInfo.item.originItemValue as AppMenu | undefined
-	if (origin?.routePath) {
-		router.push(origin.routePath)
-	}
-}
 </script>
 
 <template>

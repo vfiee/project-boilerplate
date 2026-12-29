@@ -1,27 +1,15 @@
 <script setup lang="ts">
 import { GLOBAL_HEADER_MENU_ID } from "@/config"
 import { useRouterStore, useThemeStore } from "@/stores"
-import { useRouter } from "vue-router"
 import { useMenu } from "../share"
 
 defineOptions({
 	name: "HorizontalMenu"
 })
 
-const router = useRouter()
 const themeStore = useThemeStore()
 const routeStore = useRouterStore()
-const { selectedKey } = useMenu()
-
-import type { AppMenu } from "@/stores/modules/router/share"
-import type { MenuInfo } from "ant-design-vue/es/menu/src/interface"
-
-function handleClickMenu(menuInfo: MenuInfo) {
-	const origin = menuInfo.item.originItemValue as AppMenu | undefined
-	if (origin?.routePath) {
-		router.push(origin.routePath)
-	}
-}
+const { selectedKey, handleClickMenu } = useMenu()
 </script>
 
 <template>
