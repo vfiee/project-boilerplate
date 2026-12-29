@@ -58,7 +58,7 @@ export default defineConfig({
 				"packages/common/src/resilience/distributed-lock.ts",
 				"packages/common/src/resilience/idempotency.ts",
 				"packages/common/src/utils/utils.ts",
-				"packages/contracts/src/index.ts",
+				"packages/contracts/src/**/*.ts",
 				"apps/infra-service/src/modules/storage/providers/local-storage.provider.ts",
 				"apps/infra-service/src/modules/storage/services/storage.service.ts",
 				"apps/infra-service/src/modules/mail/providers/log-mail.provider.ts",
