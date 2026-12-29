@@ -2,9 +2,9 @@ import {
 	CONTEXT_HEADERS,
 	DEFAULT_LANGUAGE,
 	type SupportedLanguage
-} from "../../contracts/src"
-import { translateCommon } from "./i18n"
-import { normalizeBaseUrl } from "./utils"
+} from "../../../contracts/src"
+import { translateCommon } from "../i18n/i18n"
+import { normalizeBaseUrl } from "../utils/utils"
 
 export interface IServiceRequestOptions {
 	method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"

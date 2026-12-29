@@ -1,5 +1,5 @@
-import { DEFAULT_LANGUAGE } from "../../contracts/src"
-import { translateCommon } from "./i18n"
+import { DEFAULT_LANGUAGE } from "../../../contracts/src"
+import { translateCommon } from "../i18n/i18n"
 
 export function validateRequiredEnv(
 	serviceName: string,

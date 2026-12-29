@@ -2,7 +2,7 @@ import {
 	CONTEXT_HEADERS,
 	DEFAULT_LANGUAGE,
 	type SupportedLanguage
-} from "../../contracts/src"
+} from "../../../contracts/src"
 import { Global, Module } from "@nestjs/common"
 import {
 	AcceptLanguageResolver,

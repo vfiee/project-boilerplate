@@ -1,10 +1,13 @@
 import { Logger, Type, ValidationPipe } from "@nestjs/common"
 import { NestFactory } from "@nestjs/core"
 import { NestNodeApplication, NodeAdapter } from "@nestjs/platform-node"
-import { CONTEXT_HEADERS } from "../../contracts/src"
-import { GlobalHttpExceptionFilter } from "./exception-filter"
-import { createLanguageMiddleware, registerCommonI18nService } from "./i18n"
-import { generateTraceId } from "./utils"
+import { CONTEXT_HEADERS } from "../../../contracts/src"
+import { GlobalHttpExceptionFilter } from "../http/exception-filter"
+import {
+	createLanguageMiddleware,
+	registerCommonI18nService
+} from "../i18n/i18n"
+import { generateTraceId } from "../utils/utils"
 import { I18nService } from "nestjs-i18n"
 
 export interface IBootstrapOptions {

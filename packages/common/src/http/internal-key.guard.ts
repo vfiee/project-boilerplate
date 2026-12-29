@@ -5,8 +5,8 @@ import {
 	Injectable
 } from "@nestjs/common"
 import { createHash, timingSafeEqual } from "crypto"
-import { CONTEXT_HEADERS } from "../../contracts/src"
-import { getRequestLanguage, translateCommon } from "./i18n"
+import { CONTEXT_HEADERS } from "../../../contracts/src"
+import { getRequestLanguage, translateCommon } from "../i18n/i18n"
 
 /**
  * Constant-time comparison using SHA-256 digests so neither byte content

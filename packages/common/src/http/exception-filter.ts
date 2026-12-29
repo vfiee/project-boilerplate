@@ -6,8 +6,8 @@ import {
 	HttpStatus,
 	Logger
 } from "@nestjs/common"
-import { CONTEXT_HEADERS } from "../../contracts/src"
-import { getRequestLanguage, translateCommon } from "./i18n"
+import { CONTEXT_HEADERS } from "../../../contracts/src"
+import { getRequestLanguage, translateCommon } from "../i18n/i18n"
 
 export interface IErrorResponseBody {
 	statusCode: number
