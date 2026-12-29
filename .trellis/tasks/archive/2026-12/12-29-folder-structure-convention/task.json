@@ -1,0 +1,41 @@
+{
+  "id": "folder-structure-convention",
+  "name": "folder-structure-convention",
+  "title": "定义 Monorepo 文件夹结构与命名规范",
+  "description": "结合当前 NestJS 12 微服务架构（apps/* + packages/{contracts,common,database}），制定统一的目录结构、命名规则、模块内部层级、共享包准入标准与自动化校验方案，并沉淀到 .trellis/spec/backend/。",
+  "status": "completed",
+  "dev_type": "docs",
+  "scope": "architecture",
+  "package": null,
+  "priority": "P1",
+  "creator": "vyron",
+  "assignee": "vyron",
+  "createdAt": "2026-12-29",
+  "completedAt": "2026-12-29",
+  "branch": "nestjs",
+  "base_branch": "nestjs",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [
+    "制定顶层目录、apps/* 与 packages/* 的职责与命名规范",
+    "制定单个微服务与领域模块（module）的标准内部目录模板",
+    "制定文件命名后缀规范（controller / service / repository / entity / dto / guard / pipe / spec）",
+    "制定共享包准入红线与跨服务依赖规则",
+    "将定稿规范写入 .trellis/spec/backend/folder-structure.md 并同步 README.md / AGENTS.md",
+    "补充或更新 scripts/gen-service.mjs，确保脚手架生成的新服务严格符合规范"
+  ],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    ".trellis/spec/backend/",
+    "apps/",
+    "packages/contracts/",
+    "packages/common/",
+    "packages/database/",
+    "scripts/gen-service.mjs",
+    "README.md"
+  ],
+  "notes": "",
+  "meta": {}
+}

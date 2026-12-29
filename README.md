@@ -37,7 +37,7 @@ nestjs-boilerplate/
 └── docker-compose.yml       # MongoDB 副本集 + Redis + RabbitMQ + JWKS Server
 ```
 
-> **依赖红线**：`apps/*` → `packages/common` → `packages/contracts`（禁止反向引用）。
+> **依赖红线**：`apps/*` → `packages/*` → `packages/contracts`（禁止反向引用或 `apps/A` 直接引入 `apps/B`）。完整目录与命名规范见 [`.trellis/spec/backend/directory-structure.md`](./.trellis/spec/backend/directory-structure.md)。
 
 ## 核心特性
 
