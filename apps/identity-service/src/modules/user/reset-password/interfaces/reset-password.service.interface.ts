@@ -9,12 +9,12 @@ import {
 	IDatabaseSaveOptions,
 	IDatabaseUpdateManyOptions
 } from "@boilerplate/database"
-import { ResetPasswordCreateRequestDto } from "src/modules/reset-password/dtos/request/reset-password.create.request.dto"
-import { IResetPasswordRequest } from "src/modules/reset-password/interfaces/reset-password.interface"
+import { ResetPasswordCreateRequestDto } from "src/modules/user/reset-password/dtos/request/reset-password.create.request.dto"
+import { IResetPasswordRequest } from "src/modules/user/reset-password/interfaces/reset-password.interface"
 import {
 	ResetPasswordDoc,
 	ResetPasswordEntity
-} from "src/modules/reset-password/repository/entities/reset-password.entity"
+} from "src/modules/user/reset-password/repository/entities/reset-password.entity"
 
 export interface IResetPasswordService {
 	findAll(

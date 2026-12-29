@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, PipeTransform } from "@nestjs/common"
-import { ResetPasswordDoc } from "src/modules/reset-password/repository/entities/reset-password.entity"
-import { ResetPasswordService } from "src/modules/reset-password/services/reset-password.service"
+import { ResetPasswordDoc } from "src/modules/user/reset-password/repository/entities/reset-password.entity"
+import { ResetPasswordService } from "src/modules/user/reset-password/services/reset-password.service"
 import { ENUM_ROLE_STATUS_CODE_ERROR } from "src/modules/role/enums/role.status-code.enum"
 
 @Injectable()

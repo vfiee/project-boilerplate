@@ -5,7 +5,7 @@ import { InjectDatabaseModel } from "@boilerplate/database"
 import {
 	ResetPasswordDoc,
 	ResetPasswordEntity
-} from "src/modules/reset-password/repository/entities/reset-password.entity"
+} from "src/modules/user/reset-password/repository/entities/reset-password.entity"
 
 @Injectable()
 export class ResetPasswordRepository extends DatabaseRepositoryBase<

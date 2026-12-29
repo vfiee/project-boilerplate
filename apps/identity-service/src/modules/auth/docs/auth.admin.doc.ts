@@ -100,6 +100,18 @@ export function AuthAdminRefreshDoc(): MethodDecorator {
 	)
 }
 
+export function AuthAdminLogoutDoc(): MethodDecorator {
+	return applyDecorators(
+		Doc({
+			summary: "退出登录（撤销当前会话）"
+		}),
+		DocAuth({
+			jwtAccessToken: true
+		}),
+		DocResponse("auth.logout")
+	)
+}
+
 export function AuthAdminChangePasswordDoc(): MethodDecorator {
 	return applyDecorators(
 		Doc({

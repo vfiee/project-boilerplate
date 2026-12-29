@@ -4,8 +4,8 @@ import { DATABASE_CONNECTION_NAME } from "@boilerplate/database"
 import {
 	ResetPasswordEntity,
 	ResetPasswordSchema
-} from "src/modules/reset-password/repository/entities/reset-password.entity"
-import { ResetPasswordRepository } from "src/modules/reset-password/repository/repositories/reset-password.repository"
+} from "src/modules/user/reset-password/repository/entities/reset-password.entity"
+import { ResetPasswordRepository } from "src/modules/user/reset-password/repository/repositories/reset-password.repository"
 
 @Module({
 	providers: [ResetPasswordRepository],

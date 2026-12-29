@@ -44,6 +44,7 @@ import { ENUM_APP_STATUS_CODE_ERROR } from "src/app/enums/app.status-code.enum"
 import { DatabaseService } from "@boilerplate/database"
 import { Response } from "@boilerplate/core"
 import {
+	AuthJwtAccessProtected,
 	AuthJwtPayload,
 	AuthJwtRefreshProtected,
 	AuthJwtToken
@@ -52,6 +53,7 @@ import {
 	AuthAdminLoginCredentialDoc,
 	AuthAdminLoginSocialAppleDoc,
 	AuthAdminLoginSocialGoogleDoc,
+	AuthAdminLogoutDoc,
 	AuthAdminRefreshDoc,
 	AuthAdminSignUpDoc
 } from "src/modules/auth/docs/auth.admin.doc"
@@ -446,5 +448,23 @@ export class AuthAdminController {
 		}
 
 		return
+	}
+
+	@AuthAdminLogoutDoc()
+	@Response("auth.logout")
+	@AuthJwtAccessProtected()
+	@HttpCode(HttpStatus.OK)
+	@Post("/logout")
+	async logout(
+		@AuthJwtPayload("user") userId: string,
+		@AuthJwtPayload("session") sessionId: string
+	): Promise<void> {
+		const session = await this.sessionService.findOneActiveByIdAndUser(
+			sessionId,
+			userId
+		)
+		if (session) {
+			await this.sessionService.updateRevoke(session)
+		}
 	}
 }

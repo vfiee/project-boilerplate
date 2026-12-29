@@ -1,11 +1,11 @@
 import { applyDecorators } from "@nestjs/common"
 import { Doc, DocAuth, DocRequest, DocResponse } from "@boilerplate/core"
 import { ENUM_DOC_REQUEST_BODY_TYPE } from "@boilerplate/core"
-import { ResetPasswordDocParamsToken } from "src/modules/reset-password/constants/reset-password.doc.constant"
-import { ResetPasswordCreateRequestDto } from "src/modules/reset-password/dtos/request/reset-password.create.request.dto"
-import { ResetPasswordResetRequestDto } from "src/modules/reset-password/dtos/request/reset-password.reset.request.dto"
-import { ResetPasswordVerifyRequestDto } from "src/modules/reset-password/dtos/request/reset-password.verify.request.dto"
-import { ResetPasswordCreteResponseDto } from "src/modules/reset-password/dtos/response/reset-password.create.response.dto"
+import { ResetPasswordDocParamsToken } from "src/modules/user/reset-password/constants/reset-password.doc.constant"
+import { ResetPasswordCreateRequestDto } from "src/modules/user/reset-password/dtos/request/reset-password.create.request.dto"
+import { ResetPasswordResetRequestDto } from "src/modules/user/reset-password/dtos/request/reset-password.reset.request.dto"
+import { ResetPasswordVerifyRequestDto } from "src/modules/user/reset-password/dtos/request/reset-password.verify.request.dto"
+import { ResetPasswordCreteResponseDto } from "src/modules/user/reset-password/dtos/response/reset-password.create.response.dto"
 
 export function ResetPasswordPublicRequestDoc(): MethodDecorator {
 	return applyDecorators(
