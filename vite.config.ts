@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
 			}
 		},
 		server: {
-			open: true,
+			open: false,
 			port: 4433,
 			host: "0.0.0.0",
 			// proxy: getProxyConfig(),
