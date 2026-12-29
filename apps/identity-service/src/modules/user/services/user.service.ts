@@ -624,11 +624,22 @@ export class UserService implements IUserService {
 		return filterBadWord.isProfane(username)
 	}
 
-	mapProfile(user: IUserDoc | IUserEntity): UserProfileResponseDto {
-		return plainToInstance(
+	async findProfileByUserId(userId: string) {
+		return this.userProfileRepository.findOne({ userId })
+	}
+
+	mapProfile(
+		user: IUserDoc | IUserEntity,
+		avatarUrl?: string
+	): UserProfileResponseDto {
+		const mapped = plainToInstance(
 			UserProfileResponseDto,
 			user instanceof Document ? user.toObject() : user
 		)
+		if (avatarUrl !== undefined) {
+			mapped.avatarUrl = avatarUrl
+		}
+		return mapped
 	}
 
 	mapCensor(user: UserDoc | UserEntity): UserCensorResponseDto {

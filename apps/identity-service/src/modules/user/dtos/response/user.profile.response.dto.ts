@@ -23,4 +23,11 @@ export class UserProfileResponseDto extends OmitType(UserGetResponseDto, [
 	})
 	@Type(() => UserMobileNumberResponseDto)
 	mobileNumber?: UserMobileNumberResponseDto
+
+	@ApiProperty({
+		description: "Avatar URL or S3 object key from UserProfiles",
+		example: "https://cdn.example.com/avatars/user-1.png",
+		required: false
+	})
+	avatarUrl?: string
 }

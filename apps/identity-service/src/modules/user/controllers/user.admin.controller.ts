@@ -69,7 +69,11 @@ export class UserAdminController {
 		@AuthJwtPayload<IAuthJwtAccessTokenPayload>("user", UserActiveParsePipe)
 		user: IUserDoc
 	): Promise<IResponse<UserProfileResponseDto>> {
-		const mapped: UserProfileResponseDto = this.userService.mapProfile(user)
+		const profile = await this.userService.findProfileByUserId(user._id)
+		const mapped: UserProfileResponseDto = this.userService.mapProfile(
+			user,
+			profile?.avatarKey
+		)
 		return { data: mapped }
 	}
 
