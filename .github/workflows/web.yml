@@ -2,7 +2,7 @@ name: Build Web
 
 on:
   push:
-    branches: ['test', 'main']
+    branches: ["test", "main"]
 
 jobs:
   check-commit-message:
@@ -43,7 +43,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'pnpm'
+          cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install
@@ -59,8 +59,8 @@ jobs:
           REMOTE_PORT: ${{ secrets.REMOTE_PORT }}
           REMOTE_USER: ${{ secrets.REMOTE_USER }}
           TARGET: ${{github.ref_name == 'main' && secrets.REMOTE_TARGET || secrets.REMOTE_TEST_TARGET }}
-          SOURCE: 'dist/'
-          ARGS: '-rlgoDzvc -i'
+          SOURCE: "dist/"
+          ARGS: "-rlgoDzvc -i"
           SCRIPT_BEFORE: |
             whoami
             ls -al

@@ -1,23 +1,23 @@
 <script setup lang="ts">
 defineOptions({
-  name: 'SettingItem'
+	name: "SettingItem"
 })
 
 defineProps({
-  label: {
-    type: String
-  }
+	label: {
+		type: String
+	}
 })
 </script>
 
 <template>
-  <div class="w-full flex-y-center justify-between">
-    <div>
-      <span class="pr-8px text-base-text">{{ label }}</span>
-      <slot name="suffix"></slot>
-    </div>
-    <slot></slot>
-  </div>
+	<div class="w-full flex-y-center justify-between">
+		<div>
+			<span class="pr-8px text-base-text">{{ label }}</span>
+			<slot name="suffix"></slot>
+		</div>
+		<slot></slot>
+	</div>
 </template>
 
 <style scoped></style>

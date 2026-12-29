@@ -1,32 +1,32 @@
 <script setup lang="ts">
-import { App } from 'ant-design-vue';
-import { createTextVNode, defineComponent } from 'vue';
+import { App } from "ant-design-vue"
+import { createTextVNode, defineComponent } from "vue"
 
 defineOptions({
-  name: 'AppProvider'
+	name: "AppProvider"
 })
 
 const ContextHolder = defineComponent({
-  name: 'ContextHolder',
-  setup() {
-    const { message, modal, notification } = App.useApp()
+	name: "ContextHolder",
+	setup() {
+		const { message, modal, notification } = App.useApp()
 
-    function register() {
-      window.$message = message
-      window.$modal = modal
-      window.$notification = notification
-    }
+		function register() {
+			window.$message = message
+			window.$modal = modal
+			window.$notification = notification
+		}
 
-    register()
+		register()
 
-    return () => createTextVNode()
-  }
+		return () => createTextVNode()
+	}
 })
 </script>
 
 <template>
-  <App class="h-full">
-    <ContextHolder />
-    <slot></slot>
-  </App>
+	<App class="h-full">
+		<ContextHolder />
+		<slot></slot>
+	</App>
 </template>

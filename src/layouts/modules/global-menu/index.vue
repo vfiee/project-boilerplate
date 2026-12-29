@@ -1,51 +1,51 @@
 <script setup lang="ts">
-import { useAppStore, useThemeStore } from '@/stores'
-import { transformColorWithOpacity } from '@/utils'
-import { computed } from 'vue'
-import HorizontalMenu from './modules/horizontal-menu.vue'
-import VerticalMenu from './modules/vertical-menu.vue'
+import { useAppStore, useThemeStore } from "@/stores"
+import { transformColorWithOpacity } from "@/utils"
+import { computed } from "vue"
+import HorizontalMenu from "./modules/horizontal-menu.vue"
+import VerticalMenu from "./modules/vertical-menu.vue"
 // import HorizontalMixMenu from './modules/horizontal-mix-menu.vue'
 // import ReversedHorizontalMixMenu from './modules/reversed-horizontal-mix-menu.vue'
 // import VerticalMixMenu from './modules/vertical-mix-menu.vue'
 
 defineOptions({
-  name: 'GlobalMenu'
+	name: "GlobalMenu"
 })
 
 const appStore = useAppStore()
 const themeStore = useThemeStore()
 
 const activeMenu = computed(() => {
-  const menuMap: Record<string, typeof VerticalMenu> = {
-    vertical: VerticalMenu,
-    horizontal: HorizontalMenu
-  }
+	const menuMap: Record<string, typeof VerticalMenu> = {
+		vertical: VerticalMenu,
+		horizontal: HorizontalMenu
+	}
 
-  return menuMap[themeStore.layout.mode] || VerticalMenu
+	return menuMap[themeStore.layout.mode] || VerticalMenu
 })
 
 const reRenderVertical = computed(
-  () => themeStore.layout.mode === 'vertical' && appStore.isMobile
+	() => themeStore.layout.mode === "vertical" && appStore.isMobile
 )
 
 const selectedBgColor = computed(() => {
-  const { darkMode, themeColor } = themeStore
+	const { darkMode, themeColor } = themeStore
 
-  const light = transformColorWithOpacity(themeColor, 0.1, '#ffffff')
-  const dark = transformColorWithOpacity(themeColor, 0.3, '#000000')
+	const light = transformColorWithOpacity(themeColor, 0.1, "#ffffff")
+	const dark = transformColorWithOpacity(themeColor, 0.3, "#000000")
 
-  return darkMode ? dark : light
+	return darkMode ? dark : light
 })
 </script>
 
 <template>
-  <component :is="activeMenu" :key="String(reRenderVertical)" />
+	<component :is="activeMenu" :key="String(reRenderVertical)" />
 </template>
 
 <style>
-@import './index.less';
+@import "./index.less";
 
 .select-menu {
-  --selected-bg-color: v-bind(selectedBgColor);
+	--selected-bg-color: v-bind(selectedBgColor);
 }
 </style>

@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import BScroll from '@better-scroll/core'
-import { useElementSize } from '@vueuse/core'
-import { computed, onMounted, ref, watch } from 'vue'
+import BScroll from "@better-scroll/core"
+import { useElementSize } from "@vueuse/core"
+import { computed, onMounted, ref, watch } from "vue"
 
-defineOptions({ name: 'BetterScroll' })
+defineOptions({ name: "BetterScroll" })
 
 const props = defineProps({
-  options: {
-    type: Object,
-    default: () => ({})
-  }
+	options: {
+		type: Object,
+		default: () => ({})
+	}
 })
 
 const bsWrapper = ref()
@@ -21,26 +21,26 @@ const instance = ref()
 const isScrollY = computed(() => Boolean(props.options.scrollY))
 
 function initBetterScroll() {
-  if (!bsWrapper.value) return
-  instance.value = new BScroll(bsWrapper.value, props.options)
+	if (!bsWrapper.value) return
+	instance.value = new BScroll(bsWrapper.value, props.options)
 }
 
 // refresh BS when scroll element size changed
 watch([() => wrapWidth.value, () => width.value, () => height.value], () => {
-  instance.value?.refresh()
+	instance.value?.refresh()
 })
 
 onMounted(() => {
-  initBetterScroll()
+	initBetterScroll()
 })
 
 defineExpose({ instance })
 </script>
 
 <template>
-  <div ref="bsWrapper" class="h-full text-left">
-    <div ref="bsContent" class="inline-block" :class="{ 'h-full': !isScrollY }">
-      <slot></slot>
-    </div>
-  </div>
+	<div ref="bsWrapper" class="h-full text-left">
+		<div ref="bsContent" class="inline-block" :class="{ 'h-full': !isScrollY }">
+			<slot></slot>
+		</div>
+	</div>
 </template>

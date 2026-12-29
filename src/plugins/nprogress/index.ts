@@ -1,7 +1,7 @@
-import NProgress from 'nprogress'
+import NProgress from "nprogress"
 
 export function setupNProgress() {
-  NProgress.configure({ easing: 'ease', speed: 500 })
+	NProgress.configure({ easing: "ease", speed: 500 })
 
-  window.NProgress = NProgress
+	window.NProgress = NProgress
 }

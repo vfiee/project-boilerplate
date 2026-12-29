@@ -1,3 +1,3 @@
-export { default as AdminLayout } from './index.vue'
+export { default as AdminLayout } from "./index.vue"
 
-export * from './props'
+export * from "./props"
