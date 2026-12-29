@@ -4,7 +4,7 @@ import {
 	Injectable,
 	UnauthorizedException
 } from "@nestjs/common"
-import { IRequestApp } from "@boilerplate/nest-kit"
+import { IRequestApp } from "@boilerplate/core"
 import { ENUM_AUTH_STATUS_CODE_ERROR } from "src/modules/auth/enums/auth.status-code.enum"
 import { AuthService } from "src/modules/auth/services/auth.service"
 import { ConfigService } from "@nestjs/config"

@@ -86,7 +86,6 @@ services:
       - GATEWAY_PORT=7002
       - IDENTITY_SERVICE_URL=http://identity-service:7003
       - AUDIT_SERVICE_URL=http://audit-service:7004
-      - INFRA_SERVICE_URL=http://infra-service:7005
       - DEMO_SERVICE_URL=http://demo-service:7006
     depends_on:
       - redis

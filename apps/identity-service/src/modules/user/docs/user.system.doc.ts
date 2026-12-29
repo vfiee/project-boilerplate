@@ -5,8 +5,8 @@ import {
 	DocRequest,
 	DocResponse,
 	DocResponsePaging
-} from "@boilerplate/nest-kit"
-import { ENUM_DOC_REQUEST_BODY_TYPE } from "@boilerplate/nest-kit"
+} from "@boilerplate/core"
+import { ENUM_DOC_REQUEST_BODY_TYPE } from "@boilerplate/core"
 import {
 	UserDocQueryCountry,
 	UserDocQueryRoleType,

@@ -1,8 +1,8 @@
-import { ENUM_FILE_MIME_IMAGE } from "@boilerplate/nest-kit"
-import { IFile } from "@boilerplate/nest-kit"
-import { FileRequiredPipe } from "@boilerplate/nest-kit"
-import { FileTypePipe } from "@boilerplate/nest-kit"
-import { ServiceClient } from "@boilerplate/common"
+import { ENUM_FILE_MIME_IMAGE } from "@boilerplate/core"
+import { IFile } from "@boilerplate/core"
+import { FileRequiredPipe } from "@boilerplate/core"
+import { FileTypePipe } from "@boilerplate/core"
+import { StorageService } from "@boilerplate/storage"
 import { StoragePresignResponseDto } from "@app/modules/user/dtos/storage/storage-presign.response.dto"
 import { UserSharedUploadPhotoProfileDoc } from "@app/modules/user/docs/user.shared.doc"
 import { UserCheckMobileNumberRequestDto } from "@app/modules/user/dtos/request/user.check-mobile-number.dto"
@@ -41,17 +41,17 @@ import { Queue } from "bullmq"
 import { ClientSession } from "mongoose"
 import { ENUM_APP_STATUS_CODE_ERROR } from "src/app/enums/app.status-code.enum"
 import { DatabaseService } from "@boilerplate/database"
-import { MessageService } from "@boilerplate/nest-kit"
+import { MessageService } from "@boilerplate/core"
 import {
 	PaginationQuery,
 	PaginationQueryFilterEqual,
 	PaginationQueryFilterInEnum
-} from "@boilerplate/nest-kit"
-import { PaginationListDto } from "@boilerplate/nest-kit"
-import { PaginationService } from "@boilerplate/nest-kit"
-import { RequestRequiredPipe } from "@boilerplate/nest-kit"
-import { Response, ResponsePaging } from "@boilerplate/nest-kit"
-import { IResponse, IResponsePaging } from "@boilerplate/nest-kit"
+} from "@boilerplate/core"
+import { PaginationListDto } from "@boilerplate/core"
+import { PaginationService } from "@boilerplate/core"
+import { RequestRequiredPipe } from "@boilerplate/core"
+import { Response, ResponsePaging } from "@boilerplate/core"
+import { IResponse, IResponsePaging } from "@boilerplate/core"
 import { ActivityService } from "src/modules/activity/services/activity.service"
 import {
 	AuthJwtAccessProtected,
@@ -114,7 +114,8 @@ export class UserAdminController {
 		private readonly userService: UserService,
 		private readonly activityService: ActivityService,
 		private readonly messageService: MessageService,
-		private readonly sessionService: SessionService
+		private readonly sessionService: SessionService,
+		private readonly storageService: StorageService
 	) {}
 
 	@UserAdminListDoc()
@@ -530,20 +531,12 @@ export class UserAdminController {
 			}
 		)
 
-		const infraClient = new ServiceClient(
-			process.env.INFRA_SERVICE_URL || "http://127.0.0.1:7005"
-		)
-		const presign: StoragePresignResponseDto = await infraClient.request(
-			"/infra/storage/presign-put",
-			{
-				method: "POST",
-				body: {
-					key: randomFilename,
-					size,
-					contentType: mime
-				}
-			}
-		)
+		const presign: StoragePresignResponseDto =
+			await this.storageService.presignPutItem({
+				key: randomFilename,
+				size,
+				contentType: mime
+			})
 
 		return {
 			data: presign

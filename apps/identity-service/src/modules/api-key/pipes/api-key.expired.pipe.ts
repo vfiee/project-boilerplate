@@ -1,5 +1,5 @@
 import { PipeTransform, Injectable, BadRequestException } from "@nestjs/common"
-import { HelperDateService } from "@boilerplate/nest-kit"
+import { HelperDateService } from "@boilerplate/core"
 import { ENUM_API_KEY_STATUS_CODE_ERROR } from "src/modules/api-key/enums/api-key.status-code.enum"
 import { ApiKeyDoc } from "src/modules/api-key/repository/entities/api-key.entity"
 

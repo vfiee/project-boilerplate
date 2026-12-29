@@ -1,6 +1,6 @@
 import { applyDecorators, HttpStatus } from "@nestjs/common"
-import { Doc, DocAuth, DocRequest, DocResponse } from "@boilerplate/nest-kit"
-import { ENUM_DOC_REQUEST_BODY_TYPE } from "@boilerplate/nest-kit"
+import { Doc, DocAuth, DocRequest, DocResponse } from "@boilerplate/core"
+import { ENUM_DOC_REQUEST_BODY_TYPE } from "@boilerplate/core"
 import { AuthLoginRequestDto } from "src/modules/auth/dtos/request/auth.login.request.dto"
 import { AuthSignUpRequestDto } from "src/modules/auth/dtos/request/auth.sign-up.request.dto"
 import { AuthLoginResponseDto } from "src/modules/auth/dtos/response/auth.login.response.dto"

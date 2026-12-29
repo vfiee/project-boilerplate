@@ -6,12 +6,12 @@ import {
 	Param
 } from "@nestjs/common"
 import { ApiTags } from "@nestjs/swagger"
-import { PaginationQuery } from "@boilerplate/nest-kit"
-import { PaginationListDto } from "@boilerplate/nest-kit"
-import { PaginationService } from "@boilerplate/nest-kit"
-import { RequestRequiredPipe } from "@boilerplate/nest-kit"
-import { Response, ResponsePaging } from "@boilerplate/nest-kit"
-import { IResponsePaging } from "@boilerplate/nest-kit"
+import { PaginationQuery } from "@boilerplate/core"
+import { PaginationListDto } from "@boilerplate/core"
+import { PaginationService } from "@boilerplate/core"
+import { RequestRequiredPipe } from "@boilerplate/core"
+import { Response, ResponsePaging } from "@boilerplate/core"
+import { IResponsePaging } from "@boilerplate/core"
 import { ApiKeyProtected } from "src/modules/api-key/decorators/api-key.decorator"
 import {
 	AuthJwtAccessProtected,

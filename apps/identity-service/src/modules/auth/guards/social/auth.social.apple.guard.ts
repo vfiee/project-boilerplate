@@ -5,7 +5,7 @@ import {
 	UnauthorizedException
 } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
-import { IRequestApp } from "@boilerplate/nest-kit"
+import { IRequestApp } from "@boilerplate/core"
 import { ENUM_AUTH_STATUS_CODE_ERROR } from "src/modules/auth/enums/auth.status-code.enum"
 import { IAuthSocialApplePayload } from "src/modules/auth/interfaces/auth.interface"
 import { AuthService } from "src/modules/auth/services/auth.service"

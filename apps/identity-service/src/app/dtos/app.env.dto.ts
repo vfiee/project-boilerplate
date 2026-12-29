@@ -12,7 +12,7 @@ import {
 	MinLength
 } from "class-validator"
 import { ENUM_APP_ENVIRONMENT, ENUM_APP_TIMEZONE } from "src/app/enums/app.enum"
-import { ENUM_MESSAGE_LANGUAGE } from "@boilerplate/nest-kit"
+import { ENUM_MESSAGE_LANGUAGE } from "@boilerplate/core"
 
 export class AppEnvDto {
 	@IsString()

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import { Command } from "nestjs-command"
-import { MessageService } from "@boilerplate/nest-kit"
+import { MessageService } from "@boilerplate/core"
 import { ActivityService } from "src/modules/activity/services/activity.service"
 import { AuthService } from "src/modules/auth/services/auth.service"
 import { RoleDoc } from "src/modules/role/repository/entities/role.entity"

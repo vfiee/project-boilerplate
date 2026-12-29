@@ -5,7 +5,7 @@ import {
 	normalizeBaseUrl,
 	renderPrometheusMetrics,
 	translateCommon
-} from "@boilerplate/common"
+} from "@boilerplate/core"
 import { CONTEXT_HEADERS, SERVICE_NAMES } from "@boilerplate/contracts"
 import {
 	Controller,
@@ -64,13 +64,6 @@ export const GATEWAY_ROUTES: IGatewayRouteRule[] = [
 		service: SERVICE_NAMES.AUDIT,
 		targetEnv: "AUDIT_SERVICE_URL",
 		defaultTarget: "http://127.0.0.1:7004",
-		authRequired: true
-	},
-	{
-		prefix: "/api/infra",
-		service: SERVICE_NAMES.INFRA,
-		targetEnv: "INFRA_SERVICE_URL",
-		defaultTarget: "http://127.0.0.1:7005",
 		authRequired: true
 	},
 	{

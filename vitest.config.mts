@@ -5,21 +5,22 @@ import { defineConfig } from "vitest/config"
 export default defineConfig({
 	resolve: {
 		alias: {
-			"@boilerplate/common": resolve(
-				import.meta.dirname,
-				"packages/common/src"
-			),
 			"@boilerplate/contracts": resolve(
 				import.meta.dirname,
 				"packages/contracts/src"
 			),
+			"@boilerplate/core": resolve(import.meta.dirname, "packages/core/src"),
 			"@boilerplate/database": resolve(
 				import.meta.dirname,
 				"packages/database/src"
 			),
-			"@boilerplate/nest-kit": resolve(
+			"@boilerplate/storage": resolve(
 				import.meta.dirname,
-				"packages/nest-kit/src"
+				"packages/storage/src"
+			),
+			"@boilerplate/notify": resolve(
+				import.meta.dirname,
+				"packages/notify/src"
 			),
 			src: resolve(import.meta.dirname, "apps/identity-service/src"),
 			"@app": resolve(import.meta.dirname, "apps/identity-service/src")
@@ -52,32 +53,31 @@ export default defineConfig({
 			provider: "v8",
 			reporter: ["text", "html", "json-summary"],
 			include: [
-				"packages/common/src/bootstrap/env.ts",
-				"packages/common/src/http/exception-filter.ts",
-				"packages/common/src/http/internal-key.guard.ts",
-				"packages/common/src/http/service-client.ts",
-				"packages/common/src/i18n/i18n.ts",
-				"packages/common/src/messaging/event-bus.ts",
-				"packages/common/src/observability/metrics.ts",
-				"packages/common/src/resilience/distributed-lock.ts",
-				"packages/common/src/resilience/idempotency.ts",
-				"packages/common/src/utils/utils.ts",
+				"packages/core/src/bootstrap/env.ts",
+				"packages/core/src/event-bus/event-bus.ts",
+				"packages/core/src/http/exception-filter.ts",
+				"packages/core/src/http/internal-key.guard.ts",
+				"packages/core/src/http/service-client.ts",
+				"packages/core/src/i18n/i18n.ts",
+				"packages/core/src/observability/metrics.ts",
+				"packages/core/src/resilience/distributed-lock.ts",
+				"packages/core/src/resilience/idempotency.ts",
+				"packages/core/src/utils/utils.ts",
 				"packages/contracts/src/**/*.ts",
 				"packages/database/src/decorators/database.decorator.ts",
 				"packages/database/src/plugins/slow-query.plugin.ts",
 				"packages/database/src/services/database.options.service.ts",
 				"packages/database/src/services/database.service.ts",
 				"packages/database/src/utils/database.utils.ts",
-				"apps/infra-service/src/modules/storage/providers/local-storage.provider.ts",
-				"apps/infra-service/src/modules/storage/services/storage.service.ts",
-				"apps/infra-service/src/modules/mail/providers/log-mail.provider.ts",
-				"apps/infra-service/src/modules/mail/services/mail.service.ts",
-				"apps/infra-service/src/modules/messaging/providers/log-messaging.provider.ts",
-				"apps/infra-service/src/modules/messaging/services/messaging.service.ts",
+				"packages/storage/src/providers/local-storage.provider.ts",
+				"packages/storage/src/services/storage.service.ts",
+				"packages/notify/src/mail/providers/log-mail.provider.ts",
+				"packages/notify/src/mail/services/mail.service.ts",
+				"packages/notify/src/sms/providers/log-sms.provider.ts",
+				"packages/notify/src/sms/services/sms.service.ts",
 				"apps/gateway/src/gateway.module.ts",
 				"apps/audit-service/src/audit-service.module.ts",
 				"apps/demo-service/src/demo-service.module.ts",
-				"apps/infra-service/src/infra-service.module.ts",
 				"apps/identity-service/src/modules/policy/guards/policy.role.guard.ts",
 				"apps/identity-service/src/modules/policy/guards/policy.ability.guard.ts"
 			],

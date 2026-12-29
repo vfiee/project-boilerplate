@@ -1,6 +1,6 @@
 import { applyDecorators } from "@nestjs/common"
-import { Doc, DocAuth, DocRequest, DocResponse } from "@boilerplate/nest-kit"
-import { ENUM_DOC_REQUEST_BODY_TYPE } from "@boilerplate/nest-kit"
+import { Doc, DocAuth, DocRequest, DocResponse } from "@boilerplate/core"
+import { ENUM_DOC_REQUEST_BODY_TYPE } from "@boilerplate/core"
 import { ResetPasswordDocParamsToken } from "src/modules/reset-password/constants/reset-password.doc.constant"
 import { ResetPasswordCreateRequestDto } from "src/modules/reset-password/dtos/request/reset-password.create.request.dto"
 import { ResetPasswordResetRequestDto } from "src/modules/reset-password/dtos/request/reset-password.reset.request.dto"

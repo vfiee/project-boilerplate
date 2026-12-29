@@ -1,5 +1,5 @@
 import { applyDecorators } from "@nestjs/common"
-import { Doc, DocAuth, DocResponsePaging } from "@boilerplate/nest-kit"
+import { Doc, DocAuth, DocResponsePaging } from "@boilerplate/core"
 import { ActivityListResponseDto } from "src/modules/activity/dtos/response/activity.list.response.dto"
 
 export function ActivitySharedListDoc(): MethodDecorator {

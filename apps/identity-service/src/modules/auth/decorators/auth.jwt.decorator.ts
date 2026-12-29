@@ -4,7 +4,7 @@ import {
 	ExecutionContext,
 	UseGuards
 } from "@nestjs/common"
-import { IRequestApp } from "@boilerplate/nest-kit"
+import { IRequestApp } from "@boilerplate/core"
 import { AuthJwtAccessGuard } from "src/modules/auth/guards/jwt/auth.jwt.access.guard"
 import { AuthJwtRefreshGuard } from "src/modules/auth/guards/jwt/auth.jwt.refresh.guard"
 import { IAuthJwtAccessTokenPayload } from "src/modules/auth/interfaces/auth.interface"

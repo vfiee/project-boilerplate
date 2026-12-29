@@ -1,4 +1,4 @@
-import { CommonI18nModule, InternalKeyGuard } from "@boilerplate/common"
+import { CommonI18nModule, InternalKeyGuard } from "@boilerplate/core"
 import {
 	EVENT_TOPICS,
 	IAuditRecordedEvent,

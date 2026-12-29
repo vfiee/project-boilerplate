@@ -16,12 +16,12 @@ import {
 	PaginationQuery,
 	PaginationQueryFilterInBoolean,
 	PaginationQueryFilterInEnum
-} from "@boilerplate/nest-kit"
-import { PaginationListDto } from "@boilerplate/nest-kit"
-import { PaginationService } from "@boilerplate/nest-kit"
-import { RequestRequiredPipe } from "@boilerplate/nest-kit"
-import { Response, ResponsePaging } from "@boilerplate/nest-kit"
-import { IResponse, IResponsePaging } from "@boilerplate/nest-kit"
+} from "@boilerplate/core"
+import { PaginationListDto } from "@boilerplate/core"
+import { PaginationService } from "@boilerplate/core"
+import { RequestRequiredPipe } from "@boilerplate/core"
+import { Response, ResponsePaging } from "@boilerplate/core"
+import { IResponse, IResponsePaging } from "@boilerplate/core"
 import { AuthJwtAccessProtected } from "src/modules/auth/decorators/auth.jwt.decorator"
 import { ENUM_POLICY_ROLE_TYPE } from "src/modules/policy/enums/policy.enum"
 import {

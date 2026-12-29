@@ -5,21 +5,22 @@ import { defineConfig } from "vitest/config"
 export default defineConfig({
 	resolve: {
 		alias: {
-			"@boilerplate/common": resolve(
-				import.meta.dirname,
-				"packages/common/src"
-			),
 			"@boilerplate/contracts": resolve(
 				import.meta.dirname,
 				"packages/contracts/src"
 			),
+			"@boilerplate/core": resolve(import.meta.dirname, "packages/core/src"),
 			"@boilerplate/database": resolve(
 				import.meta.dirname,
 				"packages/database/src"
 			),
-			"@boilerplate/nest-kit": resolve(
+			"@boilerplate/storage": resolve(
 				import.meta.dirname,
-				"packages/nest-kit/src"
+				"packages/storage/src"
+			),
+			"@boilerplate/notify": resolve(
+				import.meta.dirname,
+				"packages/notify/src"
 			),
 			src: resolve(import.meta.dirname, "apps/identity-service/src"),
 			"@app": resolve(import.meta.dirname, "apps/identity-service/src")

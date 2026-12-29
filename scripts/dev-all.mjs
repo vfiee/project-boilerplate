@@ -4,7 +4,6 @@ const services = [
 	{ name: "gateway", entry: "apps/gateway/src/main.ts", port: 7002 },
 	{ name: "identity", entry: "apps/identity-service/src/main.ts", port: 7003 },
 	{ name: "audit", entry: "apps/audit-service/src/main.ts", port: 7004 },
-	{ name: "infra", entry: "apps/infra-service/src/main.ts", port: 7005 },
 	{ name: "demo", entry: "apps/demo-service/src/main.ts", port: 7006 }
 ]
 

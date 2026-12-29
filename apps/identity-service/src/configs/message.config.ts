@@ -1,5 +1,5 @@
 import { registerAs } from "@nestjs/config"
-import { ENUM_MESSAGE_LANGUAGE } from "@boilerplate/nest-kit"
+import { ENUM_MESSAGE_LANGUAGE } from "@boilerplate/core"
 
 export default registerAs("message", (): Record<string, any> => ({
 	availableLanguage: Object.values(ENUM_MESSAGE_LANGUAGE),

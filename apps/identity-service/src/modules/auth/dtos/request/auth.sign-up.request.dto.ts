@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker"
 import { ApiProperty, OmitType } from "@nestjs/swagger"
 import { IsNotEmpty, MaxLength, MinLength } from "class-validator"
-import { IsPassword } from "@boilerplate/nest-kit"
+import { IsPassword } from "@boilerplate/core"
 import { UserCreateRequestDto } from "src/modules/user/dtos/request/user.create.request.dto"
 
 export class AuthSignUpRequestDto extends OmitType(UserCreateRequestDto, [

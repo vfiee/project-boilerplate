@@ -17,7 +17,7 @@
 				"outDir": "dist"
 			},
 			{
-				"include": "../../infra-service/src/templates/*",
+				"include": "../../../packages/notify/templates/mail/*",
 				"outDir": "dist/templates"
 			}
 		],

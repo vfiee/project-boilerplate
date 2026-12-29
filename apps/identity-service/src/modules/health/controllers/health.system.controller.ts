@@ -10,8 +10,8 @@ import {
 import { Connection } from "mongoose"
 import { ApiKeySystemProtected } from "src/modules/api-key/decorators/api-key.decorator"
 import { InjectDatabaseConnection } from "@boilerplate/database"
-import { Response } from "@boilerplate/nest-kit"
-import { IResponse } from "@boilerplate/nest-kit"
+import { Response } from "@boilerplate/core"
+import { IResponse } from "@boilerplate/core"
 import { HealthDatabaseResponseDto } from "src/modules/health/dtos/response/health.database.response.dto"
 import {
 	HealthSystemCheckDatabaseDoc,

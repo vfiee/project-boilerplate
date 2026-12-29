@@ -9,10 +9,11 @@ RUN corepack enable
 # Stage 1: Install all dependencies for build
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY packages/common/package.json ./packages/common/package.json
 COPY packages/contracts/package.json ./packages/contracts/package.json
+COPY packages/core/package.json ./packages/core/package.json
 COPY packages/database/package.json ./packages/database/package.json
-COPY packages/nest-kit/package.json ./packages/nest-kit/package.json
+COPY packages/storage/package.json ./packages/storage/package.json
+COPY packages/notify/package.json ./packages/notify/package.json
 COPY apps/gateway/package.json ./apps/gateway/package.json
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile
@@ -37,17 +38,18 @@ WORKDIR /app
 RUN corepack enable
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY packages/common/package.json ./packages/common/package.json
 COPY packages/contracts/package.json ./packages/contracts/package.json
+COPY packages/core/package.json ./packages/core/package.json
 COPY packages/database/package.json ./packages/database/package.json
-COPY packages/nest-kit/package.json ./packages/nest-kit/package.json
+COPY packages/storage/package.json ./packages/storage/package.json
+COPY packages/notify/package.json ./packages/notify/package.json
 COPY apps/gateway/package.json ./apps/gateway/package.json
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
     pnpm install --prod --frozen-lockfile --ignore-scripts
 
 COPY --from=builder --chown=node:node /app/dist-svc ./dist-svc
 COPY --from=builder --chown=node:node /app/scripts/runtime-paths.js ./dist-svc/runtime-paths.js
-COPY --from=builder --chown=node:node /app/apps/infra-service/src/templates ./apps/infra-service/src/templates
+COPY --from=builder --chown=node:node /app/packages/notify/templates ./packages/notify/templates
 COPY --from=builder --chown=node:node /app/apps/identity-service/src/languages ./apps/identity-service/src/languages
 
 USER node

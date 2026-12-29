@@ -7,14 +7,16 @@
 	"jsc": {
 		"baseUrl": "./",
 		"paths": {
-			"@boilerplate/common": ["packages/common/src/index.ts"],
-			"@boilerplate/common/*": ["packages/common/src/*"],
 			"@boilerplate/contracts": ["packages/contracts/src/index.ts"],
 			"@boilerplate/contracts/*": ["packages/contracts/src/*"],
+			"@boilerplate/core": ["packages/core/src/index.ts"],
+			"@boilerplate/core/*": ["packages/core/src/*"],
 			"@boilerplate/database": ["packages/database/src/index.ts"],
 			"@boilerplate/database/*": ["packages/database/src/*"],
-			"@boilerplate/nest-kit": ["packages/nest-kit/src/index.ts"],
-			"@boilerplate/nest-kit/*": ["packages/nest-kit/src/*"],
+			"@boilerplate/storage": ["packages/storage/src/index.ts"],
+			"@boilerplate/storage/*": ["packages/storage/src/*"],
+			"@boilerplate/notify": ["packages/notify/src/index.ts"],
+			"@boilerplate/notify/*": ["packages/notify/src/*"],
 			"@app/*": ["apps/identity-service/src/*"],
 			"src/*": ["apps/identity-service/src/*"]
 		},

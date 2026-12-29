@@ -11,13 +11,13 @@ nestjs-boilerplate/
 │   ├── gateway/           # API 网关（7002，不直连 DB，不含业务逻辑）
 │   ├── identity-service/  # 身份与 RBAC（7003）
 │   ├── audit-service/     # 审计日志（7004）
-│   ├── infra-service/     # 基础设施服务：storage / mail / messaging / templates（7005）
 │   └── demo-service/      # 示例业务微服务活模板（7006，供 pnpm gen:service 复制）
-├── packages/              # 4 个单向分层基座包（kebab-case，命名空间 @boilerplate/<name>）
+├── packages/              # 5 个单向分层基座包（kebab-case，命名空间 @boilerplate/<name>）
 │   ├── contracts/         # L0：纯契约、常量、枚举与跨服务接口（零运行时依赖）
-│   ├── common/            # L1：轻量微服务底座（bootstrap / i18n(nestjs-i18n) / event-bus / metrics / lock / idempotency / service-client / utils）
+│   ├── core/              # L1：统一 NestJS 开发基座（bootstrap / event-bus / http / i18n / observability / resilience / doc / file / helper / logger / message / pagination / request / response / utils）
 │   ├── database/          # L1：独立 Mongoose 数据库基座（Repository / Entity / 事务 / 慢查询）
-│   └── nest-kit/          # L2：统一 NestJS 业务开发套件（doc / file / helper / logger / message / pagination / request / response）
+│   ├── storage/           # L1：独立对象存储基座包（local / s3）
+│   └── notify/            # L1：统一对外通知基座包（mail / sms + templates）
 ├── ci/                    # 本地 docker-compose 辅助配置（如 jwks-server）
 ├── docs/                  # 架构与模块说明文档
 ├── scripts/               # 工程脚手架、Docker 构建、迁移模板与运行时别名解析
@@ -43,7 +43,7 @@ apps/*  ───►  packages/nest-kit  ───►  packages/{common,database
 | 绝大多数（≥3/5）服务依赖的轻量底座 | `packages/common` | `bootstrap`、`CommonI18nModule`、`event-bus`、`metrics`、`ServiceClient`、`InternalKeyGuard` |
 | 跨服务纯类型、枚举、事件 Topic、响应契约 | `packages/contracts` | `SERVICE_NAMES`、`EVENT_TOPICS`、`CONTEXT_HEADERS`、`SupportedLanguage` |
 | 独立于业务服务、多个服务按需直连的技术封装 | `packages/<tech>` | `packages/database` |
-| 单一中心服务独占能力（其他服务走 HTTP/事件调用） | `apps/<service>/src/` | `storage` / `mail` / `messaging` 归属 `apps/infra-service` |
+| 可插拔基础设施能力（`forRoot` / `ConfigModule` 按需集成） | `packages/<name>/src/` | `@boilerplate/storage`、`@boilerplate/mail`、`@boilerplate/messaging` |
 
 ## 3. `packages/<name>/` 共享包目录规范
 

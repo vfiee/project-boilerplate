@@ -1,5 +1,5 @@
 param(
-    [string[]]$Services = @("gateway", "identity-service", "audit-service", "infra-service", "demo-service"),
+    [string[]]$Services = @("gateway", "identity-service", "audit-service", "demo-service"),
     [string]$Tag = "local",
     [string]$Registry = "",
     [switch]$Push
@@ -9,7 +9,6 @@ $meta = @{
     "gateway"          = @{ Port = "7002"; HealthPath = "/health/live" }
     "identity-service" = @{ Port = "7003"; HealthPath = "/system/health/live" }
     "audit-service"    = @{ Port = "7004"; HealthPath = "/audit/health" }
-    "infra-service"    = @{ Port = "7005"; HealthPath = "/infra/health" }
     "demo-service"     = @{ Port = "7006"; HealthPath = "/demo/health" }
 }
 

@@ -3,12 +3,13 @@ import { mkdtempSync, rmSync } from "fs"
 import { tmpdir } from "os"
 import { join } from "path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { LocalStorageProvider } from "../apps/infra-service/src/modules/storage/providers/local-storage.provider"
-import { StorageService } from "../apps/infra-service/src/modules/storage/services/storage.service"
-import { LogMailProvider } from "../apps/infra-service/src/modules/mail/providers/log-mail.provider"
-import { MailService } from "../apps/infra-service/src/modules/mail/services/mail.service"
-import { LogMessagingProvider } from "../apps/infra-service/src/modules/messaging/providers/log-messaging.provider"
-import { MessagingService } from "../apps/infra-service/src/modules/messaging/services/messaging.service"
+import { LocalStorageProvider, StorageService } from "@boilerplate/storage"
+import {
+	LogMailProvider,
+	MailService,
+	LogSmsProvider,
+	SmsService
+} from "@boilerplate/notify"
 
 describe("Generic infrastructure modules (100% coverage)", () => {
 	let tempDir: string
@@ -144,18 +145,18 @@ describe("Generic infrastructure modules (100% coverage)", () => {
 		expect(r2.provider).toBe("log")
 	})
 
-	it("covers LogMessagingProvider and MessagingService", async () => {
-		const messaging = new MessagingService(new LogMessagingProvider())
-		expect(messaging.getProvider()).toBe("log")
+	it("covers LogSmsProvider and SmsService", async () => {
+		const sms = new SmsService(new LogSmsProvider())
+		expect(sms.getProvider()).toBe("log")
 
-		const single = await messaging.send({
+		const single = await sms.send({
 			to: "+8613800000000",
 			content: "OTP: 123456",
 			templateId: "tpl-1"
 		})
 		expect(single.accepted).toBe(true)
 
-		const results = await messaging.sendBatch([
+		const results = await sms.sendBatch([
 			{ to: "+8613800000000", content: "OTP: 123456" },
 			{ to: "+8613900000000", content: "OTP: 654321" }
 		])

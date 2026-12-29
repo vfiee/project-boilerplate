@@ -2,7 +2,6 @@ export const SERVICE_NAMES = {
 	GATEWAY: "gateway",
 	IDENTITY: "identity-service",
 	AUDIT: "audit-service",
-	INFRA: "infra-service",
 	DEMO: "demo-service"
 } as const
 

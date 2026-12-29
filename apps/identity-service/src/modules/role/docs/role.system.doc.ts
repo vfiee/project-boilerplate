@@ -1,10 +1,5 @@
 import { applyDecorators } from "@nestjs/common"
-import {
-	Doc,
-	DocAuth,
-	DocRequest,
-	DocResponsePaging
-} from "@boilerplate/nest-kit"
+import { Doc, DocAuth, DocRequest, DocResponsePaging } from "@boilerplate/core"
 import { RoleDocQueryType } from "src/modules/role/constants/role.doc.constant"
 import { RoleShortResponseDto } from "src/modules/role/dtos/response/role.short.response.dto"
 

@@ -1,0 +1,40 @@
+{
+  "id": "align-a11y-qsl-workflow",
+  "name": "align-a11y-qsl-workflow",
+  "title": "熟悉参考项目 a11y-qsl 并对齐理想开发方式",
+  "description": "深入分析参考项目 https://github.com/vfiee/a11y-qsl（基于 ACK NestJS v11 的单体样板 + bible/version 等真实业务模块），提炼其模块化目录、装饰器驱动、Pipe 解析、Repository 分层、Swagger Doc 分离、i18n 消息键与路由分组等开发范式，并与当前 4-package 微服务基座进行对照，形成后续业务开发工作流对齐方案。",
+  "status": "completed",
+  "dev_type": "research",
+  "scope": "architecture",
+  "package": "workspace",
+  "priority": "P1",
+  "creator": "vyron",
+  "assignee": "vyron",
+  "createdAt": "2026-12-29",
+  "completedAt": "2026-12-29",
+  "branch": "nestjs",
+  "base_branch": "nestjs",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [
+    "拉取并梳理 vfiee/a11y-qsl 的仓库结构、技术栈与业务模块分布",
+    "精读典型业务模块（bible / version）的 Controller、Doc、Service、Repository、Entity、Pipe、DTO、i18n 写法",
+    "梳理 main.ts、router/routes 分组、migration、worker 与公共层组织方式",
+    "对照当前 nestjs-boilerplate 4-package 基座（contracts / common / database / nest-kit），列出已具备能力与待对齐差异",
+    "输出后续改造或开发规范建议，等待确认后落地"
+  ],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "packages/nest-kit/src/index.ts",
+    "packages/database/src/index.ts",
+    "packages/common/src/index.ts",
+    "packages/contracts/src/index.ts",
+    "apps/identity-service/src/app/common.module.ts",
+    "apps/demo-service/src",
+    ".trellis/spec/backend/directory-structure.md"
+  ],
+  "notes": "参考仓库：https://github.com/vfiee/a11y-qsl（本地只读浅克隆于 conversation scratch，未污染当前仓库）。",
+  "meta": {}
+}

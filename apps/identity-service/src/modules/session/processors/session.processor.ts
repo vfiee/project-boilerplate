@@ -1,7 +1,7 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq"
 import { Logger } from "@nestjs/common"
 import { Job } from "bullmq"
-import { MessageService } from "@boilerplate/nest-kit"
+import { MessageService } from "@boilerplate/core"
 import { SessionWorkerDto } from "src/modules/session/dtos/session.worker.dto"
 import { ENUM_SESSION_PROCESS } from "src/modules/session/enums/session.enum"
 import { ISessionProcessor } from "src/modules/session/interfaces/session.processor.interface"

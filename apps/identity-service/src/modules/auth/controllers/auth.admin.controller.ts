@@ -1,6 +1,6 @@
-import { MessageService } from "@boilerplate/nest-kit"
-import { IRequestApp } from "@boilerplate/nest-kit"
-import { IResponse } from "@boilerplate/nest-kit"
+import { MessageService } from "@boilerplate/core"
+import { IRequestApp } from "@boilerplate/core"
+import { IResponse } from "@boilerplate/core"
 import { ActivityService } from "@app/modules/activity/services/activity.service"
 import {
 	AuthSocialAppleProtected,
@@ -42,7 +42,7 @@ import { Queue } from "bullmq"
 import { ClientSession } from "mongoose"
 import { ENUM_APP_STATUS_CODE_ERROR } from "src/app/enums/app.status-code.enum"
 import { DatabaseService } from "@boilerplate/database"
-import { Response } from "@boilerplate/nest-kit"
+import { Response } from "@boilerplate/core"
 import {
 	AuthJwtPayload,
 	AuthJwtRefreshProtected,

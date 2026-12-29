@@ -5,8 +5,8 @@ import {
 	DocGuard,
 	DocRequest,
 	DocResponse
-} from "@boilerplate/nest-kit"
-import { ENUM_DOC_REQUEST_BODY_TYPE } from "@boilerplate/nest-kit"
+} from "@boilerplate/core"
+import { ENUM_DOC_REQUEST_BODY_TYPE } from "@boilerplate/core"
 import { UserUpdateClaimUsernameRequestDto } from "src/modules/user/dtos/request/user.update-claim-username.dto"
 import { UserUpdateMobileNumberRequestDto } from "src/modules/user/dtos/request/user.update-mobile-number.request.dto"
 

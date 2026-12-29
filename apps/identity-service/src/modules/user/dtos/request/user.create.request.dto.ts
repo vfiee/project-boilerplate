@@ -12,7 +12,7 @@ import {
 	ArrayNotEmpty,
 	ArrayUnique
 } from "class-validator"
-import { IsCustomEmail } from "@boilerplate/nest-kit"
+import { IsCustomEmail } from "@boilerplate/core"
 import { ENUM_USER_GENDER } from "src/modules/user/enums/user.enum"
 
 export class UserCreateRequestDto {

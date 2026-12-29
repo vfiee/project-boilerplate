@@ -18,10 +18,6 @@ case "${SERVICE}" in
     PORT="7004"
     HEALTH_PATH="/audit/health"
     ;;
-  infra-service)
-    PORT="7005"
-    HEALTH_PATH="/infra/health"
-    ;;
   demo-service)
     PORT="7006"
     HEALTH_PATH="/demo/health"

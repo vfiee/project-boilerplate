@@ -3,7 +3,7 @@ import {
 	EVENT_BUS,
 	IEventBus,
 	LogEventBusService
-} from "@boilerplate/common"
+} from "@boilerplate/core"
 import { EVENT_TOPICS, SERVICE_NAMES } from "@boilerplate/contracts"
 import { Controller, Get, Inject, Module } from "@nestjs/common"
 

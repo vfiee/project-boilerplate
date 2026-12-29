@@ -1,5 +1,5 @@
 {
-	"name": "@boilerplate/common",
+	"name": "@boilerplate/notify",
 	"version": "0.0.1",
 	"private": true,
 	"main": "src/index.ts",

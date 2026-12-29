@@ -1,4 +1,4 @@
-import { translateCommon } from "@boilerplate/common"
+import { translateCommon } from "@boilerplate/core"
 import { DEFAULT_LANGUAGE } from "@boilerplate/contracts"
 import { Injectable } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"

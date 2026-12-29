@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker"
 import { ApiProperty } from "@nestjs/swagger"
 import { IsString, IsNotEmpty, MaxLength, MinLength } from "class-validator"
-import { IsPassword } from "@boilerplate/nest-kit"
+import { IsPassword } from "@boilerplate/core"
 
 export class AuthChangePasswordRequestDto {
 	@ApiProperty({

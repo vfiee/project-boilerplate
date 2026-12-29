@@ -8,7 +8,7 @@ import { Reflector } from "@nestjs/core"
 import { POLICY_ROLE_META_KEY } from "src/modules/policy/constants/policy.constant"
 import { ENUM_POLICY_ROLE_TYPE } from "src/modules/policy/enums/policy.enum"
 import { ENUM_POLICY_STATUS_CODE_ERROR } from "src/modules/policy/enums/policy.status-code.enum"
-import { IRequestApp } from "@boilerplate/nest-kit"
+import { IRequestApp } from "@boilerplate/core"
 import { ENUM_AUTH_STATUS_CODE_ERROR } from "src/modules/auth/enums/auth.status-code.enum"
 
 @Injectable()

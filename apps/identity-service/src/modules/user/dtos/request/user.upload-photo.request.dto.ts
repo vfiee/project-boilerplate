@@ -1,6 +1,6 @@
 import { ApiProperty, PickType } from "@nestjs/swagger"
 import { IsEnum, IsNotEmpty, IsString } from "class-validator"
-import { ENUM_FILE_MIME_IMAGE } from "@boilerplate/nest-kit"
+import { ENUM_FILE_MIME_IMAGE } from "@boilerplate/core"
 import { StoragePresignRequestDto } from "src/modules/user/dtos/storage/storage-presign.request.dto"
 
 export class UserUploadPhotoRequestDto extends PickType(

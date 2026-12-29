@@ -1,4 +1,4 @@
-import { IFile } from "@boilerplate/nest-kit"
+import { IFile } from "@boilerplate/core"
 import { Injectable } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import { plainToInstance } from "class-transformer"
@@ -17,8 +17,8 @@ import {
 	IDatabaseSoftDeleteOptions,
 	IDatabaseUpdateOptions
 } from "@boilerplate/database"
-import { HelperDateService } from "@boilerplate/nest-kit"
-import { HelperStringService } from "@boilerplate/nest-kit"
+import { HelperDateService } from "@boilerplate/core"
+import { HelperStringService } from "@boilerplate/core"
 import { AuthSignUpRequestDto } from "src/modules/auth/dtos/request/auth.sign-up.request.dto"
 import { IAuthPassword } from "src/modules/auth/interfaces/auth.interface"
 import { StorageFileDto } from "src/modules/user/dtos/storage/storage-file.dto"

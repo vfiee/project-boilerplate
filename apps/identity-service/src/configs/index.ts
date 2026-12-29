@@ -1,3 +1,4 @@
+import { storageConfig } from "@boilerplate/storage"
 import AppConfig from "src/configs/app.config"
 import AuthConfig from "src/configs/auth.config"
 import DatabaseConfig from "src/configs/database.config"
@@ -25,5 +26,6 @@ export default [
 	DebugConfig,
 	ResetPasswordConfig,
 	HomeConfig,
-	SessionConfig
+	SessionConfig,
+	storageConfig
 ]

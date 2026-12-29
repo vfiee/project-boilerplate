@@ -2,8 +2,8 @@ import { faker } from "@faker-js/faker"
 import { ApiProperty } from "@nestjs/swagger"
 import { Type } from "class-transformer"
 import { IsNotEmpty } from "class-validator"
-import { DateGreaterThanEqual } from "@boilerplate/nest-kit"
-import { GreaterThanEqualOtherProperty } from "@boilerplate/nest-kit"
+import { DateGreaterThanEqual } from "@boilerplate/core"
+import { GreaterThanEqualOtherProperty } from "@boilerplate/core"
 
 export class ApiKeyUpdateDateRequestDto {
 	@ApiProperty({

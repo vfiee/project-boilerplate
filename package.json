@@ -13,7 +13,6 @@
 		"dev:gateway": "node -r ts-node/register -r tsconfig-paths/register apps/gateway/src/main.ts",
 		"dev:identity": "node -r ts-node/register -r tsconfig-paths/register apps/identity-service/src/main.ts",
 		"dev:audit": "node -r ts-node/register -r tsconfig-paths/register apps/audit-service/src/main.ts",
-		"dev:infra": "node -r ts-node/register -r tsconfig-paths/register apps/infra-service/src/main.ts",
 		"dev:demo": "node -r ts-node/register -r tsconfig-paths/register apps/demo-service/src/main.ts",
 		"prod": "node dist/main",
 		"typecheck": "tsc --noEmit",

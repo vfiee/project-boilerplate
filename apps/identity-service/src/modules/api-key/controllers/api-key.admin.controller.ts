@@ -13,12 +13,12 @@ import {
 	PaginationQuery,
 	PaginationQueryFilterInBoolean,
 	PaginationQueryFilterInEnum
-} from "@boilerplate/nest-kit"
-import { PaginationListDto } from "@boilerplate/nest-kit"
-import { PaginationService } from "@boilerplate/nest-kit"
-import { RequestRequiredPipe } from "@boilerplate/nest-kit"
-import { Response, ResponsePaging } from "@boilerplate/nest-kit"
-import { IResponse, IResponsePaging } from "@boilerplate/nest-kit"
+} from "@boilerplate/core"
+import { PaginationListDto } from "@boilerplate/core"
+import { PaginationService } from "@boilerplate/core"
+import { RequestRequiredPipe } from "@boilerplate/core"
+import { Response, ResponsePaging } from "@boilerplate/core"
+import { IResponse, IResponsePaging } from "@boilerplate/core"
 import {
 	API_KEY_DEFAULT_AVAILABLE_SEARCH,
 	API_KEY_DEFAULT_IS_ACTIVE,

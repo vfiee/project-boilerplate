@@ -1,4 +1,4 @@
-import { bootstrapMicroservice } from "@boilerplate/common"
+import { bootstrapMicroservice } from "@boilerplate/core"
 import { SERVICE_NAMES } from "@boilerplate/contracts"
 import { AuditServiceModule } from "./audit-service.module"
 
