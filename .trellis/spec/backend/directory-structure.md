@@ -11,7 +11,7 @@ nestjs-boilerplate/
 │   ├── gateway/           # API 网关（7002，不直连 DB，不含业务逻辑）
 │   ├── identity-service/  # 身份与 RBAC（7003）
 │   ├── audit-service/     # 审计日志（7004）
-│   └── demo-service/      # 示例业务微服务活模板（7006，供 pnpm gen:service 复制）
+│   └── music-service/     # 音乐业务服务（7005，集成 Admin 后台 + App 客户端接口）
 ├── packages/              # 5 个单向分层基座包（kebab-case，命名空间 @boilerplate/<name>）
 │   ├── contracts/         # L0：纯契约、常量、枚举与跨服务接口（零运行时依赖）
 │   ├── core/              # L1：统一 NestJS 开发基座（bootstrap / event-bus / http / i18n / observability / resilience / doc / file / helper / logger / message / pagination / request / response / utils）
@@ -82,7 +82,7 @@ apps/*  ───►  packages/nest-kit  ───►  packages/{common,database
 
 ## 4. `apps/<name>-service/src/` 微服务目录规范
 
-- **轻量服务**（参考 `demo-service`、`audit-service`）：`main.ts`（调用 `bootstrapMicroservice`）+ `<name>-service.module.ts`（引入 `CommonI18nModule`）+ 按需 `modules/`、`configs/`、`languages/`。
+- **轻量服务**（参考 `audit-service`、`music-service`）：`main.ts`（调用 `bootstrapMicroservice`）+ `<name>-service.module.ts`（引入 `CommonI18nModule`）+ 按需 `router/`、`modules/`、`configs/`、`languages/`。
 - **复杂领域服务**（参考 `identity-service`）：`main.ts`、`cli.ts`、`instrument.ts`、`swagger.ts` + `app/`、`common/`、`configs/`、`languages/{zh-cn,en}/*.json`、`migration/`、`modules/<domain>/`、`router/`、`worker/`。
 
 ## 5. `modules/<domain>/` 领域模块标准内部目录

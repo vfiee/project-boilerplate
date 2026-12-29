@@ -16,11 +16,11 @@ if (existsSync(targetDir)) {
 	process.exit(1)
 }
 
-cpSync(join(root, "apps", "demo-service"), targetDir, { recursive: true })
+cpSync(join(root, "apps", "music-service"), targetDir, { recursive: true })
 const mainPath = join(targetDir, "src", "main.ts")
 const content = readFileSync(mainPath, "utf8")
-	.replace(/7006/g, port)
-	.replace(/SERVICE_NAMES\.DEMO/g, `"${name}-service"`)
+	.replace(/7005/g, port)
+	.replace(/SERVICE_NAMES\.MUSIC/g, `"${name}-service"`)
 writeFileSync(mainPath, content)
 
 console.log(`Created ${targetDir} (default port ${port}).`)

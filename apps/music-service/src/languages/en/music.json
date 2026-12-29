@@ -1,0 +1,4 @@
+{
+	"health": "Music service is healthy",
+	"unauthorized": "Unauthorized or token expired"
+}

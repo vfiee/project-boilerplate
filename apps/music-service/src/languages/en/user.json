@@ -1,0 +1,15 @@
+{
+	"list": "Users retrieved successfully",
+	"get": "User details retrieved successfully",
+	"profile": "User public profile retrieved successfully",
+	"me": "Current user profile retrieved successfully",
+	"update": "User profile updated successfully",
+	"updateStatus": "User status updated successfully",
+	"updatePreferences": "Music preferences updated successfully",
+	"avatarPresign": "Avatar presigned URL generated successfully",
+	"stats": "User statistics retrieved successfully",
+	"delete": "User profile deleted successfully",
+	"error": {
+		"notFound": "User profile not found"
+	}
+}

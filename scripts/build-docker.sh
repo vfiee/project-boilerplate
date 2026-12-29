@@ -18,9 +18,9 @@ case "${SERVICE}" in
     PORT="7004"
     HEALTH_PATH="/audit/health"
     ;;
-  demo-service)
-    PORT="7006"
-    HEALTH_PATH="/demo/health"
+  music-service)
+    PORT="7005"
+    HEALTH_PATH="/music/health"
     ;;
   *)
     echo "Unknown service: ${SERVICE}" >&2

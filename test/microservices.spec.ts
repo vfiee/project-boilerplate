@@ -57,7 +57,12 @@ import {
 	AuditController,
 	AuditService
 } from "../apps/audit-service/src/audit-service.module"
-import { DemoController } from "../apps/demo-service/src/demo-service.module"
+import {
+	MusicAdminOverviewController,
+	MusicAppOverviewController,
+	MusicAuthGuard,
+	MusicHealthController
+} from "../apps/music-service/src/music-service.module"
 
 function mockHost(req: Record<string, any>) {
 	const res = {
@@ -229,7 +234,7 @@ describe("packages/common & microservices (100% coverage)", () => {
 			action: "A",
 			resource: "R"
 		})
-		expect(e1.source).toBe(SERVICE_NAMES.DEMO)
+		expect(e1.source).toBe(SERVICE_NAMES.MUSIC)
 
 		const transportSend = vi.fn().mockResolvedValue(undefined)
 		const rmqBus = new RabbitMqEventBusService("amqp://localhost:5672", {
@@ -398,7 +403,8 @@ describe("packages/common & microservices (100% coverage)", () => {
 		expect(GATEWAY_ROUTES.map(r => r.prefix)).toEqual([
 			"/api/identity",
 			"/api/audit",
-			"/api/demo"
+			"/api/music/admin",
+			"/api/music/app"
 		])
 		expect(matchGatewayRoute("/api/audit/records")?.service).toBe(
 			SERVICE_NAMES.AUDIT
@@ -485,9 +491,49 @@ describe("packages/common & microservices (100% coverage)", () => {
 		)
 		expect(nextBad.mock.calls[0][0]).toBeInstanceOf(UnauthorizedException)
 
+		// Optional-auth route (/api/music/app): guest allowed, valid token verified, invalid/expired token -> 401
+		vi.stubEnv("INTERNAL_API_KEY", "gw-key")
+		const reqAppGuest = {
+			url: "/api/music/app/v1/home",
+			headers: {} as Record<string, string>
+		}
+		const nextAppGuest = vi.fn()
+		mwVerified(reqAppGuest, {}, nextAppGuest)
+		expect(nextAppGuest).toHaveBeenCalledWith()
+		expect(reqAppGuest.headers[CONTEXT_HEADERS.INTERNAL_KEY]).toBe("gw-key")
+
+		vi.stubEnv("INTERNAL_API_KEY", "")
+		const reqAppGuestNoKey = {
+			url: "/api/music/app/v1/home",
+			headers: {} as Record<string, string>
+		}
+		const nextAppGuestNoKey = vi.fn()
+		mwVerified(reqAppGuestNoKey, {}, nextAppGuestNoKey)
+		expect(nextAppGuestNoKey).toHaveBeenCalledWith()
+
+		const reqAppBadToken = {
+			url: "/api/music/app/v1/home",
+			headers: { authorization: "Bearer expired" } as Record<string, string>
+		}
+		const nextAppBadToken = vi.fn()
+		mwVerified(reqAppBadToken, {}, nextAppBadToken)
+		expect(nextAppBadToken.mock.calls[0][0]).toBeInstanceOf(
+			UnauthorizedException
+		)
+
+		const reqMusicAdmin = {
+			url: "/api/music/admin/v1/overview",
+			headers: {} as Record<string, string>
+		}
+		const nextMusicAdmin = vi.fn()
+		mwVerified(reqMusicAdmin, {}, nextMusicAdmin)
+		expect(nextMusicAdmin.mock.calls[0][0]).toBeInstanceOf(
+			UnauthorizedException
+		)
+
 		const gwHealth = new GatewayHealthController()
 		expect(gwHealth.live().status).toBe("ok")
-		expect(gwHealth.ready().routes).toHaveLength(3)
+		expect(gwHealth.ready().routes).toHaveLength(4)
 
 		const auditSvc = new AuditService(2)
 		const auditCtrl = new AuditController(auditSvc)
@@ -495,10 +541,10 @@ describe("packages/common & microservices (100% coverage)", () => {
 		const evt = (action: string) => ({
 			eventId: action,
 			topic: EVENT_TOPICS.AUDIT_RECORDED,
-			source: SERVICE_NAMES.DEMO,
+			source: SERVICE_NAMES.MUSIC,
 			traceId: action,
 			timestamp: new Date().toISOString(),
-			payload: { action, resource: "demo" }
+			payload: { action, resource: "music" }
 		})
 		await auditSvc.record(evt("A1"))
 		await auditSvc.record(evt("A2"))
@@ -508,12 +554,85 @@ describe("packages/common & microservices (100% coverage)", () => {
 		listCopy.pop()
 		expect(auditSvc.list()).toHaveLength(2)
 
-		const demoCtrl = new DemoController(new LogEventBusService())
-		expect(demoCtrl.health().service).toBe(SERVICE_NAMES.DEMO)
-		const ev = await demoCtrl.pingEvent()
+		const musicCtrl = new MusicHealthController(new LogEventBusService())
+		expect(musicCtrl.health().service).toBe(SERVICE_NAMES.MUSIC)
+		const ev = await musicCtrl.pingEvent()
 		await auditSvc.record(ev as any)
 		expect(auditCtrl.records()).toHaveLength(2)
 		expect(new AuditService().list()).toEqual([])
+
+		// MusicAuthGuard & dual-end controllers (100% branch coverage)
+		const guardPublic = new MusicAuthGuard({
+			getAllAndOverride: (key: string) => key === "music:isPublic"
+		} as any)
+		expect(
+			guardPublic.canActivate({
+				getHandler: () => ({}),
+				getClass: () => ({}),
+				switchToHttp: () => ({ getRequest: () => ({ headers: {} }) })
+			} as any)
+		).toBe(true)
+
+		const guardAdmin = new MusicAuthGuard({
+			getAllAndOverride: () => true
+		} as any)
+		expect(() =>
+			guardAdmin.canActivate({
+				getHandler: () => ({}),
+				getClass: () => ({}),
+				switchToHttp: () => ({ getRequest: () => ({ headers: {} }) })
+			} as any)
+		).toThrow(UnauthorizedException)
+
+		const reqAdminOk: Record<string, any> = {
+			headers: {
+				[CONTEXT_HEADERS.USER_ID]: "u-admin",
+				[CONTEXT_HEADERS.USER_ROLES]: "ADMIN, OPERATOR"
+			}
+		}
+		expect(
+			guardAdmin.canActivate({
+				getHandler: () => ({}),
+				getClass: () => ({}),
+				switchToHttp: () => ({ getRequest: () => reqAdminOk })
+			} as any)
+		).toBe(true)
+		expect(reqAdminOk.user).toEqual({
+			userId: "u-admin",
+			roles: ["ADMIN", "OPERATOR"]
+		})
+
+		const reqUserNoRoles: Record<string, any> = {
+			headers: {
+				[CONTEXT_HEADERS.USER_ID]: "u-basic"
+			}
+		}
+		expect(
+			guardAdmin.canActivate({
+				getHandler: () => ({}),
+				getClass: () => ({}),
+				switchToHttp: () => ({ getRequest: () => reqUserNoRoles })
+			} as any)
+		).toBe(true)
+		expect(reqUserNoRoles.user).toEqual({
+			userId: "u-basic",
+			roles: []
+		})
+
+		const adminCtrl = new MusicAdminOverviewController()
+		expect(adminCtrl.overview({ user: { userId: "a1" } })).toEqual({
+			scope: "admin",
+			userId: "a1"
+		})
+		expect(adminCtrl.overview({})).toEqual({ scope: "admin", userId: null })
+
+		const appCtrl = new MusicAppOverviewController()
+		expect(appCtrl.home()).toEqual({ scope: "app", public: true })
+		expect(appCtrl.me({ user: { userId: "u1" } })).toEqual({
+			scope: "app",
+			userId: "u1"
+		})
+		expect(appCtrl.me({})).toEqual({ scope: "app", userId: null })
 	})
 
 	it("covers Gateway header sanitization, reverse proxy, timeout (504), and error (502)", async () => {
@@ -584,8 +703,8 @@ describe("packages/common & microservices (100% coverage)", () => {
 		const addr = upstream.address() as any
 		const slowAddr = slowUpstream.address() as any
 
-		const prev = process.env.DEMO_SERVICE_URL
-		process.env.DEMO_SERVICE_URL = `http://127.0.0.1:${addr.port}`
+		const prev = process.env.MUSIC_SERVICE_URL
+		process.env.MUSIC_SERVICE_URL = `http://127.0.0.1:${addr.port}`
 		try {
 			let body = ""
 			const resOk: any = new Writable({
@@ -596,7 +715,7 @@ describe("packages/common & microservices (100% coverage)", () => {
 			})
 			resOk.writeHead = vi.fn()
 			const reqOk = Readable.from([]) as any
-			reqOk.originalUrl = "/api/demo/demo/health"
+			reqOk.originalUrl = "/api/music/app/music/health"
 			reqOk.method = "GET"
 			reqOk.headers = { [CONTEXT_HEADERS.INTERNAL_KEY]: "gw-key" }
 			reqOk.socket = { remoteAddress: "127.0.0.1" }
@@ -608,7 +727,7 @@ describe("packages/common & microservices (100% coverage)", () => {
 			expect(JSON.parse(body)).toEqual({ proxied: true })
 
 			// Slow upstream -> 504 Gateway Timeout
-			process.env.DEMO_SERVICE_URL = `http://127.0.0.1:${slowAddr.port}`
+			process.env.MUSIC_SERVICE_URL = `http://127.0.0.1:${slowAddr.port}`
 			const resTimeout: any = {
 				headersSent: false,
 				statusCode: 200,
@@ -616,7 +735,7 @@ describe("packages/common & microservices (100% coverage)", () => {
 				end: vi.fn()
 			}
 			const reqTimeout = Readable.from([]) as any
-			reqTimeout.url = "/api/demo/demo/slow"
+			reqTimeout.url = "/api/music/app/music/slow"
 			reqTimeout.method = "GET"
 			reqTimeout.headers = {}
 			await new Promise<void>(resolve => {
@@ -626,7 +745,7 @@ describe("packages/common & microservices (100% coverage)", () => {
 			expect(resTimeout.statusCode).toBe(504)
 
 			// Upstream error -> 502 Bad Gateway
-			process.env.DEMO_SERVICE_URL = "http://127.0.0.1:1"
+			process.env.MUSIC_SERVICE_URL = "http://127.0.0.1:1"
 			const resErr: any = {
 				headersSent: false,
 				statusCode: 200,
@@ -634,7 +753,7 @@ describe("packages/common & microservices (100% coverage)", () => {
 				end: vi.fn()
 			}
 			const reqErr = Readable.from([]) as any
-			reqErr.url = "/api/demo/demo/health?foo=1"
+			reqErr.url = "/api/music/app/music/health?foo=1"
 			reqErr.method = "GET"
 			reqErr.headers = {}
 
@@ -651,7 +770,7 @@ describe("packages/common & microservices (100% coverage)", () => {
 				end: vi.fn()
 			}
 			const reqSent = Readable.from([]) as any
-			reqSent.url = "/api/demo/demo/health"
+			reqSent.url = "/api/music/app/music/health"
 			reqSent.method = "GET"
 			reqSent.headers = {}
 			proxy(reqSent, resSent, vi.fn())
@@ -660,8 +779,8 @@ describe("packages/common & microservices (100% coverage)", () => {
 		} finally {
 			upstream.close()
 			slowUpstream.close()
-			if (prev === undefined) delete process.env.DEMO_SERVICE_URL
-			else process.env.DEMO_SERVICE_URL = prev
+			if (prev === undefined) delete process.env.MUSIC_SERVICE_URL
+			else process.env.MUSIC_SERVICE_URL = prev
 		}
 	})
 
@@ -674,7 +793,7 @@ describe("packages/common & microservices (100% coverage)", () => {
 			{
 				eventId: "e-1",
 				topic: EVENT_TOPICS.AUDIT_RECORDED,
-				source: SERVICE_NAMES.DEMO,
+				source: SERVICE_NAMES.MUSIC,
 				traceId: "t-1",
 				timestamp: new Date().toISOString(),
 				payload: { ok: true }

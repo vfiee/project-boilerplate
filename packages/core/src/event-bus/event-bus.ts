@@ -76,7 +76,7 @@ export function createEventEnvelope<TPayload>(
 	return {
 		eventId: generateTraceId(),
 		topic,
-		source: options?.source ?? "demo-service",
+		source: options?.source ?? "music-service",
 		traceId: options?.traceId ?? generateTraceId(),
 		timestamp: new Date().toISOString(),
 		payload

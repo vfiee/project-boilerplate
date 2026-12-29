@@ -1,0 +1,15 @@
+{
+	"list": "获取用户列表成功",
+	"get": "获取用户详情成功",
+	"profile": "获取用户公开主页成功",
+	"me": "获取当前用户信息成功",
+	"update": "更新用户档案成功",
+	"updateStatus": "更新用户状态成功",
+	"updatePreferences": "更新音乐偏好成功",
+	"avatarPresign": "获取头像上传地址成功",
+	"stats": "获取用户统计成功",
+	"delete": "删除用户档案成功",
+	"error": {
+		"notFound": "用户档案不存在"
+	}
+}

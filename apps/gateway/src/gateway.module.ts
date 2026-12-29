@@ -67,10 +67,17 @@ export const GATEWAY_ROUTES: IGatewayRouteRule[] = [
 		authRequired: true
 	},
 	{
-		prefix: "/api/demo",
-		service: SERVICE_NAMES.DEMO,
-		targetEnv: "DEMO_SERVICE_URL",
-		defaultTarget: "http://127.0.0.1:7006",
+		prefix: "/api/music/admin",
+		service: SERVICE_NAMES.MUSIC,
+		targetEnv: "MUSIC_SERVICE_URL",
+		defaultTarget: "http://127.0.0.1:7005",
+		authRequired: true
+	},
+	{
+		prefix: "/api/music/app",
+		service: SERVICE_NAMES.MUSIC,
+		targetEnv: "MUSIC_SERVICE_URL",
+		defaultTarget: "http://127.0.0.1:7005",
 		authRequired: false
 	}
 ]
@@ -160,7 +167,7 @@ export function createGatewayAuthMiddleware(verifier?: GatewayJwtVerifier) {
 		delete req.headers[CONTEXT_HEADERS.USER_ID]
 		delete req.headers[CONTEXT_HEADERS.USER_ROLES]
 
-		if (!route || !route.authRequired || isWhitelistedPath(path)) {
+		if (!route || isWhitelistedPath(path)) {
 			if (process.env.INTERNAL_API_KEY) {
 				req.headers[CONTEXT_HEADERS.INTERNAL_KEY] = process.env.INTERNAL_API_KEY
 			}
@@ -171,7 +178,16 @@ export function createGatewayAuthMiddleware(verifier?: GatewayJwtVerifier) {
 		req.headers[CONTEXT_HEADERS.LANG] = lang
 
 		const authHeader: string = req.headers?.authorization || ""
-		if (!authHeader.startsWith("Bearer ") || authHeader.length <= 7) {
+		const hasBearer = authHeader.startsWith("Bearer ") && authHeader.length > 7
+
+		if (!route.authRequired && !hasBearer) {
+			if (process.env.INTERNAL_API_KEY) {
+				req.headers[CONTEXT_HEADERS.INTERNAL_KEY] = process.env.INTERNAL_API_KEY
+			}
+			return next()
+		}
+
+		if (!hasBearer) {
 			return next(
 				new UnauthorizedException(translateCommon("missingBearerToken", lang))
 			)

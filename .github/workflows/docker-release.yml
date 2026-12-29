@@ -28,9 +28,9 @@ jobs:
           - service: audit-service
             port: "7004"
             health_path: /audit/health
-          - service: demo-service
-            port: "7006"
-            health_path: /demo/health
+          - service: music-service
+            port: "7005"
+            health_path: /music/health
     steps:
       - name: Checkout
         uses: actions/checkout@v4
