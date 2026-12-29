@@ -130,6 +130,11 @@ export function createJwtVerifierFromEnv(
 			: undefined
 
 	if (!secretOrKey) {
+		if (env.NODE_ENV === "production") {
+			throw new Error(
+				"[gateway] Missing GATEWAY_JWT_SECRET or GATEWAY_JWT_PUBLIC_KEY_PATH in production"
+			)
+		}
 		return undefined
 	}
 

@@ -873,6 +873,9 @@ describe("packages/common & microservices (100% coverage)", () => {
 
 		// JWT verifier branches
 		expect(createJwtVerifierFromEnv({})).toBeUndefined()
+		expect(() => createJwtVerifierFromEnv({ NODE_ENV: "production" })).toThrow(
+			/Missing GATEWAY_JWT_SECRET or GATEWAY_JWT_PUBLIC_KEY_PATH/
+		)
 
 		const { sign } = await import("jsonwebtoken")
 		const { generateKeyPairSync } = await import("crypto")

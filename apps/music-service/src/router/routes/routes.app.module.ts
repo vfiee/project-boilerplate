@@ -1,5 +1,7 @@
 import { Controller, Get, Module, Req } from "@nestjs/common"
 import { Public } from "../../common/auth/music-auth.decorator"
+import { MusicUserAppController } from "../../modules/user/controllers/user.app.controller"
+import { MusicUserModule } from "../../modules/user/user.module"
 
 @Controller({
 	version: "1",
@@ -15,7 +17,7 @@ export class MusicAppOverviewController {
 		}
 	}
 
-	// Protected automatically by global APP_GUARD (MusicAuthGuard)
+	// Protected automatically by global APP_GUARD (GatewayAuthGuard)
 	@Get("me")
 	me(@Req() req: any) {
 		return {
@@ -26,6 +28,7 @@ export class MusicAppOverviewController {
 }
 
 @Module({
-	controllers: [MusicAppOverviewController]
+	imports: [MusicUserModule],
+	controllers: [MusicAppOverviewController, MusicUserAppController]
 })
 export class RoutesAppModule {}

@@ -3,8 +3,17 @@ import {
 	EVENT_BUS,
 	LogEventBusService
 } from "@boilerplate/core"
+import {
+	DATABASE_CONNECTION_NAME,
+	DatabaseModule,
+	DatabaseOptionModule,
+	DatabaseOptionService
+} from "@boilerplate/database"
+import { storageConfig } from "@boilerplate/storage"
 import { Module } from "@nestjs/common"
 import { ConfigModule } from "@nestjs/config"
+import { MongooseModule } from "@nestjs/mongoose"
+import databaseConfig from "./configs/database.config"
 import { MusicAuthModule } from "./common/auth/music-auth.module"
 import { MusicHealthController } from "./modules/health/music-health.controller"
 import { MusicRouterModule } from "./router/router.module"
@@ -30,7 +39,18 @@ export {
 @Module({
 	imports: [
 		CommonI18nModule,
-		ConfigModule.forRoot({ isGlobal: true }),
+		ConfigModule.forRoot({
+			isGlobal: true,
+			load: [databaseConfig, storageConfig]
+		}),
+		MongooseModule.forRootAsync({
+			connectionName: DATABASE_CONNECTION_NAME,
+			imports: [DatabaseOptionModule],
+			inject: [DatabaseOptionService],
+			useFactory: (dbOptions: DatabaseOptionService) =>
+				dbOptions.createOptions()
+		}),
+		DatabaseModule.forRoot(),
 		MusicAuthModule,
 		MusicRouterModule
 	],
