@@ -12,7 +12,7 @@ export function RoleSystemListDoc(): MethodDecorator {
 			queries: RoleDocQueryType
 		}),
 		DocAuth({
-			xApiKey: true
+			xApiKey: false
 		}),
 		DocResponsePaging<RoleShortResponseDto>("role.list", {
 			dto: RoleShortResponseDto

@@ -25,7 +25,7 @@ export function AuthPublicLoginSocialGoogleDoc(): MethodDecorator {
 		Doc({
 			summary: "使用 Google 登录"
 		}),
-		DocAuth({ xApiKey: true, google: true }),
+		DocAuth({ xApiKey: false, google: true }),
 		DocResponse<AuthLoginResponseDto>("auth.loginWithSocialGoogle", {
 			dto: AuthLoginResponseDto
 		})
@@ -37,7 +37,7 @@ export function AuthPublicLoginSocialAppleDoc(): MethodDecorator {
 		Doc({
 			summary: "使用 Apple 登录"
 		}),
-		DocAuth({ xApiKey: true, apple: true }),
+		DocAuth({ xApiKey: false, apple: true }),
 		DocResponse<AuthLoginResponseDto>("auth.loginWithSocialApple", {
 			dto: AuthLoginResponseDto
 		})

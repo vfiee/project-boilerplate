@@ -206,7 +206,7 @@ export function UserAdminUpdateProfileDoc(): MethodDecorator {
 			dto: UserUpdateProfileRequestDto
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocResponse("user.updateProfile")
@@ -233,7 +233,7 @@ export function UserAdminUpdatePhotoProfileDoc(): MethodDecorator {
 			summary: "更新照片资料"
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocRequest({
@@ -254,7 +254,7 @@ export function UserAdminCheckUsernameDoc(): MethodDecorator {
 			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON
 		}),
 		DocAuth({
-			xApiKey: true
+			xApiKey: false
 		}),
 		DocResponse<UserCheckUsernameResponseDto>("user.checkUsername", {
 			dto: UserCheckUsernameResponseDto
@@ -272,7 +272,7 @@ export function UserAdminCheckEmailDoc(): MethodDecorator {
 			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON
 		}),
 		DocAuth({
-			xApiKey: true
+			xApiKey: false
 		}),
 		DocResponse<UserCheckResponseDto>("user.checkEmail", {
 			dto: UserCheckResponseDto
@@ -290,7 +290,7 @@ export function UserAdminCheckMobileNumberDoc(): MethodDecorator {
 			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON
 		}),
 		DocAuth({
-			xApiKey: true
+			xApiKey: false
 		}),
 		DocResponse<UserCheckResponseDto>("user.checkMobileNumber", {
 			dto: UserCheckResponseDto

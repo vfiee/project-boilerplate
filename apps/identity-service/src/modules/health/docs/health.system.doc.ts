@@ -9,7 +9,7 @@ export function HealthSystemCheckDatabaseDoc(): MethodDecorator {
 			summary: "数据库健康检查API"
 		}),
 		DocAuth({
-			xApiKey: true
+			xApiKey: false
 		}),
 		DocResponse<HealthDatabaseResponseDto>("health.checkDatabase", {
 			dto: HealthDatabaseResponseDto
@@ -23,7 +23,7 @@ export function HealthSystemCheckInstanceDoc(): MethodDecorator {
 			summary: "实例健康检查API"
 		}),
 		DocAuth({
-			xApiKey: true
+			xApiKey: false
 		}),
 		DocResponse<HealthInstanceResponseDto>("health.checkInstance", {
 			dto: HealthInstanceResponseDto

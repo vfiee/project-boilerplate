@@ -16,7 +16,7 @@ export function UserUserDeleteDoc(): MethodDecorator {
 			summary: "用户删除自己的账户"
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocGuard({ role: true }),
@@ -34,7 +34,7 @@ export function UserUserUpdateUsernameDoc(): MethodDecorator {
 			dto: UserUpdateClaimUsernameRequestDto
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocGuard({ role: true }),
@@ -52,7 +52,7 @@ export function UserUserUpdateMobileNumberDoc(): MethodDecorator {
 			dto: UserUpdateMobileNumberRequestDto
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocGuard({ role: true }),

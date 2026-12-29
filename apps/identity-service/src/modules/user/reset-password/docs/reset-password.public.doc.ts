@@ -13,7 +13,7 @@ export function ResetPasswordPublicRequestDoc(): MethodDecorator {
 			summary: "请求重置密码OTP"
 		}),
 		DocAuth({
-			xApiKey: true
+			xApiKey: false
 		}),
 		DocRequest({
 			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
@@ -31,7 +31,7 @@ export function ResetPasswordPublicGetDoc(): MethodDecorator {
 			summary: "获取重置密码信息"
 		}),
 		DocAuth({
-			xApiKey: true
+			xApiKey: false
 		}),
 		DocRequest({
 			params: ResetPasswordDocParamsToken
@@ -46,7 +46,7 @@ export function ResetPasswordPublicVerifyDoc(): MethodDecorator {
 			summary: "验证重置密码OTP"
 		}),
 		DocAuth({
-			xApiKey: true
+			xApiKey: false
 		}),
 		DocRequest({
 			params: ResetPasswordDocParamsToken,
@@ -63,7 +63,7 @@ export function ResetPasswordPublicResetDoc(): MethodDecorator {
 			summary: "重置密码"
 		}),
 		DocAuth({
-			xApiKey: true
+			xApiKey: false
 		}),
 		DocRequest({
 			params: ResetPasswordDocParamsToken,

@@ -20,7 +20,7 @@ export function SessionAdminListDoc(): MethodDecorator {
 			params: UserDocParamsId
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocGuard({ role: true, policy: true }),
@@ -39,7 +39,7 @@ export function SessionAdminRevokeDoc(): MethodDecorator {
 			params: [...SessionDocParamsId, ...UserDocParamsId]
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocResponse("session.revoke")

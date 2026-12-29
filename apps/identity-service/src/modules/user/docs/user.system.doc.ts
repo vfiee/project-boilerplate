@@ -36,7 +36,7 @@ export function UserSystemListDoc(): MethodDecorator {
 			]
 		}),
 		DocAuth({
-			xApiKey: true
+			xApiKey: false
 		}),
 		DocResponsePaging<UserShortResponseDto>("user.list", {
 			dto: UserShortResponseDto
@@ -54,7 +54,7 @@ export function UserSystemCheckUsernameDoc(): MethodDecorator {
 			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON
 		}),
 		DocAuth({
-			xApiKey: true
+			xApiKey: false
 		}),
 		DocResponse<UserCheckUsernameResponseDto>("user.checkUsername", {
 			dto: UserCheckUsernameResponseDto
@@ -72,7 +72,7 @@ export function UserSystemCheckEmailDoc(): MethodDecorator {
 			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON
 		}),
 		DocAuth({
-			xApiKey: true
+			xApiKey: false
 		}),
 		DocResponse<UserCheckResponseDto>("user.checkEmail", {
 			dto: UserCheckResponseDto
@@ -90,7 +90,7 @@ export function UserSystemCheckMobileNumberDoc(): MethodDecorator {
 			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON
 		}),
 		DocAuth({
-			xApiKey: true
+			xApiKey: false
 		}),
 		DocResponse<UserCheckResponseDto>("user.checkMobileNumber", {
 			dto: UserCheckResponseDto

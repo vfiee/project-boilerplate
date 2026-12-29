@@ -23,7 +23,7 @@ export function AuthAdminUpdatePasswordDoc(): MethodDecorator {
 			params: UserDocParamsId
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocGuard({ role: true, policy: true }),
@@ -51,7 +51,7 @@ export function AuthAdminLoginSocialGoogleDoc(): MethodDecorator {
 		Doc({
 			summary: "使用社交google登录"
 		}),
-		DocAuth({ xApiKey: true, google: true }),
+		DocAuth({ xApiKey: false, google: true }),
 		DocResponse<AuthLoginResponseDto>("auth.loginWithSocialGoogle", {
 			dto: AuthLoginResponseDto
 		})
@@ -63,7 +63,7 @@ export function AuthAdminLoginSocialAppleDoc(): MethodDecorator {
 		Doc({
 			summary: "使用社交apple登录"
 		}),
-		DocAuth({ xApiKey: true, apple: true }),
+		DocAuth({ xApiKey: false, apple: true }),
 		DocResponse<AuthLoginResponseDto>("auth.loginWithSocialApple", {
 			dto: AuthLoginResponseDto
 		})
@@ -91,7 +91,7 @@ export function AuthAdminRefreshDoc(): MethodDecorator {
 			summary: "刷新令牌"
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtRefreshToken: true
 		}),
 		DocResponse<AuthRefreshResponseDto>("auth.refresh", {
@@ -130,7 +130,7 @@ export function AuthAdminChangePasswordDoc(): MethodDecorator {
 			summary: "修改密码"
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocRequest({

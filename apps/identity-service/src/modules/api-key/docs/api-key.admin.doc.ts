@@ -48,7 +48,7 @@ export function ApiKeyAdminGetDoc(): MethodDecorator {
 			params: ApiKeyDocParamsId
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocResponse<ApiKeyGetResponseDto>("apiKey.get", {
@@ -69,7 +69,7 @@ export function ApiKeyAdminCreateDoc(): MethodDecorator {
 	return applyDecorators(
 		Doc({ summary: "创建一个api key" }),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocRequest({
@@ -91,7 +91,7 @@ export function ApiKeyAdminActiveDoc(): MethodDecorator {
 			params: ApiKeyDocParamsId
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocResponse("apiKey.active"),
@@ -124,7 +124,7 @@ export function ApiKeyAdminInactiveDoc(): MethodDecorator {
 			params: ApiKeyDocParamsId
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocResponse("apiKey.inactive"),
@@ -157,7 +157,7 @@ export function ApiKeyAdminResetDoc(): MethodDecorator {
 			params: ApiKeyDocParamsId
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocGuard({ policy: true }),
@@ -194,7 +194,7 @@ export function ApiKeyAdminUpdateDoc(): MethodDecorator {
 			dto: ApiKeyUpdateRequestDto
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocGuard({ policy: true }),
@@ -229,7 +229,7 @@ export function ApiKeyAdminUpdateDateDoc(): MethodDecorator {
 			dto: ApiKeyUpdateDateRequestDto
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocGuard({ policy: true }),
@@ -264,7 +264,7 @@ export function ApiKeyAdminDeleteDoc(): MethodDecorator {
 			params: ApiKeyDocParamsId
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocGuard({ policy: true }),

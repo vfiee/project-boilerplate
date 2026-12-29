@@ -14,7 +14,7 @@ export function UserSharedProfileDoc(): MethodDecorator {
 			summary: "获取用户资料"
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocResponse<UserProfileResponseDto>("user.profile", {
@@ -33,7 +33,7 @@ export function UserSharedUpdateProfileDoc(): MethodDecorator {
 			dto: UserUpdateProfileRequestDto
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocResponse("user.updateProfile")
@@ -60,7 +60,7 @@ export function UserSharedUpdatePhotoProfileDoc(): MethodDecorator {
 			summary: "更新头像资料"
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocRequest({

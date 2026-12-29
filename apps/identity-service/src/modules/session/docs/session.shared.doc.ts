@@ -15,7 +15,7 @@ export function SessionSharedListDoc(): MethodDecorator {
 			summary: "获取用户所有会话"
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocResponsePaging<SessionListResponseDto>("session.list", {
@@ -30,7 +30,7 @@ export function SessionSharedCurrentDoc(): MethodDecorator {
 			summary: "获取当前设备会话详情"
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocResponse<SessionListResponseDto>("session.current", {
@@ -48,7 +48,7 @@ export function SessionSharedRevokeDoc(): MethodDecorator {
 			params: SessionDocParamsId
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocResponse("session.revoke")

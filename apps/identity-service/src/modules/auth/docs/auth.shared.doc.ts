@@ -10,7 +10,7 @@ export function AuthSharedRefreshDoc(): MethodDecorator {
 			summary: "刷新令牌"
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtRefreshToken: true
 		}),
 		DocResponse<AuthRefreshResponseDto>("auth.refresh", {
@@ -25,7 +25,7 @@ export function AuthSharedChangePasswordDoc(): MethodDecorator {
 			summary: "修改密码"
 		}),
 		DocAuth({
-			xApiKey: true,
+			xApiKey: false,
 			jwtAccessToken: true
 		}),
 		DocRequest({
