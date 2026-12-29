@@ -27,3 +27,5 @@ Reusable stateful logic lives under `src/hooks/modules/` and is re-exported from
 
 - HTTP requests go through the configured Axios instance in `src/services/axios/index.ts` (supports custom `module` and `toast` config fields via `src/typings/axios.d.ts`).
 - Error toasts use `window.$message?.error?.(msg)` mounted by `src/components/appProvider/index.vue`.
+
+- `src/hooks/modules/upload.ts` — `useUpload(options)` wraps the shared `7006` `infrastructure-service` presigned upload flow (`presign` → XHR PUT with progress → `complete` → fallback `getFileUrl`) with MIME/size validation. **All file/image upload features must go through `useUpload` instead of calling storage APIs directly.**
