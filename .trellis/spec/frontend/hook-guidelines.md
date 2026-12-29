@@ -1,51 +1,29 @@
 # Hook Guidelines
 
-> How hooks are used in this project.
+> Actual Vue composable conventions in this project.
 
 ---
 
 ## Overview
 
-<!--
-Document your project's hook conventions here.
+Reusable stateful logic lives under `src/hooks/modules/` and is re-exported from `src/hooks/index.ts`.
 
-Questions to answer:
-- What custom hooks do you have?
-- How do you handle data fetching?
-- What are the naming conventions?
-- How do you share stateful logic?
--->
+## Existing Hooks
 
-(To be filled by the team)
+- `src/hooks/modules/boolean.ts` — `useBoolean(initialValue = false)` built on `@vueuse/core`'s `useToggle`.
+- `src/hooks/modules/loading.ts` — `useLoading()` returning `{ loading, startLoading, endLoading, toggleLoading }`.
+- `src/hooks/modules/countDown.ts` — `useCountDown(seconds)` using `useRafFn` with `onScopeDispose` cleanup.
+- `src/hooks/modules/captcha.ts` — `useCaptcha()` composing `useLoading` + `useCountDown` + `REG_PHONE` validation and `window.$message`.
+- `src/hooks/modules/form.ts` — `useFormRules()` and `useAntdForm()` typed with `ant-design-vue` `FormInstance` and `Rule`.
 
----
+## Naming & Pattern Conventions
 
-## Custom Hook Patterns
-
-<!-- How to create and structure custom hooks -->
-
-(To be filled by the team)
-
----
+- Prefix every composable with `use` (`useBoolean`, `useAntdForm`, etc.).
+- Return plain objects containing refs/computed values and action functions so callers can destructure cleanly.
+- Use `MaybeRefOrGetter<T>` + `toValue()` for reactive inputs (see `createConfirmPwdRule` in `src/hooks/modules/form.ts`).
+- `vue`, `vue-router`, `pinia`, and `@vueuse/core` APIs are auto-imported via `unplugin-auto-import` (`src/typings/auto-imports.d.ts`).
 
 ## Data Fetching
 
-<!-- How data fetching is handled (React Query, SWR, etc.) -->
-
-(To be filled by the team)
-
----
-
-## Naming Conventions
-
-<!-- Hook naming rules (use*, etc.) -->
-
-(To be filled by the team)
-
----
-
-## Common Mistakes
-
-<!-- Hook-related mistakes your team has made -->
-
-(To be filled by the team)
+- HTTP requests go through the configured Axios instance in `src/services/axios/index.ts` (supports custom `module` and `toast` config fields via `src/typings/axios.d.ts`).
+- Error toasts use `window.$message?.error?.(msg)` mounted by `src/components/appProvider/index.vue`.
