@@ -10,7 +10,9 @@ import {
 	Get,
 	HttpCode,
 	HttpStatus,
+	Param,
 	Post,
+	Query,
 	UseGuards
 } from "@nestjs/common"
 import { ApiBody, ApiOperation, ApiSecurity, ApiTags } from "@nestjs/swagger"
@@ -68,5 +70,25 @@ export class EmailInternalController {
 	@Get("/templates")
 	templates() {
 		return { data: this.emailDispatchService.listTemplates() }
+	}
+
+	@ApiOperation({ summary: "分页查询邮件发送记录（仅内网）" })
+	@Get("/logs")
+	async listLogs(
+		@Query("page") page?: string,
+		@Query("perPage") perPage?: string,
+		@Query("status") status?: string
+	) {
+		return this.emailDispatchService.listLogs({
+			page: page ? Number(page) : undefined,
+			perPage: perPage ? Number(perPage) : undefined,
+			status
+		})
+	}
+
+	@ApiOperation({ summary: "查询单条邮件发送记录（仅内网）" })
+	@Get("/logs/:logId")
+	async getLog(@Param("logId") logId: string) {
+		return { data: await this.emailDispatchService.getLog(logId) }
 	}
 }

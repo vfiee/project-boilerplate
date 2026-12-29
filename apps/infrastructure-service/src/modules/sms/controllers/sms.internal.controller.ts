@@ -10,7 +10,9 @@ import {
 	Get,
 	HttpCode,
 	HttpStatus,
+	Param,
 	Post,
+	Query,
 	UseGuards
 } from "@nestjs/common"
 import { ApiBody, ApiOperation, ApiSecurity, ApiTags } from "@nestjs/swagger"
@@ -67,5 +69,25 @@ export class SmsInternalController {
 	@Get("/templates")
 	templates() {
 		return { data: this.smsDispatchService.listTemplates() }
+	}
+
+	@ApiOperation({ summary: "分页查询短信发送记录（仅内网，手机号脱敏）" })
+	@Get("/logs")
+	async listLogs(
+		@Query("page") page?: string,
+		@Query("perPage") perPage?: string,
+		@Query("status") status?: string
+	) {
+		return this.smsDispatchService.listLogs({
+			page: page ? Number(page) : undefined,
+			perPage: perPage ? Number(perPage) : undefined,
+			status
+		})
+	}
+
+	@ApiOperation({ summary: "查询单条短信发送记录（仅内网）" })
+	@Get("/logs/:logId")
+	async getLog(@Param("logId") logId: string) {
+		return { data: await this.smsDispatchService.getLog(logId) }
 	}
 }

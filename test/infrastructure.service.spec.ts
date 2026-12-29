@@ -12,6 +12,12 @@ import {
 	ENUM_STORAGE_BIZ,
 	ENUM_STORAGE_FILE_STATUS
 } from "../apps/infrastructure-service/src/modules/storage/enums/storage.enum"
+import {
+	maskEmail,
+	maskPhone,
+	NotificationLogService
+} from "../apps/infrastructure-service/src/modules/notification-log/services/notification-log.service"
+import { ENUM_NOTIFICATION_CHANNEL } from "../apps/infrastructure-service/src/modules/notification-log/repository/entities/notification-log.entity"
 import { EmailDispatchService } from "../apps/infrastructure-service/src/modules/email/services/email-dispatch.service"
 import { SmsDispatchService } from "../apps/infrastructure-service/src/modules/sms/services/sms-dispatch.service"
 import { HealthSystemController } from "../apps/infrastructure-service/src/modules/health/controllers/health.system.controller"
@@ -173,9 +179,35 @@ describe("infrastructure-service unit tests", () => {
 		expect(deleted.deleted).toBe(true)
 	})
 
-	it("handles email, sms dispatchers and health probe", async () => {
+	it("handles email, sms dispatchers, logs masking, rate limit, and health probe", async () => {
+		expect(maskEmail("alice@example.com")).toBe("al***@example.com")
+		expect(maskPhone("+8613800000000")).toBe("+86****0000")
+
+		const logs = new Map<string, any>()
+		let logSeq = 1
+		const logRepo = {
+			create: vi.fn(async (entity: any) => {
+				const doc = { ...entity, _id: `log-${logSeq++}`, createdAt: new Date() }
+				logs.set(doc._id, doc)
+				return doc
+			}),
+			findAll: vi.fn(async (find: any) =>
+				[...logs.values()].filter(l => l.channel === find.channel)
+			),
+			getTotal: vi.fn(
+				async (find: any) =>
+					[...logs.values()].filter(l => l.channel === find.channel).length
+			),
+			findOne: vi.fn(async (find: any) => {
+				const d = logs.get(find._id)
+				return d && d.channel === find.channel ? d : null
+			})
+		}
+		const logService = new NotificationLogService(logRepo as any)
+
 		const email = new EmailDispatchService(
-			new MailService(new LogMailProvider())
+			new MailService(new LogMailProvider()),
+			logService
 		)
 		expect(email.listTemplates().items.length).toBeGreaterThan(0)
 		const mailRes = await email.send({
@@ -190,8 +222,25 @@ describe("infrastructure-service unit tests", () => {
 			variables: { name: "Test" }
 		})
 		expect(tplRes.channel).toBe("email")
+		const emailLogs = await email.listLogs({ page: 1, perPage: 10 })
+		expect(emailLogs.data).toHaveLength(2)
+		expect(emailLogs.data[0].recipientMasked).toBe("te***@example.com")
+		await expect(email.getLog(mailRes.logId)).resolves.toMatchObject({
+			id: mailRes.logId
+		})
 
-		const sms = new SmsDispatchService(new SmsService(new LogSmsProvider()))
+		const smsConfig = {
+			get: (k: string) => {
+				if (k === "sms.cooldownSeconds") return 60
+				if (k === "sms.dailyLimit") return 2
+				return undefined
+			}
+		} as unknown as ConfigService
+		const sms = new SmsDispatchService(
+			new SmsService(new LogSmsProvider()),
+			logService,
+			smsConfig
+		)
 		expect(sms.listTemplates().items.length).toBeGreaterThan(0)
 		const smsRes = await sms.sendCode({
 			phone: "+8613800000000",
@@ -199,6 +248,16 @@ describe("infrastructure-service unit tests", () => {
 			code: "123456"
 		})
 		expect(smsRes.status).toBe("SENT")
+		// Immediate retry hits 60s cooldown (429)
+		await expect(
+			sms.sendCode({
+				phone: "+8613800000000",
+				scene: "login",
+				code: "654321"
+			})
+		).rejects.toThrow(/SMS rate limit/)
+		const smsLogs = await logService.list(ENUM_NOTIFICATION_CHANNEL.SMS, {})
+		expect(smsLogs.data).toHaveLength(2)
 
 		const health = new HealthSystemController()
 		expect(health.live().status).toBe("ok")
