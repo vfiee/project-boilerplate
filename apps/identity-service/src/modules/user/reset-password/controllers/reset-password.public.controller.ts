@@ -26,7 +26,6 @@ import { ResetPasswordService } from "src/modules/user/reset-password/services/r
 import { ResetPasswordCreteResponseDto } from "src/modules/user/reset-password/dtos/response/reset-password.create.response.dto"
 import { ENUM_APP_STATUS_CODE_ERROR } from "src/app/enums/app.status-code.enum"
 import { IResetPasswordRequest } from "src/modules/user/reset-password/interfaces/reset-password.interface"
-import { ApiKeyProtected } from "src/modules/api-key/decorators/api-key.decorator"
 import { Response } from "@boilerplate/core"
 import { ENUM_SEND_EMAIL_PROCESS } from "@boilerplate/contracts"
 import { InjectQueue } from "@nestjs/bullmq"
@@ -61,7 +60,6 @@ export class ResetPasswordPublicController {
 
 	@ResetPasswordPublicRequestDoc()
 	@Response("resetPassword.request")
-	@ApiKeyProtected()
 	@HttpCode(HttpStatus.OK)
 	@Post("/request")
 	async request(
@@ -131,7 +129,6 @@ export class ResetPasswordPublicController {
 
 	@ResetPasswordPublicGetDoc()
 	@Response("resetPassword.get")
-	@ApiKeyProtected()
 	@HttpCode(HttpStatus.OK)
 	@Post("/get/:token")
 	async get(
@@ -166,7 +163,6 @@ export class ResetPasswordPublicController {
 
 	@ResetPasswordPublicVerifyDoc()
 	@Response("resetPassword.verify")
-	@ApiKeyProtected()
 	@HttpCode(HttpStatus.OK)
 	@Post("/verify/:token")
 	async verify(
@@ -207,7 +203,6 @@ export class ResetPasswordPublicController {
 
 	@ResetPasswordPublicResetDoc()
 	@Response("resetPassword.reset")
-	@ApiKeyProtected()
 	@HttpCode(HttpStatus.OK)
 	@Post("/reset/:token")
 	async reset(

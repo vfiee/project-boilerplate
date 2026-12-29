@@ -13,7 +13,6 @@ import { PaginationService } from "@boilerplate/core"
 import { RequestRequiredPipe } from "@boilerplate/core"
 import { Response, ResponsePaging } from "@boilerplate/core"
 import { IResponse, IResponsePaging } from "@boilerplate/core"
-import { ApiKeyProtected } from "src/modules/api-key/decorators/api-key.decorator"
 import {
 	AuthJwtAccessProtected,
 	AuthJwtPayload
@@ -45,7 +44,6 @@ export class SessionSharedController {
 	@ResponsePaging("session.list")
 	@UserProtected()
 	@AuthJwtAccessProtected()
-	@ApiKeyProtected()
 	@Get("/list")
 	async list(
 		@AuthJwtPayload("user") user: string,
@@ -82,7 +80,6 @@ export class SessionSharedController {
 	@Response("session.current")
 	@UserProtected()
 	@AuthJwtAccessProtected()
-	@ApiKeyProtected()
 	@Get("/current")
 	async current(
 		@AuthJwtPayload("user") userId: string,
@@ -108,7 +105,6 @@ export class SessionSharedController {
 	@Response("session.revoke")
 	@UserProtected()
 	@AuthJwtAccessProtected()
-	@ApiKeyProtected()
 	@Delete("/revoke/:session")
 	async revoke(
 		@Param("session", RequestRequiredPipe, SessionActiveByUserParsePipe)
