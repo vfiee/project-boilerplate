@@ -1,4 +1,4 @@
-import { map } from "lodash-es"
+import { map } from "es-toolkit/compat"
 import type { ProxyOptions } from "vite"
 
 export interface EnvModuleConfig {

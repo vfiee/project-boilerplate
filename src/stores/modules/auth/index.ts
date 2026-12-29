@@ -1,7 +1,7 @@
 import { STORAGE_USERINFO_KEY } from "@/config"
 import router from "@/router"
 import { getStorage } from "@/utils"
-import { get, merge } from "lodash-es"
+import { get, merge } from "es-toolkit/compat"
 import { defineStore } from "pinia"
 import { computed, ref } from "vue"
 

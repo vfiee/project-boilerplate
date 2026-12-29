@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { SelectValue } from "ant-design-vue/es/select"
 import { message } from "ant-design-vue"
-import { findIndex } from "lodash-es"
+import { findIndex } from "es-toolkit/compat"
 import { ref } from "vue"
 import { getEnvs, useEnvStore } from "./store"
 import type { PickerEnvItem } from "./store"

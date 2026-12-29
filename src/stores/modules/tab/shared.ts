@@ -1,5 +1,5 @@
 import router from "@/router"
-import { filter, find, get, map } from "lodash-es"
+import { filter, find, get, map } from "es-toolkit/compat"
 import type {
 	RouteLocationNormalizedLoaded,
 	RouteRecordNormalized,

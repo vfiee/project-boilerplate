@@ -1,6 +1,6 @@
 import LayoutBase from "@/layouts/base/index.vue"
 import LayoutBlank from "@/layouts/blank/index.vue"
-import { cloneDeep, get, isEmpty, map } from "lodash-es"
+import { cloneDeep, get, isEmpty, map } from "es-toolkit/compat"
 import type { RouteMeta, RouteRecordRaw } from "vue-router"
 import documentRoutes from "./document"
 import homeRoutes from "./home"

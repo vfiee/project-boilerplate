@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ButtonIcon from "@/components/buttonIcon/index.vue"
 import { Icon } from "@iconify/vue"
-import { get } from "lodash-es"
+import { get } from "es-toolkit/compat"
 import { computed } from "vue"
 
 defineOptions({ name: "MenuToggler" })

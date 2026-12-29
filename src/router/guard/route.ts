@@ -1,5 +1,5 @@
 import { useAuthStore, useRouterStore, useTabStore } from "@/stores"
-import { isEmpty } from "lodash-es"
+import { isEmpty } from "es-toolkit/compat"
 import type {
 	RouteLocationNormalized,
 	RouteLocationRaw,

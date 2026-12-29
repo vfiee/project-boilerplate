@@ -1,7 +1,7 @@
 import useEnvStore from "@/components/pickerEnv/store"
 import _axios from "axios"
 import type { AxiosResponse, InternalAxiosRequestConfig } from "axios"
-import { get } from "lodash-es"
+import { get } from "es-toolkit/compat"
 
 export { _axios }
 

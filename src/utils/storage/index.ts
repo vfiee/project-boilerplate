@@ -1,4 +1,4 @@
-import { get } from "lodash-es"
+import { get } from "es-toolkit/compat"
 
 export function getStorage<T = unknown>(
 	key: string,

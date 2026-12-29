@@ -4,7 +4,7 @@ import {
 	themeSettings
 } from "@/config"
 import type { ThemeLayoutMode, ThemeScheme } from "@/config"
-import { cloneDeep } from "lodash-es"
+import { cloneDeep } from "es-toolkit/compat"
 import { setStorage } from "@/utils"
 import {
 	useEventListener,
