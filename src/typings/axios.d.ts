@@ -3,7 +3,7 @@ import "axios"
 declare module "axios" {
 	export interface AxiosRequestConfig {
 		module?: string
-		toast?: boolean
+		showError?: boolean
 		skipAuth?: boolean
 		useRefreshToken?: boolean
 		_retry?: boolean

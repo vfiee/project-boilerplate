@@ -30,7 +30,7 @@ export function refreshAuthToken(): Promise<AuthTokenResponseDto> {
 	return axios.post("/auth/refresh", undefined, {
 		module: "auth",
 		useRefreshToken: true,
-		toast: false
+		showError: false
 	})
 }
 
@@ -38,6 +38,6 @@ export function refreshAuthToken(): Promise<AuthTokenResponseDto> {
 export function logoutCurrent(): Promise<void> {
 	return axios.post("/auth/logout", undefined, {
 		module: "auth",
-		toast: false
+		showError: false
 	})
 }

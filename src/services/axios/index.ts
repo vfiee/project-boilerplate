@@ -12,12 +12,10 @@ import type { IdentityResponse } from "../modules/auth/types"
 export { _axios }
 
 const { DEV, APP_ENV } = import.meta.env
-
 export const isTest = APP_ENV === "test"
 
-const DEFAULT_BASE_URL = DEV
-	? "/api/identity"
-	: "http://127.0.0.1:7002/api/identity"
+const DEFAULT_BASE_URL = DEV ? "/identity-api" : "http://127.0.0.1:7003"
+const SKIP_REFRESH_PATHS = ["/auth/login/", "/auth/sign-up", "/auth/refresh"]
 
 export const axios = _axios.create({
 	timeout: 30000,
@@ -28,61 +26,79 @@ export const axios = _axios.create({
 	}
 })
 
-let isRefreshing = false
-let refreshQueue: Array<(token: string | null) => void> = []
+/** 单飞刷新锁：并发 401 共用同一个刷新 Promise */
+let refreshPromise: Promise<string> | null = null
 
-function resolveRefreshQueue(token: string | null): void {
-	refreshQueue.forEach(cb => cb(token))
-	refreshQueue = []
+function resolveBaseUrl(moduleName = "common"): string {
+	const { modules } = useEnvStore().currentEnv.value || {}
+	const target = modules?.[moduleName]
+	if (!target?.proxyPrefix || !target?.url) return DEFAULT_BASE_URL
+	return DEV ? `/${target.proxyPrefix}` : target.url
 }
 
-function getErrorMessage(error: unknown): string {
-	return String(
+function attachAuthHeader(config: InternalAxiosRequestConfig): void {
+	if (config.skipAuth) return
+	const authStore = useAuthStore()
+	const token = config.useRefreshToken
+		? authStore.refreshToken
+		: authStore.accessToken
+	if (token) {
+		config.headers.Authorization = `Bearer ${token}`
+	}
+}
+
+function notifyError(error: unknown): void {
+	const showError = Boolean(
+		get(
+			error,
+			"config.showError",
+			get(error, "response.config.showError", true)
+		)
+	)
+	if (!showError) return
+	const message = String(
 		get(error, "data.message") ||
 			get(error, "response.data.message") ||
 			get(error, "message") ||
 			"请求错误"
 	)
+	window.$message?.error?.(message)
 }
 
-function onRejected(error: unknown): void {
-	const showErrorToast = Boolean(
-		get(error, "config.toast", get(error, "response.config.toast", true))
-	)
-	if (!showErrorToast) return
-	window.$message?.error?.(getErrorMessage(error))
-}
-
-function shouldSkipRefresh(config?: InternalAxiosRequestConfig): boolean {
-	if (!config || config._retry || config.skipAuth || config.useRefreshToken) {
-		return true
-	}
+function shouldTryRefresh(
+	error: AxiosError<IdentityResponse>,
+	config?: InternalAxiosRequestConfig
+): config is InternalAxiosRequestConfig {
+	const isUnauthorized =
+		error.response?.status === 401 || error.response?.data?.statusCode === 5000
+	if (!isUnauthorized || !config) return false
+	if (config._retry || config.skipAuth || config.useRefreshToken) return false
 	const url = config.url || ""
-	return (
-		url.includes("/auth/login/") ||
-		url.includes("/auth/sign-up") ||
-		url.includes("/auth/refresh")
-	)
+	return !SKIP_REFRESH_PATHS.some(path => url.includes(path))
 }
 
-axios.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-	const requestModule = config.module || "common"
-	const envStore = useEnvStore()
-	const { modules } = envStore.currentEnv.value || {}
-	const { proxyPrefix, url } = modules?.[requestModule] || {}
-	config.baseURL =
-		proxyPrefix && url ? (DEV ? `/${proxyPrefix}` : url) : DEFAULT_BASE_URL
-
-	if (!config.skipAuth) {
+function refreshTokenOnce(): Promise<string> {
+	if (!refreshPromise) {
 		const authStore = useAuthStore()
-		const token = config.useRefreshToken
-			? authStore.refreshToken
-			: authStore.accessToken
-		if (token) {
-			config.headers.Authorization = `Bearer ${token}`
-		}
+		refreshPromise = authStore
+			.refresh()
+			.catch(error => {
+				authStore.clearAndRedirect()
+				throw error
+			})
+			.finally(() => {
+				refreshPromise = null
+			})
 	}
+	return refreshPromise
+}
 
+axios.interceptors.request.use(async config => {
+	config.baseURL = resolveBaseUrl(config.module)
+	if (refreshPromise && !config.skipAuth && !config.useRefreshToken) {
+		await refreshPromise
+	}
+	attachAuthHeader(config)
 	return config
 })
 
@@ -93,58 +109,29 @@ axios.interceptors.response.use(
 		if (statusCode >= 200 && statusCode < 300) {
 			return (body?.data ?? body) as unknown as AxiosResponse
 		}
-		onRejected(response)
+		notifyError(response)
 		return Promise.reject(response)
 	},
 	async (error: AxiosError<IdentityResponse>) => {
-		const isAborted = Boolean(get(error, "request.signal.aborted"))
-		if (isAborted) {
+		if (get(error, "request.signal.aborted")) {
 			return Promise.reject(error)
 		}
 
-		const originalConfig = error.config
-		const httpStatus = error.response?.status
-		const bizStatus = error.response?.data?.statusCode
-		const isUnauthorized = httpStatus === 401 || bizStatus === 5000
-
-		if (isUnauthorized && !shouldSkipRefresh(originalConfig)) {
+		const config = error.config
+		if (shouldTryRefresh(error, config)) {
 			const authStore = useAuthStore()
 			if (!authStore.refreshToken) {
 				authStore.clearAndRedirect()
 				return Promise.reject(error)
 			}
 
-			originalConfig!._retry = true
-
-			if (isRefreshing) {
-				return new Promise((resolve, reject) => {
-					refreshQueue.push(newToken => {
-						if (!newToken) {
-							reject(error)
-							return
-						}
-						originalConfig!.headers.Authorization = `Bearer ${newToken}`
-						resolve(axios(originalConfig!))
-					})
-				})
-			}
-
-			isRefreshing = true
-			try {
-				const newAccessToken = await authStore.refresh()
-				resolveRefreshQueue(newAccessToken)
-				originalConfig!.headers.Authorization = `Bearer ${newAccessToken}`
-				return axios(originalConfig!)
-			} catch (refreshError) {
-				resolveRefreshQueue(null)
-				authStore.clearAndRedirect()
-				return Promise.reject(refreshError)
-			} finally {
-				isRefreshing = false
-			}
+			config._retry = true
+			const newToken = await refreshTokenOnce()
+			config.headers.Authorization = `Bearer ${newToken}`
+			return axios(config)
 		}
 
-		onRejected(error)
+		notifyError(error)
 		return Promise.reject(error)
 	}
 )

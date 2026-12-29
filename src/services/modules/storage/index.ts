@@ -128,7 +128,7 @@ export function abortMultipartUpload(
 ): Promise<void> {
 	return axios.post("/storage/multipart/abort", data, {
 		module: "storage",
-		toast: false
+		showError: false
 	})
 }
 
