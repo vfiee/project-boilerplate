@@ -17,15 +17,15 @@ import { RouterModule as NestJsRouterModule } from "@nestjs/core"
 				module: RoutesSystemModule
 			},
 			{
-				path: "/public",
+				path: "/",
 				module: RoutesPublicModule
 			},
 			{
-				path: "/shared",
+				path: "/",
 				module: RoutesSharedModule
 			},
 			{
-				path: "/admin",
+				path: "/",
 				module: RoutesAdminModule
 			}
 		])

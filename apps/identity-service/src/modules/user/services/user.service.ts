@@ -37,6 +37,7 @@ import { UserListResponseDto } from "src/modules/user/dtos/response/user.list.re
 import { UserProfileResponseDto } from "src/modules/user/dtos/response/user.profile.response.dto"
 import { UserShortResponseDto } from "src/modules/user/dtos/response/user.short.response.dto"
 import {
+	ENUM_USER_REGISTER_SOURCE,
 	ENUM_USER_SIGN_UP_FROM,
 	ENUM_USER_STATUS
 } from "src/modules/user/enums/user.enum"
@@ -304,6 +305,10 @@ export class UserService implements IUserService {
 		create.passwordAttempt = 0
 		create.signUpDate = this.helperDateService.create()
 		create.signUpFrom = signUpFrom
+		create.registerSource =
+			signUpFrom === ENUM_USER_SIGN_UP_FROM.ADMIN
+				? ENUM_USER_REGISTER_SOURCE.ADMIN
+				: ENUM_USER_REGISTER_SOURCE.UNKNOWN
 		create.country = country
 		create.username = username
 		create.verification = {
@@ -316,7 +321,7 @@ export class UserService implements IUserService {
 
 	async signUp(
 		roles: string[] | string,
-		{ email, name, country }: AuthSignUpRequestDto,
+		{ email, name, country, registerSource }: AuthSignUpRequestDto,
 		{ passwordExpired, passwordHash, salt, passwordCreated }: IAuthPassword,
 		options?: IDatabaseCreateOptions
 	): Promise<UserDoc> {
@@ -334,6 +339,7 @@ export class UserService implements IUserService {
 		create.passwordAttempt = 0
 		create.signUpDate = this.helperDateService.create()
 		create.signUpFrom = ENUM_USER_SIGN_UP_FROM.PUBLIC
+		create.registerSource = registerSource ?? ENUM_USER_REGISTER_SOURCE.UNKNOWN
 		create.country = country
 		create.username = username
 		create.verification = {

@@ -19,7 +19,10 @@ import { ENUM_ROLE_STATUS_CODE_ERROR } from "@app/modules/role/enums/role.status
 import { RoleService } from "@app/modules/role/services/role.service"
 import { ENUM_SESSION_STATUS_CODE_ERROR } from "@app/modules/session/enums/session.status-code.enum"
 import { SessionService } from "@app/modules/session/services/session.service"
-import { ENUM_USER_STATUS } from "@app/modules/user/enums/user.enum"
+import {
+	ENUM_USER_REGISTER_SOURCE,
+	ENUM_USER_STATUS
+} from "@app/modules/user/enums/user.enum"
 import { ENUM_USER_STATUS_CODE_ERROR } from "@app/modules/user/enums/user.status-code.enum"
 import { IUserDoc } from "@app/modules/user/interfaces/user.interface"
 import { InjectQueue } from "@nestjs/bullmq"
@@ -377,8 +380,23 @@ export class AuthAdminController {
 	@Post("/sign-up")
 	async signUp(
 		@Body()
-		{ email, name, password: passwordString, country }: AuthSignUpRequestDto
+		{
+			email,
+			name,
+			password: passwordString,
+			country,
+			registerSource
+		}: AuthSignUpRequestDto,
+		@Req() request: IRequestApp
 	): Promise<void> {
+		const headerSource = String(
+			request?.headers?.["x-register-source"] ?? ""
+		).trim() as ENUM_USER_REGISTER_SOURCE
+		const resolvedSource =
+			registerSource ??
+			(Object.values(ENUM_USER_REGISTER_SOURCE).includes(headerSource)
+				? headerSource
+				: ENUM_USER_REGISTER_SOURCE.UNKNOWN)
 		const promises: Promise<any>[] = [
 			this.roleService.findOneByName("individual"),
 			this.userService.existByEmail(email, { withDeleted: true })
@@ -410,7 +428,8 @@ export class AuthAdminController {
 					email,
 					name,
 					password: passwordString,
-					country
+					country,
+					registerSource: resolvedSource
 				},
 				password,
 				{ session }

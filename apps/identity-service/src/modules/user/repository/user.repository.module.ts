@@ -5,11 +5,16 @@ import {
 	UserEntity,
 	UserSchema
 } from "src/modules/user/repository/entities/user.entity"
+import {
+	UserProfileEntity,
+	UserProfileSchema
+} from "src/modules/user/repository/entities/user-profile.entity"
 import { UserRepository } from "src/modules/user/repository/repositories/user.repository"
+import { UserProfileRepository } from "src/modules/user/repository/repositories/user-profile.repository"
 
 @Module({
-	providers: [UserRepository],
-	exports: [UserRepository],
+	providers: [UserRepository, UserProfileRepository],
+	exports: [UserRepository, UserProfileRepository],
 	controllers: [],
 	imports: [
 		MongooseModule.forFeature(
@@ -17,6 +22,10 @@ import { UserRepository } from "src/modules/user/repository/repositories/user.re
 				{
 					name: UserEntity.name,
 					schema: UserSchema
+				},
+				{
+					name: UserProfileEntity.name,
+					schema: UserProfileSchema
 				}
 			],
 			DATABASE_CONNECTION_NAME

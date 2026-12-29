@@ -12,6 +12,7 @@ import {
 import { RoleEntity } from "src/modules/role/repository/entities/role.entity"
 import {
 	ENUM_USER_GENDER,
+	ENUM_USER_REGISTER_SOURCE,
 	ENUM_USER_SIGN_UP_FROM,
 	ENUM_USER_STATUS
 } from "src/modules/user/enums/user.enum"
@@ -118,6 +119,15 @@ export class UserEntity extends DatabaseEntityBase {
 		enum: ENUM_USER_SIGN_UP_FROM
 	})
 	signUpFrom: ENUM_USER_SIGN_UP_FROM
+
+	@DatabaseProp({
+		required: false,
+		index: true,
+		type: String,
+		enum: ENUM_USER_REGISTER_SOURCE,
+		default: ENUM_USER_REGISTER_SOURCE.UNKNOWN
+	})
+	registerSource?: ENUM_USER_REGISTER_SOURCE
 
 	@DatabaseProp({
 		required: true,
