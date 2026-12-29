@@ -33,11 +33,11 @@ import { MusicUserParsePipe } from "../pipes/user.parse.pipe"
 import { MusicUserDoc } from "../repository/entities/music-user.entity"
 import { MusicUserService } from "../services/user.service"
 
-@ApiTags("music.admin.user")
+@ApiTags("music.admin.profile")
 @RequireAdminAuth()
 @Controller({
 	version: "1",
-	path: "/user"
+	path: "/profile"
 })
 export class MusicUserAdminController {
 	constructor(private readonly musicUserService: MusicUserService) {}

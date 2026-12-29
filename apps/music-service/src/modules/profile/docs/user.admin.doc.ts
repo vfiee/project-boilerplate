@@ -4,10 +4,16 @@ import {
 	DocRequest,
 	DocResponse,
 	DocResponsePaging,
-	ENUM_DOC_REQUEST_BODY_TYPE
+	ENUM_DOC_REQUEST_BODY_TYPE,
+	zodToOpenApiSchema
 } from "@boilerplate/core"
 import { applyDecorators } from "@nestjs/common"
+import { ApiBody } from "@nestjs/swagger"
 import { MusicUserDocParamsId } from "../constants/user.doc.constant"
+import {
+	MusicUserAdminUpdateSchema,
+	MusicUserAdminUpdateStatusSchema
+} from "../dtos/request/user.request.dto"
 import { MusicUserAdminResponseDto } from "../dtos/response/user.response.dto"
 
 export function MusicUserAdminListDoc() {
@@ -39,6 +45,7 @@ export function MusicUserAdminUpdateDoc() {
 			params: MusicUserDocParamsId,
 			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON
 		}),
+		ApiBody({ schema: zodToOpenApiSchema(MusicUserAdminUpdateSchema) as any }),
 		DocResponse<MusicUserAdminResponseDto>("user.update", {
 			dto: MusicUserAdminResponseDto
 		})
@@ -52,6 +59,9 @@ export function MusicUserAdminUpdateStatusDoc() {
 		DocRequest({
 			params: MusicUserDocParamsId,
 			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON
+		}),
+		ApiBody({
+			schema: zodToOpenApiSchema(MusicUserAdminUpdateStatusSchema) as any
 		}),
 		DocResponse<MusicUserAdminResponseDto>("user.updateStatus", {
 			dto: MusicUserAdminResponseDto

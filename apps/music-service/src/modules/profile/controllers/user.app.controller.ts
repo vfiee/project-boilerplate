@@ -28,27 +28,16 @@ import { MusicUserParsePipe } from "../pipes/user.parse.pipe"
 import { MusicUserDoc } from "../repository/entities/music-user.entity"
 import { MusicUserService } from "../services/user.service"
 
-@ApiTags("music.app.user")
+@ApiTags("music.app.profile")
 @Controller({
 	version: "1",
-	path: "/user"
+	path: "/profile"
 })
 export class MusicUserAppController {
 	constructor(
 		private readonly musicUserService: MusicUserService,
 		private readonly storageService: StorageService
 	) {}
-
-	@MusicUserAppPublicProfileDoc()
-	@Public()
-	@Get("/profile/:userId")
-	async publicProfile(
-		@Param("userId", MusicUserParsePipe) user: MusicUserDoc
-	): Promise<{ data: MusicUserPublicProfileResponseDto }> {
-		return {
-			data: this.musicUserService.mapPublicProfile(user)
-		}
-	}
 
 	@MusicUserAppMeDoc()
 	@RequireAuth()
@@ -125,6 +114,17 @@ export class MusicUserAppController {
 		)
 		return {
 			data: this.musicUserService.mapMe(user).stats
+		}
+	}
+
+	@MusicUserAppPublicProfileDoc()
+	@Public()
+	@Get("/:userId")
+	async publicProfile(
+		@Param("userId", MusicUserParsePipe) user: MusicUserDoc
+	): Promise<{ data: MusicUserPublicProfileResponseDto }> {
+		return {
+			data: this.musicUserService.mapPublicProfile(user)
 		}
 	}
 }

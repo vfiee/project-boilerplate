@@ -3,11 +3,18 @@ import {
 	DocAuth,
 	DocRequest,
 	DocResponse,
-	ENUM_DOC_REQUEST_BODY_TYPE
+	ENUM_DOC_REQUEST_BODY_TYPE,
+	zodToOpenApiSchema
 } from "@boilerplate/core"
 import { StoragePresignResponseDto } from "@boilerplate/storage"
 import { applyDecorators } from "@nestjs/common"
+import { ApiBody } from "@nestjs/swagger"
 import { MusicUserDocParamsId } from "../constants/user.doc.constant"
+import {
+	MusicUserAvatarPresignSchema,
+	MusicUserUpdatePreferencesSchema,
+	MusicUserUpdateProfileSchema
+} from "../dtos/request/user.request.dto"
 import {
 	MusicUserMeResponseDto,
 	MusicUserPublicProfileResponseDto,
@@ -41,6 +48,9 @@ export function MusicUserAppUpdateMeDoc() {
 		DocRequest({
 			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON
 		}),
+		ApiBody({
+			schema: zodToOpenApiSchema(MusicUserUpdateProfileSchema) as any
+		}),
 		DocResponse<MusicUserMeResponseDto>("user.update", {
 			dto: MusicUserMeResponseDto
 		})
@@ -54,6 +64,9 @@ export function MusicUserAppAvatarPresignDoc() {
 		DocRequest({
 			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON
 		}),
+		ApiBody({
+			schema: zodToOpenApiSchema(MusicUserAvatarPresignSchema) as any
+		}),
 		DocResponse<StoragePresignResponseDto>("user.avatarPresign", {
 			dto: StoragePresignResponseDto
 		})
@@ -66,6 +79,9 @@ export function MusicUserAppUpdatePreferencesDoc() {
 		DocAuth({ jwtAccessToken: true }),
 		DocRequest({
 			bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON
+		}),
+		ApiBody({
+			schema: zodToOpenApiSchema(MusicUserUpdatePreferencesSchema) as any
 		}),
 		DocResponse<MusicUserMeResponseDto>("user.updatePreferences", {
 			dto: MusicUserMeResponseDto

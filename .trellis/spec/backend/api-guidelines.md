@@ -19,6 +19,7 @@
   - `/public` → `RoutesPublicModule`（公开端）
   - `/system` → `RoutesSystemModule`（健康检查、系统探针）
 - **健康检查**：每个服务暴露 `GET /<service>/health`（`@Public()`，供 Docker / K8s / Gateway 探测）。
+- **Swagger 文档**：开发环境（`NODE_ENV !== "production"`）**必须**接入 Swagger（默认 `/docs`，JSON 为 `/docs-json`）；正式环境（`NODE_ENV === "production"`）**严禁启用 Swagger**。
 - **依赖约束**：业务服务只依赖 5 个基座包：`@boilerplate/contracts`、`@boilerplate/core`、`@boilerplate/database`、`@boilerplate/storage`、`@boilerplate/notify`。
 
 ---
@@ -137,6 +138,7 @@ apps/<service>/src/modules/<feature>/
 6. ❌ 将用户输入未转义直接拼入 `new RegExp(...)`。
 7. ❌ 直接把 Mongoose `Document` 原样返回给客户端（必须经 mapper / DTO 脱敏映射）。
 8. ❌ 在 `packages/*` 中反向依赖 `apps/*`。
+9. ❌ 在正式环境（`NODE_ENV === "production"`）启用 Swagger，或在开发环境中缺失 Swagger 文档挂载。
 
 ---
 

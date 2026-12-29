@@ -1,7 +1,7 @@
 import { Controller, Get, Module, Req } from "@nestjs/common"
 import { RequireAdminAuth } from "../../common/auth/music-auth.decorator"
-import { MusicUserAdminController } from "../../modules/user/controllers/user.admin.controller"
-import { MusicUserModule } from "../../modules/user/user.module"
+import { MusicUserAdminController } from "../../modules/profile/controllers/user.admin.controller"
+import { MusicUserModule } from "../../modules/profile/user.module"
 
 @RequireAdminAuth()
 @Controller({

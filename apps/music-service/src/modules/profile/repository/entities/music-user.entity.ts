@@ -10,7 +10,7 @@ import {
 	ENUM_MUSIC_USER_STATUS
 } from "../../enums/user.enum"
 
-export const MusicUserTableName = "MusicUsers"
+export const MusicUserTableName = "MusicProfiles"
 
 export class MusicUserPreferences {
 	@DatabaseProp({

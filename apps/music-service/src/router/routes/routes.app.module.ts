@@ -1,7 +1,7 @@
 import { Controller, Get, Module, Req } from "@nestjs/common"
 import { Public } from "../../common/auth/music-auth.decorator"
-import { MusicUserAppController } from "../../modules/user/controllers/user.app.controller"
-import { MusicUserModule } from "../../modules/user/user.module"
+import { MusicUserAppController } from "../../modules/profile/controllers/user.app.controller"
+import { MusicUserModule } from "../../modules/profile/user.module"
 
 @Controller({
 	version: "1",

@@ -1,19 +1,19 @@
 import { ZodValidationPipe } from "@boilerplate/core"
 import { BadRequestException, NotFoundException } from "@nestjs/common"
 import { describe, expect, it, vi } from "vitest"
-import { MusicUserAdminController } from "../apps/music-service/src/modules/user/controllers/user.admin.controller"
-import { MusicUserAppController } from "../apps/music-service/src/modules/user/controllers/user.app.controller"
+import { MusicUserAdminController } from "../apps/music-service/src/modules/profile/controllers/user.admin.controller"
+import { MusicUserAppController } from "../apps/music-service/src/modules/profile/controllers/user.app.controller"
 import {
 	MusicUserAvatarPresignSchema,
 	MusicUserListQuerySchema
-} from "../apps/music-service/src/modules/user/dtos/request/user.request.dto"
+} from "../apps/music-service/src/modules/profile/dtos/request/user.request.dto"
 import {
 	ENUM_MUSIC_AUDIO_QUALITY,
 	ENUM_MUSIC_USER_STATUS
-} from "../apps/music-service/src/modules/user/enums/user.enum"
-import { MusicUserParsePipe } from "../apps/music-service/src/modules/user/pipes/user.parse.pipe"
-import { MusicUserDoc } from "../apps/music-service/src/modules/user/repository/entities/music-user.entity"
-import { MusicUserService } from "../apps/music-service/src/modules/user/services/user.service"
+} from "../apps/music-service/src/modules/profile/enums/user.enum"
+import { MusicUserParsePipe } from "../apps/music-service/src/modules/profile/pipes/user.parse.pipe"
+import { MusicUserDoc } from "../apps/music-service/src/modules/profile/repository/entities/music-user.entity"
+import { MusicUserService } from "../apps/music-service/src/modules/profile/services/user.service"
 
 function createMockDoc(overrides: Partial<MusicUserDoc> = {}): MusicUserDoc {
 	return {

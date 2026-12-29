@@ -1,6 +1,7 @@
 import { Logger, Type } from "@nestjs/common"
 import { NestFactory } from "@nestjs/core"
 import { NestNodeApplication, NodeAdapter } from "@nestjs/platform-node"
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger"
 import { CONTEXT_HEADERS } from "../../../contracts/src"
 import { GlobalHttpExceptionFilter } from "../http/exception-filter"
 import { ZodValidationPipe } from "../http/zod-validation.pipe"
@@ -52,6 +53,21 @@ export async function bootstrapMicroservice(
 	}
 	app.useGlobalFilters(new GlobalHttpExceptionFilter())
 	app.useGlobalPipes(new ZodValidationPipe())
+
+	if (process.env.NODE_ENV !== "production") {
+		const swaggerPath = process.env.SWAGGER_PATH || "docs"
+		const swaggerConfig = new DocumentBuilder()
+			.setTitle(options.serviceName)
+			.setDescription(`${options.serviceName} API documentation`)
+			.setVersion("1.0")
+			.addBearerAuth()
+			.build()
+		const document = SwaggerModule.createDocument(app, swaggerConfig)
+		SwaggerModule.setup(swaggerPath, app, document)
+		logger.log(
+			`Swagger UI enabled on http://127.0.0.1:${options.port}/${swaggerPath}`
+		)
+	}
 
 	const host = options.host ?? "0.0.0.0"
 	await app.listen(options.port, host)

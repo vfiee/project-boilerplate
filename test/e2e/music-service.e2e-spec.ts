@@ -17,10 +17,10 @@ import {
 } from "../../packages/contracts/src"
 import { MusicAuthModule } from "../../apps/music-service/src/common/auth/music-auth.module"
 import { MusicHealthController } from "../../apps/music-service/src/modules/health/music-health.controller"
-import { MusicUserAdminController } from "../../apps/music-service/src/modules/user/controllers/user.admin.controller"
-import { MusicUserAppController } from "../../apps/music-service/src/modules/user/controllers/user.app.controller"
-import { MusicUserRepository } from "../../apps/music-service/src/modules/user/repository/repositories/music-user.repository"
-import { MusicUserService } from "../../apps/music-service/src/modules/user/services/user.service"
+import { MusicUserAdminController } from "../../apps/music-service/src/modules/profile/controllers/user.admin.controller"
+import { MusicUserAppController } from "../../apps/music-service/src/modules/profile/controllers/user.app.controller"
+import { MusicUserRepository } from "../../apps/music-service/src/modules/profile/repository/repositories/music-user.repository"
+import { MusicUserService } from "../../apps/music-service/src/modules/profile/services/user.service"
 import { MusicAdminOverviewController } from "../../apps/music-service/src/router/routes/routes.admin.module"
 import { MusicAppOverviewController } from "../../apps/music-service/src/router/routes/routes.app.module"
 import { Module } from "@nestjs/common"
@@ -134,9 +134,9 @@ describe("MusicService E2E", () => {
 		expect(res.body.source).toBe(SERVICE_NAMES.MUSIC)
 	})
 
-	it("GET /admin/overview and /admin/user/list enforce login", async () => {
+	it("GET /admin/overview and /admin/profile/list enforce login", async () => {
 		await request(app.getHttpServer()).get("/admin/overview").expect(401)
-		await request(app.getHttpServer()).get("/admin/user/list").expect(401)
+		await request(app.getHttpServer()).get("/admin/profile/list").expect(401)
 
 		const overview = await request(app.getHttpServer())
 			.get("/admin/overview")
@@ -146,7 +146,7 @@ describe("MusicService E2E", () => {
 		expect(overview.body).toEqual({ scope: "admin", userId: "admin-1" })
 
 		const users = await request(app.getHttpServer())
-			.get("/admin/user/list")
+			.get("/admin/profile/list")
 			.set(CONTEXT_HEADERS.USER_ID, "admin-1")
 			.expect(200)
 		expect(users.body.data).toHaveLength(1)
@@ -157,15 +157,15 @@ describe("MusicService E2E", () => {
 		expect(pub.body).toEqual({ scope: "app", public: true })
 
 		const profile = await request(app.getHttpServer())
-			.get("/app/user/profile/user-1")
+			.get("/app/profile/user-1")
 			.expect(200)
 		expect(profile.body.data.userId).toBe("user-1")
 
 		await request(app.getHttpServer()).get("/app/home/me").expect(401)
-		await request(app.getHttpServer()).get("/app/user/me").expect(401)
+		await request(app.getHttpServer()).get("/app/profile/me").expect(401)
 
 		const me = await request(app.getHttpServer())
-			.get("/app/user/me")
+			.get("/app/profile/me")
 			.set(CONTEXT_HEADERS.USER_ID, "user-1")
 			.expect(200)
 		expect(me.body.data.userId).toBe("user-1")
