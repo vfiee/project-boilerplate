@@ -1,6 +1,18 @@
 import { map } from 'lodash-es'
+import type { ProxyOptions } from 'vite'
 
-export const envs = [
+export interface EnvModuleConfig {
+  proxyPrefix: string
+  url: string
+}
+
+export interface EnvItemConfig {
+  env: string
+  name: string
+  modules: Record<string, EnvModuleConfig>
+}
+
+export const envs: EnvItemConfig[] = [
   {
     env: 'test',
     name: '测试环境',
@@ -31,16 +43,17 @@ export const envs = [
   }
 ]
 
-export const getProxyConfig = () => {
+export const getProxyConfig = (): Record<string, ProxyOptions> => {
   return map(envs, (config) => Object.values(config.modules))
     .flat()
-    .reduce((acc, { proxyPrefix, url } = {}) => {
+    .reduce<Record<string, ProxyOptions>>((acc, { proxyPrefix, url }) => {
       acc[`/${proxyPrefix}`] = {
         target: url,
         secure: false,
         changeOrigin: true,
         headers: { Referer: url },
-        rewrite: (path) => path.replace(new RegExp(`^/${proxyPrefix}`), '')
+        rewrite: (path: string) =>
+          path.replace(new RegExp(`^/${proxyPrefix}`), '')
       }
       return acc
     }, {})

@@ -1,14 +1,20 @@
 import {
-    REG_CODE_SIX,
-    REG_EMAIL,
-    REG_PHONE,
-    REG_PWD,
-    REG_USER_NAME
+  REG_CODE_SIX,
+  REG_EMAIL,
+  REG_PHONE,
+  REG_PWD,
+  REG_USER_NAME
 } from '@/config'
+import type { FormInstance } from 'ant-design-vue'
+import type { Rule } from 'ant-design-vue/es/form'
 import { ref, toValue } from 'vue'
+import type { MaybeRefOrGetter } from 'vue'
 
 export function useFormRules() {
-  const patternRules = {
+  const patternRules: Record<
+    'userName' | 'phone' | 'pwd' | 'code' | 'email',
+    Rule
+  > = {
     userName: {
       pattern: REG_USER_NAME,
       message: '用户名格式不正确',
@@ -36,7 +42,10 @@ export function useFormRules() {
     }
   }
 
-  const formRules = {
+  const formRules: Record<
+    'userName' | 'phone' | 'pwd' | 'code' | 'email',
+    Rule[]
+  > = {
     userName: [createRequiredRule('请输入用户名'), patternRules.userName],
     phone: [createRequiredRule('请输入手机号'), patternRules.phone],
     pwd: [createRequiredRule('请输入密码'), patternRules.pwd],
@@ -46,7 +55,7 @@ export function useFormRules() {
 
   const defaultRequiredRule = createRequiredRule('不能为空')
 
-  function createRequiredRule(message) {
+  function createRequiredRule(message: string): Rule {
     return {
       message,
       required: true
@@ -54,11 +63,11 @@ export function useFormRules() {
   }
 
   /** create a rule for confirming the password */
-  function createConfirmPwdRule(pwd) {
-    const confirmPwdRule = [
+  function createConfirmPwdRule(pwd: MaybeRefOrGetter<string>): Rule[] {
+    const confirmPwdRule: Rule[] = [
       { required: true, message: '请输入确认密码' },
       {
-        validator: (rule, value) => {
+        validator: (rule, value: string) => {
           if (value.trim() !== '' && value !== toValue(pwd)) {
             return Promise.reject(rule.message)
           }
@@ -81,13 +90,13 @@ export function useFormRules() {
 }
 
 export function useAntdForm() {
-  const formRef = ref(null)
+  const formRef = ref<FormInstance | null>(null)
 
-  async function validate() {
+  async function validate(): Promise<void> {
     await formRef.value?.validate()
   }
 
-  function resetFields() {
+  function resetFields(): void {
     formRef.value?.resetFields()
   }
 

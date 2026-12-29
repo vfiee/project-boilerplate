@@ -23,7 +23,7 @@ export function useCaptcha() {
     return text
   })
 
-  function isPhoneValid(phone) {
+  function isPhoneValid(phone: string): boolean {
     if (phone.trim() === '') {
       window.$message?.error?.('请输入手机号')
       return false
@@ -37,7 +37,7 @@ export function useCaptcha() {
     return true
   }
 
-  async function getCaptcha(phone) {
+  async function getCaptcha(phone: string): Promise<void> {
     const valid = isPhoneValid(phone)
 
     if (!valid || loading.value) return
@@ -45,7 +45,7 @@ export function useCaptcha() {
     startLoading()
 
     // request
-    await new Promise((resolve) => {
+    await new Promise<void>((resolve) => {
       setTimeout(resolve, 500)
     })
 

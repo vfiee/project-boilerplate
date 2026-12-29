@@ -1,6 +1,6 @@
 import { useToggle } from '@vueuse/core'
 
-export function useBoolean(initialValue) {
+export function useBoolean(initialValue = false) {
   const [bool, toggleBoolean] = useToggle(initialValue)
 
   const setFalse = () => {

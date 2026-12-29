@@ -1,17 +1,16 @@
 /** Create color palette vars */
-function createColorPaletteVars() {
-  const colors = ['primary', 'info', 'success', 'warning', 'error']
+function createColorPaletteVars(): Record<string, string> {
+  const colors = ['primary', 'info', 'success', 'warning', 'error'] as const
   const colorPaletteNumbers = [
     50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950
-  ]
-  const colorPaletteVar = {}
+  ] as const
+  const colorPaletteVar: Record<string, string> = {}
 
   colors.forEach((color) => {
     colorPaletteVar[color] = `rgb(var(--${color}-color))`
     colorPaletteNumbers.forEach((number) => {
-      colorPaletteVar[
-        `${color}-${number}`
-      ] = `rgb(var(--${color}-${number}-color))`
+      colorPaletteVar[`${color}-${number}`] =
+        `rgb(var(--${color}-${number}-color))`
     })
   })
 

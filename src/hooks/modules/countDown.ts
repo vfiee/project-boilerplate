@@ -1,7 +1,7 @@
 import { useRafFn } from '@vueuse/core'
 import { computed, onScopeDispose, ref } from 'vue'
 
-export function useCountDown(seconds) {
+export function useCountDown(seconds: number) {
   const FPS_PER_SECOND = 60
 
   const fps = ref(0)
@@ -21,12 +21,12 @@ export function useCountDown(seconds) {
     { immediate: false, fpsLimit: 60 }
   )
 
-  function start(updateSeconds = seconds) {
+  function start(updateSeconds = seconds): void {
     fps.value = FPS_PER_SECOND * updateSeconds
     resume()
   }
 
-  function stop() {
+  function stop(): void {
     fps.value = 0
     pause()
   }

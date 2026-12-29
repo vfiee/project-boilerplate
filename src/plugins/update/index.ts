@@ -1,21 +1,21 @@
 import { Button } from 'ant-design-vue'
 import { h } from 'vue'
 
-export function setupAppUpdate() {
+export function setupAppUpdate(): void {
   const { PROD } = import.meta.env
   if (!PROD) return
 
   let isShow = false
-  let updateTimer
+  let updateTimer: ReturnType<typeof setTimeout> | undefined
   const UPDATE_CHECK_INTERVAL = 5 * 60 * 1000
 
-  const checkForUpdates = async () => {
+  const checkForUpdates = async (): Promise<void> => {
     if (isShow) return
 
     const buildTime = await getHtmlBuildTime()
 
     // If build time hasn't changed, no update is needed
-    if (!buildTime || buildTime === BUILD_TIME) return
+    if (!buildTime || buildTime === String(BUILD_TIME)) return
 
     isShow = true
 
@@ -41,7 +41,7 @@ export function setupAppUpdate() {
               Button,
               {
                 onClick() {
-                  window.$notification?.destroy(key)
+                  window.$notification?.destroy?.(key)
                   isShow = false
                 }
               },
@@ -68,7 +68,7 @@ export function setupAppUpdate() {
     startUpdateTimeout()
   }
 
-  const startUpdateTimeout = () => {
+  const startUpdateTimeout = (): void => {
     if (updateTimer) {
       clearTimeout(updateTimer)
     }
@@ -85,7 +85,7 @@ export function setupAppUpdate() {
   startUpdateTimeout()
 }
 
-async function getHtmlBuildTime() {
+async function getHtmlBuildTime(): Promise<string> {
   const baseUrl = import.meta.env.VITE_BASE_URL || '/'
 
   const res = await fetch(`${baseUrl}index.html?time=${Date.now()}`)
@@ -94,7 +94,5 @@ async function getHtmlBuildTime() {
 
   const match = html.match(/<meta name="buildTime" content="(.*)">/)
 
-  const buildTime = match?.[1] || ''
-
-  return buildTime
+  return match?.[1] || ''
 }
