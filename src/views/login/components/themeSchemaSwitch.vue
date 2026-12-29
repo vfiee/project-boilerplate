@@ -1,49 +1,48 @@
-<script setup>
+<script setup lang="ts">
+import type { ThemeScheme } from '@/config'
+import type { TooltipPlacement } from 'ant-design-vue/es/tooltip'
 import ButtonIcon from '@/components/buttonIcon/index.vue'
-import { get } from 'lodash-es'
 import { computed } from 'vue'
 
 defineOptions({ name: 'ThemeSchemaSwitch' })
 
-const props = defineProps({
-  showTooltip: {
-    type: Boolean,
-    default: true
-  },
-  themeSchema: {
-    type: String,
-    default: 'light'
-  },
-  tooltipPlacement: {
-    type: String,
-    default: 'bottom'
-  }
+interface Props {
+  showTooltip?: boolean
+  themeSchema?: ThemeScheme
+  tooltipPlacement?: TooltipPlacement
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  showTooltip: true,
+  themeSchema: 'light',
+  tooltipPlacement: 'bottom'
 })
 
-const emit = defineEmits(['switch'])
+const emit = defineEmits<{
+  switch: []
+}>()
 
 function handleSwitch() {
   emit('switch')
 }
 
-const icons = {
+const icons: Record<ThemeScheme, string> = {
   light: 'material-symbols:sunny',
   dark: 'material-symbols:nightlight-rounded',
   auto: 'material-symbols:hdr-auto'
+}
+
+const tooltipMap: Record<ThemeScheme, string> = {
+  light: '浅色',
+  dark: '深色',
+  auto: '自动'
 }
 
 const icon = computed(() => icons[props.themeSchema])
 
 const tooltipContent = computed(() => {
   if (!props.showTooltip) return ''
-  return get(
-    {
-      light: '浅色',
-      dark: '深色',
-      auto: '自动'
-    },
-    props.themeSchema
-  )
+  return tooltipMap[props.themeSchema]
 })
 </script>
 

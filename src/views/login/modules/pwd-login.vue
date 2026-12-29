@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useAntdForm, useFormRules } from '@/hooks'
 import { useAuthStore } from '@/stores'
 import { computed, reactive } from 'vue'

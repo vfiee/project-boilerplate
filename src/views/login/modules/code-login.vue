@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useAntdForm, useCaptcha, useFormRules } from '@/hooks'
 import { computed, reactive } from 'vue'
 import { useLoginModule } from '../share'

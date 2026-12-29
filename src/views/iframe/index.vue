@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useBoolean } from '@/hooks'
 import { ref } from 'vue'
 
