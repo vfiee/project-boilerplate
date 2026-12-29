@@ -2,6 +2,7 @@
 import { useAntdForm, useFormRules } from "@/hooks"
 import { useAuthStore } from "@/stores"
 import { computed, reactive } from "vue"
+import { useRoute, useRouter } from "vue-router"
 import { useLoginModule } from "../share"
 
 defineOptions({
@@ -9,25 +10,35 @@ defineOptions({
 })
 
 const authStore = useAuthStore()
+const route = useRoute()
+const router = useRouter()
 const { formRef, validate } = useAntdForm()
 const { updateLoginModule } = useLoginModule()
 
 const model = reactive({
-	userName: "qingxin",
-	password: "123456"
+	email: "",
+	password: ""
 })
 
 const rules = computed(() => {
-	const { formRules } = useFormRules()
+	const { formRules, createRequiredRule } = useFormRules()
 
 	return {
-		userName: formRules.userName,
-		password: formRules.pwd
+		email: formRules.email,
+		password: [createRequiredRule("请输入密码")]
 	}
 })
 
 async function handleSubmit() {
 	await validate()
+	await authStore.login({
+		email: model.email.trim(),
+		password: model.password
+	})
+	window.$message?.success("登录成功")
+	const redirect =
+		typeof route.query.redirect === "string" ? route.query.redirect : "/index"
+	await router.replace(redirect)
 }
 </script>
 
@@ -37,11 +48,11 @@ async function handleSubmit() {
 		:model="model"
 		:rules="rules"
 		@keyup.enter="handleSubmit">
-		<AFormItem name="userName">
+		<AFormItem name="email">
 			<AInput
-				v-model:value="model.userName"
+				v-model:value="model.email"
 				size="large"
-				placeholder="请输入用户名" />
+				placeholder="请输入邮箱" />
 		</AFormItem>
 		<AFormItem name="password">
 			<AInputPassword

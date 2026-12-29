@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { useAntdForm, useCaptcha, useFormRules } from "@/hooks"
+import { useAntdForm, useFormRules } from "@/hooks"
+import { useAuthStore } from "@/stores"
 import { computed, reactive } from "vue"
 import { useLoginModule } from "../share"
 
@@ -7,30 +8,40 @@ defineOptions({
 	name: "Register"
 })
 
+const authStore = useAuthStore()
 const { updateLoginModule } = useLoginModule()
 const { formRef, validate } = useAntdForm()
-const { label, isCounting, loading, getCaptcha } = useCaptcha()
 
 const model = reactive({
-	phone: "",
-	code: "",
+	email: "",
+	name: "",
+	country: "",
 	password: "",
 	confirmPassword: ""
 })
 
 const rules = computed(() => {
-	const { formRules, createConfirmPwdRule } = useFormRules()
+	const { formRules, createConfirmPwdRule, createRequiredRule } = useFormRules()
 
 	return {
-		phone: formRules.phone,
-		code: formRules.code,
+		email: formRules.email,
+		name: [createRequiredRule("请输入昵称/姓名")],
 		password: formRules.pwd,
-		confirmPassword: createConfirmPwdRule(model.password)
+		confirmPassword: createConfirmPwdRule(() => model.password)
 	}
 })
 
 async function handleSubmit() {
 	await validate()
+	await authStore.register({
+		email: model.email.trim(),
+		name: model.name.trim(),
+		country: model.country.trim() || undefined,
+		password: model.password,
+		registerSource: "web"
+	})
+	window.$message?.success("注册成功，请登录")
+	updateLoginModule("pwd-login")
 }
 </script>
 
@@ -40,26 +51,23 @@ async function handleSubmit() {
 		:model="model"
 		:rules="rules"
 		@keyup.enter="handleSubmit">
-		<AFormItem name="phone">
+		<AFormItem name="email">
 			<AInput
-				v-model:value="model.phone"
+				v-model:value="model.email"
 				size="large"
-				placeholder="请输入手机号" />
+				placeholder="请输入邮箱" />
 		</AFormItem>
-		<AFormItem name="code">
-			<div class="w-full flex-y-center gap-16px">
-				<AInput
-					v-model:value="model.code"
-					size="large"
-					placeholder="请输入验证码" />
-				<AButton
-					size="large"
-					:disabled="isCounting"
-					:loading="loading"
-					@click="getCaptcha(model.phone)">
-					{{ label }}
-				</AButton>
-			</div>
+		<AFormItem name="name">
+			<AInput
+				v-model:value="model.name"
+				size="large"
+				placeholder="请输入姓名/昵称" />
+		</AFormItem>
+		<AFormItem name="country">
+			<AInput
+				v-model:value="model.country"
+				size="large"
+				placeholder="国家/地区（可选，如 CN）" />
 		</AFormItem>
 		<AFormItem name="password">
 			<AInputPassword
@@ -79,6 +87,7 @@ async function handleSubmit() {
 				block
 				size="large"
 				shape="round"
+				:loading="authStore.loginLoading"
 				@click="handleSubmit">
 				确认
 			</AButton>

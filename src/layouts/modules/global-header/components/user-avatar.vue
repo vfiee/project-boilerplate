@@ -15,7 +15,9 @@ function loginOrRegister() {
 	router.replace("/login")
 }
 
-const toUserCenter = () => {}
+const toUserCenter = () => {
+	router.push({ name: "user_profile" })
+}
 
 function logout() {
 	Modal.confirm({
@@ -34,9 +36,13 @@ function logout() {
 	>
 	<ADropdown v-else placement="bottomRight" trigger="click">
 		<ButtonIcon>
-			<Icon icon="ph:user-circle" class="text-24px" />
+			<AAvatar
+				v-if="authStore.userInfo?.avatar"
+				:src="authStore.userInfo.avatar"
+				:size="24" />
+			<Icon v-else icon="ph:user-circle" class="text-24px" />
 			<span class="text-16px font-medium">{{
-				authStore.userInfo?.userName || "无名氏"
+				authStore.userInfo?.name || authStore.userInfo?.userName || "无名氏"
 			}}</span>
 		</ButtonIcon>
 		<template #overlay>
