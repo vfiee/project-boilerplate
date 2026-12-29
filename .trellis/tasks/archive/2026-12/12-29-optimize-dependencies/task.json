@@ -1,0 +1,31 @@
+{
+  "id": "optimize-dependencies",
+  "name": "optimize-dependencies",
+  "title": "优化项目依赖",
+  "description": "清理未使用的冗余依赖、消除 Vite 8 peer 依赖告警、分层升级安全补丁/次版本及评估主版本升级，并验证构建、类型检查与开发服务。",
+  "status": "completed",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "vyron",
+  "assignee": "vyron",
+  "createdAt": "2026-12-29",
+  "completedAt": "2026-12-29",
+  "branch": "vue-pc",
+  "base_branch": "main",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "12-29-deps-cleanup",
+    "12-29-deps-fix-peers",
+    "12-29-deps-upgrade-minor",
+    "12-29-deps-major-review"
+  ],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {}
+}

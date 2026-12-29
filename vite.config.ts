@@ -62,7 +62,8 @@ export default defineConfig(({ mode }) => {
 				".agent/**",
 				"stats.html",
 				"pnpm-lock.yaml",
-				"src/typings/components.d.ts"
+				"src/typings/components.d.ts",
+				"src/typings/auto-imports.d.ts"
 			]
 		},
 		lint: {
