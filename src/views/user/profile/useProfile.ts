@@ -57,15 +57,6 @@ export function useProfile() {
 			""
 	)
 
-	function syncAuthStore(data: UserProfileResponseDto, avatar: string): void {
-		authStore.update({
-			name: data.name,
-			userName: data.name || data.username,
-			email: data.email,
-			avatar
-		})
-	}
-
 	async function loadProfile(): Promise<void> {
 		loading.value = true
 		try {
@@ -77,7 +68,7 @@ export function useProfile() {
 			model.country = data.country || ""
 			model.gender = data.gender || "MALE"
 			model.avatarUrl = avatar
-			syncAuthStore(data, avatar)
+			authStore.applyProfile(data)
 		} finally {
 			loading.value = false
 		}

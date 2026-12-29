@@ -7,6 +7,7 @@ import {
 	signUp
 } from "@/services/modules/auth"
 import { fetchUserProfile } from "@/services/modules/user"
+import type { UserProfileResponseDto } from "@/services/modules/user/types"
 import type {
 	AuthLoginRequestDto,
 	AuthRoleType,
@@ -18,17 +19,18 @@ import { merge } from "es-toolkit/compat"
 import { defineStore } from "pinia"
 import { computed, ref } from "vue"
 
-export interface UserInfo {
+export interface UserInfo extends Partial<
+	Omit<UserProfileResponseDto, "roles">
+> {
 	tokenType?: string
 	roleType?: AuthRoleType
 	expiresIn?: number
 	accessToken?: string
 	refreshToken?: string
-	email?: string
 	userName?: string
-	name?: string
 	avatar?: string
 	roles?: string[]
+	roleDetails?: UserProfileResponseDto["roles"]
 	[key: string]: unknown
 }
 
@@ -91,19 +93,25 @@ export const useAuthStore = defineStore("auth", () => {
 		}
 	}
 
+	function applyProfile(profile: UserProfileResponseDto): void {
+		const { roles: roleDetails, ...restProfile } = profile
+		const avatar =
+			profile.avatarUrl ||
+			profile.photo?.completedUrl ||
+			profile.photo?.cdnUrl ||
+			""
+		update({
+			...restProfile,
+			roleDetails,
+			userName: profile.name || profile.username,
+			avatar
+		})
+	}
+
 	async function fetchProfile(): Promise<void> {
 		try {
 			const profile = await fetchUserProfile()
-			update({
-				name: profile.name,
-				userName: profile.name || profile.username,
-				email: profile.email,
-				avatar:
-					profile.avatarUrl ||
-					profile.photo?.completedUrl ||
-					profile.photo?.cdnUrl ||
-					""
-			})
+			applyProfile(profile)
 		} catch {
 			// 登录主流程不因拉取资料失败而中断
 		}
@@ -164,6 +172,7 @@ export const useAuthStore = defineStore("auth", () => {
 		login,
 		register,
 		refresh,
+		applyProfile,
 		fetchProfile,
 		logout
 	}
