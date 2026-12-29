@@ -11,6 +11,7 @@ import {
 	Injectable,
 	Logger,
 	Module,
+	Optional,
 	UseGuards
 } from "@nestjs/common"
 
@@ -21,7 +22,7 @@ export class AuditService {
 	private readonly logger = new Logger(AuditService.name)
 	private readonly records: IEventEnvelope<IAuditRecordedEvent>[] = []
 
-	constructor(private readonly maxRecords = MAX_AUDIT_RECORDS) {}
+	constructor(@Optional() private readonly maxRecords = MAX_AUDIT_RECORDS) {}
 
 	async record(event: IEventEnvelope<IAuditRecordedEvent>): Promise<void> {
 		if (this.records.length >= this.maxRecords) {

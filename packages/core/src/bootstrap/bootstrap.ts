@@ -1,8 +1,9 @@
-import { Logger, Type, ValidationPipe } from "@nestjs/common"
+import { Logger, Type } from "@nestjs/common"
 import { NestFactory } from "@nestjs/core"
 import { NestNodeApplication, NodeAdapter } from "@nestjs/platform-node"
 import { CONTEXT_HEADERS } from "../../../contracts/src"
 import { GlobalHttpExceptionFilter } from "../http/exception-filter"
+import { ZodValidationPipe } from "../http/zod-validation.pipe"
 import {
 	createLanguageMiddleware,
 	registerCommonI18nService
@@ -50,13 +51,7 @@ export async function bootstrapMicroservice(
 		// Service may not register nestjs-i18n explicitly; JSON fallback remains active.
 	}
 	app.useGlobalFilters(new GlobalHttpExceptionFilter())
-	app.useGlobalPipes(
-		new ValidationPipe({
-			transform: true,
-			whitelist: true,
-			forbidNonWhitelisted: false
-		})
-	)
+	app.useGlobalPipes(new ZodValidationPipe())
 
 	const host = options.host ?? "0.0.0.0"
 	await app.listen(options.port, host)

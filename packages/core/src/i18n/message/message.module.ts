@@ -1,6 +1,7 @@
 import { DynamicModule, Global, Module } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import { HeaderResolver, I18nJsonLoader, I18nModule } from "nestjs-i18n"
+import * as fs from "fs"
 import * as path from "path"
 import { ENUM_MESSAGE_LANGUAGE } from "./enums/message.enum"
 import { MessageService } from "./services/message.service"
@@ -28,7 +29,10 @@ export class MessageModule {
 							{}
 						),
 						loaderOptions: {
-							path: path.join(__dirname, "../../languages"),
+							path: [
+								path.join(__dirname, "../languages"),
+								path.join(process.cwd(), "apps/identity-service/src/languages")
+							].find(p => fs.existsSync(p))!,
 							watch: true
 						}
 					})

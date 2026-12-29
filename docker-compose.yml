@@ -72,24 +72,123 @@ services:
       retries: 5
       start_period: 15s
 
-  # Optional full-stack profile: docker compose --profile apps up -d
+  identity-service:
+    build:
+      context: .
+      dockerfile: dockerfile
+      args:
+        SERVICE: identity-service
+        PORT: "7003"
+        HEALTH_PATH: /system/health/live
+    container_name: identity-service
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - 7003:7003
+    environment:
+      - IDENTITY_SERVICE_PORT=7003
+      - DATABASE_URL=mongodb://mongo:27017/identity?replicaSet=rs0
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672
+      - AUTH_JWT_JWKS_URI=http://jwks-server/.well-known/jwks.json
+    volumes:
+      - ./keys:/app/keys:ro
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      jwks-server:
+        condition: service_started
+    networks:
+      - app-network
+
+  audit-service:
+    build:
+      context: .
+      dockerfile: dockerfile
+      args:
+        SERVICE: audit-service
+        PORT: "7004"
+        HEALTH_PATH: /audit/health
+    container_name: audit-service
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - 7004:7004
+    environment:
+      - AUDIT_SERVICE_PORT=7004
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  music-service:
+    build:
+      context: .
+      dockerfile: dockerfile
+      args:
+        SERVICE: music-service
+        PORT: "7005"
+        HEALTH_PATH: /music/health
+    container_name: music-service
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - 7005:7005
+    environment:
+      - MUSIC_SERVICE_PORT=7005
+      - DATABASE_URL=mongodb://mongo:27017/music?replicaSet=rs0
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app-network
+
   gateway:
-    profiles: ["apps"]
     build:
       context: .
       dockerfile: dockerfile
       args:
         SERVICE: gateway
+        PORT: "7002"
+        HEALTH_PATH: /health/live
+    container_name: gateway
+    restart: unless-stopped
+    env_file:
+      - .env
     ports:
       - 7002:7002
     environment:
       - GATEWAY_PORT=7002
+      - GATEWAY_JWT_PUBLIC_KEY_PATH=/app/keys/access-token.pub
       - IDENTITY_SERVICE_URL=http://identity-service:7003
       - AUDIT_SERVICE_URL=http://audit-service:7004
       - MUSIC_SERVICE_URL=http://music-service:7005
+    volumes:
+      - ./keys:/app/keys:ro
     depends_on:
-      - redis
-      - rabbitmq
+      identity-service:
+        condition: service_started
+      audit-service:
+        condition: service_started
+      music-service:
+        condition: service_started
     networks:
       - app-network
 

@@ -5,7 +5,7 @@ import { UserService } from "src/modules/user/services/user.service"
 
 @Module({
 	imports: [UserRepositoryModule, StorageModule],
-	exports: [UserService],
+	exports: [UserService, StorageModule],
 	providers: [UserService],
 	controllers: []
 })
