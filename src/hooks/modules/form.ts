@@ -27,7 +27,7 @@ export function useFormRules() {
 		},
 		pwd: {
 			pattern: REG_PWD,
-			message: "密码格式不正确，6-18位字符，包含字母、数字、下划线",
+			message: "密码需 8-50 位，且包含大小写字母、数字和特殊符号",
 			trigger: "change"
 		},
 		code: {

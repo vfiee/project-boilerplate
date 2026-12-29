@@ -5,11 +5,12 @@ export const REG_PHONE: RegExp =
 	/^[1](([3][0-9])|([4][01456789])|([5][012356789])|([6][2567])|([7][0-8])|([8][0-9])|([9][012356789]))[0-9]{8}$/
 
 /**
- * Password reg
+ * Password reg (aligned with identity-service passwordRuleSchema)
  *
- * 6-18 characters, including letters, numbers, and underscores
+ * 8-50 characters, containing lowercase, uppercase, number, and symbol
  */
-export const REG_PWD: RegExp = /^\w{6,18}$/
+export const REG_PWD: RegExp =
+	/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,50}$/
 
 /** Email reg */
 export const REG_EMAIL: RegExp = /^\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*$/
