@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException } from "@nestjs/common"
 import { AuthGuard } from "@nestjs/passport"
-import { isUUID } from "class-validator"
+import { z } from "zod"
 import { ENUM_AUTH_STATUS_CODE_ERROR } from "src/modules/auth/enums/auth.status-code.enum"
 import { IAuthJwtAccessTokenPayload } from "src/modules/auth/interfaces/auth.interface"
 
@@ -25,7 +25,7 @@ export class AuthJwtAccessGuard extends AuthGuard("jwtAccess") {
 				statusCode: ENUM_AUTH_STATUS_CODE_ERROR.JWT_ACCESS_TOKEN,
 				message: "auth.error.accessTokenUnauthorized"
 			})
-		} else if (!isUUID(sub)) {
+		} else if (!z.string().uuid().safeParse(sub).success) {
 			throw new UnauthorizedException({
 				statusCode: ENUM_AUTH_STATUS_CODE_ERROR.JWT_ACCESS_TOKEN,
 				message: "auth.error.accessTokenUnauthorized"
