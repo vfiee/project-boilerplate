@@ -2,19 +2,11 @@ import { MessageService } from "@boilerplate/core"
 import { IRequestApp } from "@boilerplate/core"
 import { IResponse } from "@boilerplate/core"
 import { ActivityService } from "@app/modules/activity/services/activity.service"
-import {
-	AuthSocialAppleProtected,
-	AuthSocialGoogleProtected
-} from "@app/modules/auth/decorators/auth.social.decorator"
 import { AuthLoginRequestDto } from "@app/modules/auth/dtos/request/auth.login.request.dto"
 import { AuthSignUpRequestDto } from "@app/modules/auth/dtos/request/auth.sign-up.request.dto"
 import { AuthLoginResponseDto } from "@app/modules/auth/dtos/response/auth.login.response.dto"
 import { AuthRefreshResponseDto } from "@app/modules/auth/dtos/response/auth.refresh.response.dto"
-import {
-	IAuthJwtRefreshTokenPayload,
-	IAuthSocialApplePayload,
-	IAuthSocialGooglePayload
-} from "@app/modules/auth/interfaces/auth.interface"
+import { IAuthJwtRefreshTokenPayload } from "@app/modules/auth/interfaces/auth.interface"
 import { ENUM_ROLE_STATUS_CODE_ERROR } from "@app/modules/role/enums/role.status-code.enum"
 import { RoleService } from "@app/modules/role/services/role.service"
 import { ENUM_SESSION_STATUS_CODE_ERROR } from "@app/modules/session/enums/session.status-code.enum"
@@ -54,8 +46,6 @@ import {
 } from "src/modules/auth/decorators/auth.jwt.decorator"
 import {
 	AuthAdminLoginCredentialDoc,
-	AuthAdminLoginSocialAppleDoc,
-	AuthAdminLoginSocialGoogleDoc,
 	AuthAdminLogoutAllDoc,
 	AuthAdminLogoutDoc,
 	AuthAdminRefreshDoc,
@@ -215,163 +205,6 @@ export class AuthAdminController {
 
 		return {
 			data: token
-		}
-	}
-
-	@AuthAdminLoginSocialGoogleDoc()
-	@Response("auth.loginWithSocialGoogle")
-	@AuthSocialGoogleProtected()
-	@Post("/login/social/google")
-	async loginWithGoogle(
-		@AuthJwtPayload<IAuthSocialGooglePayload>("email")
-		email: string,
-		@Req() request: IRequestApp
-	): Promise<IResponse<AuthLoginResponseDto>> {
-		const user: UserDoc = await this.userService.findOneByEmail(email)
-		if (!user) {
-			throw new NotFoundException({
-				statusCode: ENUM_USER_STATUS_CODE_ERROR.NOT_FOUND,
-				message: "user.error.notFound"
-			})
-		} else if (user.status !== ENUM_USER_STATUS.ACTIVE) {
-			throw new ForbiddenException({
-				statusCode: ENUM_USER_STATUS_CODE_ERROR.INACTIVE_FORBIDDEN,
-				message: "user.error.inactive"
-			})
-		}
-
-		const userWithRole: IUserDoc = await this.userService.join(user)
-		if (!userWithRole.roles?.some(r => r?.isActive)) {
-			throw new ForbiddenException({
-				statusCode: ENUM_ROLE_STATUS_CODE_ERROR.INACTIVE_FORBIDDEN,
-				message: "role.error.inactive"
-			})
-		} else if (userWithRole.verification.email !== true) {
-			throw new ForbiddenException({
-				statusCode: ENUM_USER_STATUS_CODE_ERROR.EMAIL_NOT_VERIFIED,
-				message: "user.error.emailNotVerified"
-			})
-		}
-
-		await this.userService.resetPasswordAttempt(user)
-
-		const checkPasswordExpired: boolean = this.authService.checkPasswordExpired(
-			user.passwordExpired
-		)
-		if (checkPasswordExpired) {
-			throw new ForbiddenException({
-				statusCode: ENUM_USER_STATUS_CODE_ERROR.PASSWORD_EXPIRED,
-				message: "auth.error.passwordExpired"
-			})
-		}
-
-		const databaseSession: ClientSession =
-			await this.databaseService.createTransaction()
-
-		try {
-			const session = await this.sessionService.create(
-				request,
-				{
-					user: user._id
-				},
-				{ session: databaseSession }
-			)
-
-			await this.sessionService.setLoginSession(userWithRole, session)
-
-			await this.databaseService.commitTransaction(databaseSession)
-
-			const token = this.authService.createToken(userWithRole, session._id)
-
-			return {
-				data: token
-			}
-		} catch (err: unknown) {
-			await this.databaseService.abortTransaction(databaseSession)
-
-			throw new InternalServerErrorException({
-				statusCode: ENUM_APP_STATUS_CODE_ERROR.UNKNOWN,
-				message: "http.serverError.internalServerError",
-				_error: err
-			})
-		}
-	}
-
-	@AuthAdminLoginSocialAppleDoc()
-	@Response("user.loginWithSocialApple")
-	@AuthSocialAppleProtected()
-	@Post("/login/social/apple")
-	async loginWithApple(
-		@AuthJwtPayload<IAuthSocialApplePayload>("email")
-		email: string,
-		@Req() request: IRequestApp
-	): Promise<IResponse<AuthLoginResponseDto>> {
-		const user: UserDoc = await this.userService.findOneByEmail(email)
-		if (!user) {
-			throw new NotFoundException({
-				statusCode: ENUM_USER_STATUS_CODE_ERROR.NOT_FOUND,
-				message: "user.error.notFound"
-			})
-		} else if (user.status !== ENUM_USER_STATUS.ACTIVE) {
-			throw new ForbiddenException({
-				statusCode: ENUM_USER_STATUS_CODE_ERROR.INACTIVE_FORBIDDEN,
-				message: "user.error.inactive"
-			})
-		}
-
-		const userWithRole: IUserDoc = await this.userService.join(user)
-		if (!userWithRole.roles?.some(r => r?.isActive)) {
-			throw new ForbiddenException({
-				statusCode: ENUM_ROLE_STATUS_CODE_ERROR.INACTIVE_FORBIDDEN,
-				message: "role.error.inactive"
-			})
-		} else if (userWithRole.verification.email !== true) {
-			throw new ForbiddenException({
-				statusCode: ENUM_USER_STATUS_CODE_ERROR.EMAIL_NOT_VERIFIED,
-				message: "user.error.emailNotVerified"
-			})
-		}
-
-		await this.userService.resetPasswordAttempt(user)
-
-		const checkPasswordExpired: boolean = this.authService.checkPasswordExpired(
-			user.passwordExpired
-		)
-		if (checkPasswordExpired) {
-			throw new ForbiddenException({
-				statusCode: ENUM_USER_STATUS_CODE_ERROR.PASSWORD_EXPIRED,
-				message: "auth.error.passwordExpired"
-			})
-		}
-
-		const databaseSession: ClientSession =
-			await this.databaseService.createTransaction()
-
-		try {
-			const session = await this.sessionService.create(
-				request,
-				{
-					user: user._id
-				},
-				{ session: databaseSession }
-			)
-			await this.sessionService.setLoginSession(userWithRole, session)
-
-			await this.databaseService.commitTransaction(databaseSession)
-
-			const token = this.authService.createToken(userWithRole, session._id)
-
-			return {
-				data: token
-			}
-		} catch (err: unknown) {
-			await this.databaseService.abortTransaction(databaseSession)
-
-			throw new InternalServerErrorException({
-				statusCode: ENUM_APP_STATUS_CODE_ERROR.UNKNOWN,
-				message: "http.serverError.internalServerError",
-				_error: err
-			})
 		}
 	}
 
