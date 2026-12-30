@@ -34,6 +34,11 @@ export const envs: EnvItemConfig[] = [
 				proxyPrefix: "api/infrastructure",
 				url: `${GATEWAY_URL}/api/infrastructure`,
 				rewrite: false
+			},
+			music: {
+				proxyPrefix: "api/music",
+				url: `${GATEWAY_URL}/api/music`,
+				rewrite: false
 			}
 		}
 	},
@@ -54,6 +59,11 @@ export const envs: EnvItemConfig[] = [
 			storage: {
 				proxyPrefix: "api/infrastructure",
 				url: `${GATEWAY_URL}/api/infrastructure`,
+				rewrite: false
+			},
+			music: {
+				proxyPrefix: "api/music",
+				url: `${GATEWAY_URL}/api/music`,
 				rewrite: false
 			}
 		}
