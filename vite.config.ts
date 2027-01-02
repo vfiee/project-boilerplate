@@ -6,10 +6,12 @@ import { getBuildTime, setupVitePlugins } from "./build"
 import { getProxyConfig } from "./src/config/env"
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
 	const viteEnv = loadEnv(mode, process.cwd())
 	const buildTime = getBuildTime()
-	const isProd = mode === "production" || viteEnv.PROD === "true"
+	const isServe = command === "serve"
+	const enableAnalyze = viteEnv.VITE_ANALYZE === "true"
+	const enableSourcemap = viteEnv.VITE_SOURCEMAP === "true"
 	return {
 		define: {
 			BUILD_TIME: JSON.stringify(buildTime)
@@ -27,20 +29,66 @@ export default defineConfig(({ mode }) => {
 			proxy: getProxyConfig(),
 			envPrefix: ["VITE_", "APP_"]
 		},
+		optimizeDeps: {
+			include: [
+				"vue",
+				"vue-router",
+				"pinia",
+				"axios",
+				"dayjs",
+				"@iconify/vue",
+				"es-toolkit/compat"
+			]
+		},
 		build: {
-			sourcemap: isProd,
+			sourcemap: enableSourcemap ? "hidden" : false,
+			assetsInlineLimit: 4096,
+			reportCompressedSize: !process.env.CI,
 			rollupOptions: {
-				plugins: [
-					visualizer({
-						open: false, // 不自动打开分析报告
-						filename: "stats.html", // 输出文件的名称
-						gzipSize: true, // 显示gzip后的大小
-						brotliSize: true // 显示brotli压缩后的大小
-					}) as PluginOption
-				]
+				output: {
+					entryFileNames: "assets/js/[name]-[hash].js",
+					chunkFileNames: "assets/js/[name]-[hash].js",
+					assetFileNames: "assets/[ext]/[name]-[hash].[ext]",
+					manualChunks(id: string) {
+						if (!id.includes("node_modules")) return undefined
+						if (
+							id.includes("/vue/") ||
+							id.includes("/@vue/") ||
+							id.includes("/vue-router/") ||
+							id.includes("/pinia/")
+						) {
+							return "vue-vendor"
+						}
+						if (
+							id.includes("/ant-design-vue/") ||
+							id.includes("/@ant-design/")
+						) {
+							return "antd-vendor"
+						}
+						if (
+							id.includes("/axios/") ||
+							id.includes("/dayjs/") ||
+							id.includes("/es-toolkit/") ||
+							id.includes("/@vueuse/")
+						) {
+							return "utils-vendor"
+						}
+						return undefined
+					}
+				},
+				plugins: enableAnalyze
+					? [
+							visualizer({
+								open: false,
+								filename: "stats.html",
+								gzipSize: true,
+								brotliSize: true
+							}) as PluginOption
+						]
+					: []
 			}
 		},
-		plugins: setupVitePlugins(viteEnv, buildTime, isProd),
+		plugins: setupVitePlugins(viteEnv, buildTime, isServe),
 		fmt: {
 			printWidth: 80,
 			tabWidth: 2,

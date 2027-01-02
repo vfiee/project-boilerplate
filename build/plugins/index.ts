@@ -13,7 +13,7 @@ import unoConfig from "../../uno.config"
 export const setupVitePlugins = (
 	_viteEnv: Record<string, string>,
 	buildTime: number,
-	isProd = false
+	isServe = false
 ): PluginOption[] => {
 	const plugins: PluginOption[] = [
 		vue(),
@@ -32,10 +32,12 @@ export const setupVitePlugins = (
 			types: [{ from: "vue-router", names: ["RouterLink", "RouterView"] }],
 			resolvers: [AntDesignVueResolver({ importStyle: false })]
 		}),
-		setupProgress(),
 		setupHtmlPlugin(buildTime)
 	]
-	if (!isProd) {
+	if (!process.env.CI) {
+		plugins.push(setupProgress())
+	}
+	if (isServe) {
 		plugins.push(vueDevtools())
 	}
 	return plugins
