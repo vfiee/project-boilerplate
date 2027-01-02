@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useAntdForm, useFormRules } from "@/hooks"
 import { useAuthStore } from "@/stores"
+import { Icon } from "@iconify/vue"
 import { computed, reactive } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useLoginModule } from "../share"
@@ -30,15 +31,28 @@ const rules = computed(() => {
 })
 
 async function handleSubmit() {
-	await validate()
-	await authStore.login({
-		email: model.email.trim(),
-		password: model.password
-	})
-	window.$message?.success("登录成功")
-	const redirect =
-		typeof route.query.redirect === "string" ? route.query.redirect : "/index"
-	await router.replace(redirect)
+	try {
+		await validate()
+	} catch {
+		return
+	}
+
+	try {
+		await authStore.login({
+			email: model.email.trim(),
+			password: model.password
+		})
+		window.$message?.success("登录成功")
+		const redirect =
+			typeof route.query.redirect === "string" ? route.query.redirect : "/index"
+		await router.replace(redirect)
+	} catch {
+		// Error toast is handled by the axios response interceptor
+	}
+}
+
+function handleSocialLogin(provider: "Apple" | "Google") {
+	window.$message?.info(`${provider} 登录接口暂未开放，请使用邮箱密码登录`)
 }
 </script>
 
@@ -76,19 +90,22 @@ async function handleSubmit() {
 				@click="handleSubmit">
 				确认
 			</AButton>
-			<div class="flex-y-center justify-between">
+			<AButton class="h-34px" block @click="updateLoginModule('register')">
+				注册
+			</AButton>
+			<ADivider class="my-0 text-12px">其他登录方式</ADivider>
+			<div class="flex-y-center justify-center gap-12px">
 				<AButton
-					class="h-34px flex-1"
-					block
-					@click="updateLoginModule('code-login')">
-					验证码登录
+					class="flex-1 flex-center gap-6px"
+					@click="handleSocialLogin('Apple')">
+					<Icon icon="mdi:apple" class="text-18px" />
+					Apple 登录
 				</AButton>
-				<div class="w-12px"></div>
 				<AButton
-					class="h-34px flex-1"
-					block
-					@click="updateLoginModule('register')">
-					注册
+					class="flex-1 flex-center gap-6px"
+					@click="handleSocialLogin('Google')">
+					<Icon icon="mdi:google" class="text-18px" />
+					Google 登录
 				</AButton>
 			</div>
 		</ASpace>

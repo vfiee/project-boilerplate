@@ -12,6 +12,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AAlert: typeof import('ant-design-vue/es')['Alert']
     AAvatar: typeof import('ant-design-vue/es')['Avatar']
     ABreadcrumb: typeof import('ant-design-vue/es')['Breadcrumb']
     ABreadcrumbItem: typeof import('ant-design-vue/es')['BreadcrumbItem']
@@ -33,13 +34,18 @@ declare module 'vue' {
     AMenuDivider: typeof import('ant-design-vue/es')['MenuDivider']
     AMenuItem: typeof import('ant-design-vue/es')['MenuItem']
     AModal: typeof import('ant-design-vue/es')['Modal']
+    APopconfirm: typeof import('ant-design-vue/es')['Popconfirm']
     AppProvider: typeof import('./../components/appProvider/index.vue')['default']
     ARadioGroup: typeof import('ant-design-vue/es')['RadioGroup']
     ASegmented: typeof import('ant-design-vue/es')['Segmented']
     ASelect: typeof import('ant-design-vue/es')['Select']
     ASelectOption: typeof import('ant-design-vue/es')['SelectOption']
     ASpace: typeof import('ant-design-vue/es')['Space']
+    ASpin: typeof import('ant-design-vue/es')['Spin']
+    ASteps: typeof import('ant-design-vue/es')['Steps']
     ASwitch: typeof import('ant-design-vue/es')['Switch']
+    ATable: typeof import('ant-design-vue/es')['Table']
+    ATableColumn: typeof import('ant-design-vue/es')['TableColumn']
     ATag: typeof import('ant-design-vue/es')['Tag']
     ATooltip: typeof import('ant-design-vue/es')['Tooltip']
     AUpload: typeof import('ant-design-vue/es')['Upload']
@@ -62,6 +68,7 @@ declare module 'vue' {
 
 // For TSX support
 declare global {
+  const AAlert: typeof import('ant-design-vue/es')['Alert']
   const AAvatar: typeof import('ant-design-vue/es')['Avatar']
   const ABreadcrumb: typeof import('ant-design-vue/es')['Breadcrumb']
   const ABreadcrumbItem: typeof import('ant-design-vue/es')['BreadcrumbItem']
@@ -83,13 +90,18 @@ declare global {
   const AMenuDivider: typeof import('ant-design-vue/es')['MenuDivider']
   const AMenuItem: typeof import('ant-design-vue/es')['MenuItem']
   const AModal: typeof import('ant-design-vue/es')['Modal']
+  const APopconfirm: typeof import('ant-design-vue/es')['Popconfirm']
   const AppProvider: typeof import('./../components/appProvider/index.vue')['default']
   const ARadioGroup: typeof import('ant-design-vue/es')['RadioGroup']
   const ASegmented: typeof import('ant-design-vue/es')['Segmented']
   const ASelect: typeof import('ant-design-vue/es')['Select']
   const ASelectOption: typeof import('ant-design-vue/es')['SelectOption']
   const ASpace: typeof import('ant-design-vue/es')['Space']
+  const ASpin: typeof import('ant-design-vue/es')['Spin']
+  const ASteps: typeof import('ant-design-vue/es')['Steps']
   const ASwitch: typeof import('ant-design-vue/es')['Switch']
+  const ATable: typeof import('ant-design-vue/es')['Table']
+  const ATableColumn: typeof import('ant-design-vue/es')['TableColumn']
   const ATag: typeof import('ant-design-vue/es')['Tag']
   const ATooltip: typeof import('ant-design-vue/es')['Tooltip']
   const AUpload: typeof import('ant-design-vue/es')['Upload']

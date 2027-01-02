@@ -109,6 +109,8 @@ axios.interceptors.response.use(
 		const body = response.data
 		const statusCode = body?.statusCode ?? response.status
 		if (statusCode >= 200 && statusCode < 300) {
+			if (response.config.preservePagination)
+				return body as unknown as AxiosResponse
 			return (body?.data ?? body) as unknown as AxiosResponse
 		}
 		notifyError(response)

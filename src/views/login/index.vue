@@ -3,7 +3,8 @@ import { SYSTEM_NAME } from "@/config"
 import { useThemeStore } from "@/stores"
 import { mixColor } from "@/utils"
 import { Icon } from "@iconify/vue"
-import { computed } from "vue"
+import { computed, watch } from "vue"
+import { useRoute } from "vue-router"
 import ThemeSchemaSwitch from "./components/themeSchemaSwitch.vue"
 import CodeLogin from "./modules/code-login.vue"
 import PwdLogin from "./modules/pwd-login.vue"
@@ -11,8 +12,19 @@ import Register from "./modules/register.vue"
 import ResetPwd from "./modules/reset-pwd.vue"
 import { useLoginModule } from "./share"
 
+const route = useRoute()
 const themeStore = useThemeStore()
-const { loginModule } = useLoginModule()
+const { loginModule, updateLoginModule } = useLoginModule()
+
+watch(
+	() => route.query.token,
+	token => {
+		if (typeof token === "string" && token.trim()) {
+			updateLoginModule("reset-pwd")
+		}
+	},
+	{ immediate: true }
+)
 
 const moduleMap = {
 	"pwd-login": { label: "密码登录", component: PwdLogin },

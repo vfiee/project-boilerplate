@@ -2,6 +2,7 @@ import { STORAGE_USERINFO_KEY } from "@/config"
 import router from "@/router"
 import {
 	loginByCredential,
+	logoutAllDevices,
 	logoutCurrent,
 	refreshAuthToken,
 	signUp
@@ -158,6 +159,18 @@ export const useAuthStore = defineStore("auth", () => {
 		}
 	}
 
+	const logoutAll = async (): Promise<void> => {
+		try {
+			if (isLogin.value) {
+				await logoutAllDevices()
+			}
+		} catch {
+			// 无论服务端是否返回异常，均清理本地会话并跳回登录页
+		} finally {
+			clearAndRedirect()
+		}
+	}
+
 	return {
 		loginLoading,
 		userInfo,
@@ -174,6 +187,7 @@ export const useAuthStore = defineStore("auth", () => {
 		refresh,
 		applyProfile,
 		fetchProfile,
-		logout
+		logout,
+		logoutAll
 	}
 })
