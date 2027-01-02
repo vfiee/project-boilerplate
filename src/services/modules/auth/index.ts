@@ -120,12 +120,14 @@ export function fetchCurrentSession(): Promise<SessionItemDto> {
 
 /** 分页获取设备会话列表 */
 export function fetchSessionList(
-	params: SessionListQuery = {}
+	params: SessionListQuery = {},
+	signal?: AbortSignal
 ): Promise<SessionPaginationResponse> {
 	return axios.get("/session/list", {
 		module: "auth",
 		preservePagination: true,
-		params
+		params,
+		signal
 	})
 }
 
