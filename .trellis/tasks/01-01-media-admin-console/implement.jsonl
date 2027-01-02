@@ -1,0 +1,4 @@
+{"file": ".trellis/spec/frontend/directory-structure.md", "reason": "管理端目录与路由约定"}
+{"file": ".trellis/spec/frontend/state-management.md", "reason": "任务刷新、筛选和编辑状态管理"}
+{"file": ".trellis/spec/frontend/type-safety.md", "reason": "分页、操作权限和接口类型约束"}
+{"file": ".trellis/spec/frontend/quality-guidelines.md", "reason": "前端检查与构建规范"}

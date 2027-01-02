@@ -4,6 +4,7 @@ import { cloneDeep, get, isEmpty, map } from "es-toolkit/compat"
 import type { RouteMeta, RouteRecordRaw } from "vue-router"
 import documentRoutes from "./document"
 import homeRoutes from "./home"
+import mediaRoutes from "./media"
 import userRoutes from "./user"
 
 export interface AppRouteConfig {
@@ -21,6 +22,7 @@ const views = import.meta.glob("../../views/**/*.vue")
 
 export const authRoutes: AppRouteConfig[] = [
 	...homeRoutes,
+	...mediaRoutes,
 	...documentRoutes,
 	...userRoutes
 ]
