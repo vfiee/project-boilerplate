@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import DataTable from "@/components/dataTable/index.vue"
 import { onUnmounted, shallowRef } from "vue"
-import { Alert, Table, Popconfirm } from "ant-design-vue"
+import { Alert, Popconfirm } from "ant-design-vue"
 import { collectionApi as api } from "@/services/modules/collection"
 import type {
 	Permission,
@@ -25,7 +26,10 @@ const emit = defineEmits<{
 	run: [result: RunResult]
 	open: [id: string]
 }>()
-const { result, loading, error, pagination, refresh } = usePage(api.plans)
+const { result, loading, error, pagination, page, refresh } = usePage(api.plans)
+function onPageChange(nextPage: number) {
+	page.value = nextPage
+}
 const {
 	result: health,
 	error: healthError,
@@ -94,15 +98,22 @@ const fields = [
 		}}
 	</p>
 	<Alert v-if="error" type="error" :message="error" show-icon />
-	<Table
+	<DataTable
 		v-else
 		row-key="id"
-		:data-source="result?.data"
+		:data-source="(result?.data ?? []) as Plan[]"
 		:columns="fields"
 		:loading="loading"
 		:scroll="{ x: 960 }"
-		:pagination="pagination"
-		size="middle">
+		:pagination="{
+			page: pagination.current,
+			pageSize: pagination.pageSize,
+			total: pagination.total,
+			showSizeChanger: false,
+			showQuickJumper: false
+		}"
+		size="middle"
+		@page-change="onPageChange">
 		<template #bodyCell="{ record, column }">
 			<template v-if="column.key === 'name'"
 				>{{ record.name || record.id.slice(0, 10) }}
@@ -172,7 +183,7 @@ const fields = [
 				</template>
 			</a-space>
 		</template>
-	</Table>
+	</DataTable>
 	<a-drawer
 		v-if="selected"
 		open

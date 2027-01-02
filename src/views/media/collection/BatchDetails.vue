@@ -1,8 +1,13 @@
 <script setup lang="ts">
+import DataTable from "@/components/dataTable/index.vue"
 import { computed } from "vue"
-import { Alert, Popconfirm, Spin, Table } from "ant-design-vue"
+import { Alert, Popconfirm, Spin } from "ant-design-vue"
 import { collectionApi as api } from "@/services/modules/collection"
-import type { Permission } from "@/services/modules/collection/types"
+import type {
+	BatchDetail,
+	Candidate,
+	Permission
+} from "@/services/modules/collection/types"
 import { useRead, useCommand, usePage, formatTime } from "./useCollection"
 import StatusTag from "./StatusTag.vue"
 const props = defineProps<{
@@ -15,8 +20,12 @@ const {
 	result: items,
 	error: itemsError,
 	pagination,
+	page: itemsPage,
 	refresh: reloadItems
 } = usePage((page, signal) => api.items(props.id, page, signal))
+function onItemsPageChange(nextPage: number) {
+	itemsPage.value = nextPage
+}
 const isRunning = (status: string) =>
 	status === "running" || status === "queued"
 let initialLoad = true
@@ -117,13 +126,13 @@ function action(id?: string) {
 				<code>{{ id }}</code>
 			</a-space>
 			<h3>分站进度</h3>
-			<Table
+			<DataTable
 				size="small"
 				:scroll="{ x: 690 }"
 				:columns="taskFields"
-				:data-source="tasks"
+				:data-source="tasks as BatchDetail['tasks']"
 				row-key="taskId"
-				:pagination="tasks.length > 10 ? { pageSize: 10 } : false">
+				:pagination="false">
 				<template #bodyCell="{ column, record }">
 					<template v-if="column.key === 'url'">
 						<div class="wrap">{{ record.url }}</div>
@@ -145,7 +154,7 @@ function action(id?: string) {
 						v-else-if="
 							can('retry') &&
 							['failed', 'stopped'].includes(record.status) &&
-							!['invalid_url', 'host_denied'].includes(record.error)
+							!['invalid_url', 'host_denied'].includes(record.error ?? '')
 						"
 						type="link"
 						:disabled="busy"
@@ -153,21 +162,28 @@ function action(id?: string) {
 						>重试</a-button
 					>
 				</template>
-			</Table>
+			</DataTable>
 			<h3>采集结果</h3>
 			<p>
 				新增 {{ batch.stats.added }}　更新 {{ batch.stats.updated }}　复用
 				{{ batch.stats.unchanged }}　待核验 {{ batch.stats.review }}
 			</p>
 			<Alert v-if="itemsError" type="error" :message="itemsError" show-icon />
-			<Table
+			<DataTable
 				v-else
 				:scroll="{ x: 690 }"
 				:columns="itemFields"
-				:pagination="pagination"
-				:data-source="items?.data"
+				:pagination="{
+					page: pagination.current,
+					pageSize: pagination.pageSize,
+					total: pagination.total,
+					showSizeChanger: false,
+					showQuickJumper: false
+				}"
+				:data-source="(items?.data ?? []) as Candidate[]"
 				row-key="sourceItemId"
-				size="small">
+				size="small"
+				@page-change="onItemsPageChange">
 				<template #bodyCell="{ column, record }">
 					<div v-if="column.key === 'title'" class="wrap">
 						<a
@@ -218,7 +234,7 @@ function action(id?: string) {
 						<span v-if="!record.resources.length">暂无资源</span>
 					</template>
 				</template>
-			</Table>
+			</DataTable>
 		</template>
 	</a-drawer>
 </template>

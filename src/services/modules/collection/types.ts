@@ -68,6 +68,7 @@ export interface Candidate {
 	resources: {
 		jobId: string
 		kind: string
+		externalId?: string
 		quality?: string
 		status: string
 		attempts: number
