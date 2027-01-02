@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main, vue-pc]
+  pull_request:
+    branches: [main, vue-pc]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Format & Lint check
+        run: pnpm check
+
+      - name: Type check
+        run: pnpm type-check
+
+      - name: Unit & Integration tests
+        run: pnpm test:run
+
+      - name: Build (test)
+        run: pnpm build:test
+        env:
+          CI: "true"
+
+      - name: Dependency audit (prod)
+        run: pnpm audit --prod --audit-level=high
+        continue-on-error: true

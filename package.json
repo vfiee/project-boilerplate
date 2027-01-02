@@ -14,6 +14,8 @@
 		"fmt:check": "vp fmt --check",
 		"check": "vp check",
 		"check:fix": "vp check --fix",
+		"test": "vitest",
+		"test:run": "vitest run",
 		"prepare": "vp hooks enable",
 		"release": "bumpp -y --all"
 	},
@@ -38,8 +40,10 @@
 		"@types/nprogress": "^0.2.3",
 		"@vitejs/plugin-vue": "^6.1.2",
 		"@vitejs/plugin-vue-jsx": "^5.1.8",
+		"@vue/test-utils": "^2.6.0",
 		"bumpp": "^12.3.0",
 		"cross-env": "^10.1.0",
+		"happy-dom": "^21.0.4",
 		"less": "4.9.1",
 		"rollup-plugin-visualizer": "^7.3.0",
 		"typescript": "~5.8.3",
@@ -50,6 +54,7 @@
 		"vite-plugin-progress": "0.1.0",
 		"vite-plugin-vue-devtools": "^8.2.1",
 		"vite-plus": "^1.12.0",
+		"vitest": "^5.1.2",
 		"vue-tsc": "~3.4.5"
 	}
 }
