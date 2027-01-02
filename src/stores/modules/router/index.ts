@@ -1,10 +1,11 @@
 import router from "@/router"
 import { authRoutes, createRoutes } from "@/router/modules"
 import type { AppRouteConfig } from "@/router/modules"
+import { useAuthStore } from "@/stores"
 import { useToggle } from "@vueuse/core"
 import { isEmpty } from "es-toolkit/compat"
 import { defineStore } from "pinia"
-import { computed, nextTick, ref } from "vue"
+import { computed, nextTick, ref, watch } from "vue"
 import type { RouteRecordRaw } from "vue-router"
 import {
 	getBreadcrumbsByRoute,
@@ -13,8 +14,33 @@ import {
 } from "./share"
 import type { AppMenu } from "./share"
 
+function filterRoutesByRoles(
+	routeList: AppRouteConfig[],
+	userRoles: string[]
+): AppRouteConfig[] {
+	return routeList.reduce<AppRouteConfig[]>((acc, route) => {
+		const requiredRoles = route.meta?.roles
+		const allowed =
+			!requiredRoles ||
+			requiredRoles.length === 0 ||
+			requiredRoles.some(role => userRoles.includes(role))
+		if (!allowed) return acc
+
+		if (route.children && !isEmpty(route.children)) {
+			acc.push({
+				...route,
+				children: filterRoutesByRoles(route.children, userRoles)
+			})
+		} else {
+			acc.push(route)
+		}
+		return acc
+	}, [])
+}
+
 export const useRouterStore = defineStore("router", () => {
 	const [isInitRoute, setIsInitRoute] = useToggle(false)
+	const authStore = useAuthStore()
 
 	// routes
 	const routes = ref<RouteRecordRaw[]>([])
@@ -62,8 +88,18 @@ export const useRouterStore = defineStore("router", () => {
 	const menus = ref<AppMenu[]>([])
 
 	function initGlobalMenus(routeList: AppRouteConfig[]): void {
-		menus.value = getGlobalMenusByRoutes(routeList)
+		const filtered = filterRoutesByRoles(routeList, authStore.roles)
+		menus.value = getGlobalMenusByRoutes(filtered)
 	}
+
+	watch(
+		() => authStore.roles,
+		() => {
+			if (isInitRoute.value) {
+				initGlobalMenus(authRoutes)
+			}
+		}
+	)
 
 	function getSelectedMenuKeyPath(selectedRouteKey: string): string[] {
 		return getSelectedMenuKeyPathByKey(selectedRouteKey, menus.value)
