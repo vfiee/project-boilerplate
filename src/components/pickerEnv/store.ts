@@ -1,5 +1,5 @@
 import type { EnvItemConfig, EnvModuleConfig } from "@/config"
-import { getStorage, setStorage } from "@/utils"
+import { getStorage, removeStorage, setStorage } from "@/utils"
 import { computed, ref } from "vue"
 
 export interface PickerEnvItem extends EnvItemConfig {
@@ -9,6 +9,22 @@ export interface PickerEnvItem extends EnvItemConfig {
 const { APP_ENV } = import.meta.env
 
 const CURRENT_STORAGE_ENV_KEY = "ENV_CONFIG_CURRENT_ENV_KEY"
+const CUSTOM_GATEWAY_URL_KEY = "ENV_CONFIG_CUSTOM_GATEWAY_URL"
+
+export function normalizeGatewayUrl(raw: string): string {
+	return raw.trim().replace(/\/+$/, "")
+}
+
+export function isValidGatewayUrl(raw: string): boolean {
+	const value = raw.trim()
+	if (!value) return true
+	try {
+		const parsed = new URL(value)
+		return parsed.protocol === "http:" || parsed.protocol === "https:"
+	} catch {
+		return false
+	}
+}
 
 export function setActiveEnv(
 	envs: PickerEnvItem[],
@@ -16,6 +32,8 @@ export function setActiveEnv(
 ): PickerEnvItem[] {
 	for (let i = 0; i < envs.length; i++) {
 		envs[i].active = i === index
+	}
+	if (envs[index]) {
 		setStorage(CURRENT_STORAGE_ENV_KEY, envs[index])
 	}
 	return envs
@@ -25,12 +43,6 @@ export function getEnvs(configs: PickerEnvItem[]): PickerEnvItem[] {
 	const storageEnv = getStorage<PickerEnvItem>(CURRENT_STORAGE_ENV_KEY)
 	if (storageEnv) {
 		const index = configs.findIndex(config => config.env === storageEnv.env)
-		if (
-			index !== -1 &&
-			JSON.stringify(storageEnv) === JSON.stringify(configs[index])
-		) {
-			return configs
-		}
 		return setActiveEnv(configs, index === -1 ? 0 : index)
 	}
 	const activeIndex = configs.findIndex(config => !!config.active)
@@ -44,6 +56,9 @@ export function getEnvs(configs: PickerEnvItem[]): PickerEnvItem[] {
 
 const $visible = ref(false)
 const $envs = ref<PickerEnvItem[]>([])
+const $customGatewayUrl = ref(
+	normalizeGatewayUrl(getStorage<string>(CUSTOM_GATEWAY_URL_KEY) || "")
+)
 
 export const useEnvStore = (envs: PickerEnvItem[] = []) => {
 	if (envs.length > 0) {
@@ -63,6 +78,18 @@ export const useEnvStore = (envs: PickerEnvItem[] = []) => {
 		if (!envConfig) return
 		setCurrentEnv(envConfig)
 	}
+	const setCustomGatewayUrl = (url: string) => {
+		const normalized = normalizeGatewayUrl(url)
+		$customGatewayUrl.value = normalized
+		if (normalized) {
+			setStorage(CUSTOM_GATEWAY_URL_KEY, normalized)
+		} else {
+			removeStorage(CUSTOM_GATEWAY_URL_KEY)
+		}
+	}
+	const clearCustomGatewayUrl = () => {
+		setCustomGatewayUrl("")
+	}
 	const currentEnv = computed<PickerEnvItem | undefined>(
 		() => $envs.value.filter(item => item.active)[0]
 	)
@@ -80,12 +107,15 @@ export const useEnvStore = (envs: PickerEnvItem[] = []) => {
 	return {
 		visible: $visible,
 		envs: $envs,
+		customGatewayUrl: $customGatewayUrl,
 		show,
 		hide,
 		toggle,
 		currentEnv,
 		mapColumns,
 		setCurrentEnv,
+		setCustomGatewayUrl,
+		clearCustomGatewayUrl,
 		getCurrentEnvModule,
 		setCurrentEnvByIndex
 	}

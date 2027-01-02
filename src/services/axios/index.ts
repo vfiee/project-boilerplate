@@ -11,12 +11,17 @@ import type { IdentityResponse } from "../modules/auth/types"
 
 export { _axios }
 
-const { DEV, APP_ENV } = import.meta.env
+const { DEV, APP_ENV, VITE_GATEWAY_URL } = import.meta.env
 export const isTest = APP_ENV === "test"
 
+const GATEWAY_ORIGIN = String(
+	VITE_GATEWAY_URL ?? "http://127.0.0.1:7002"
+).replace(/\/+$/, "")
 const DEFAULT_BASE_URL = DEV
 	? "/api/identity"
-	: "http://127.0.0.1:7002/api/identity"
+	: GATEWAY_ORIGIN
+		? `${GATEWAY_ORIGIN}/api/identity`
+		: "/api/identity"
 const SKIP_REFRESH_PATHS = ["/auth/login/", "/auth/sign-up", "/auth/refresh"]
 
 export const axios = _axios.create({
@@ -32,9 +37,16 @@ export const axios = _axios.create({
 let refreshPromise: Promise<string> | null = null
 
 function resolveBaseUrl(moduleName = "common"): string {
-	const { modules } = useEnvStore().currentEnv.value || {}
+	const envStore = useEnvStore()
+	const { modules } = envStore.currentEnv.value || {}
 	const target = modules?.[moduleName]
-	if (!target?.proxyPrefix || !target?.url) return DEFAULT_BASE_URL
+	const customGateway = envStore.customGatewayUrl.value
+	if (customGateway && target?.proxyPrefix) {
+		return `${customGateway}/${target.proxyPrefix}`
+	}
+	if (!target?.proxyPrefix || !target?.url) {
+		return customGateway ? `${customGateway}/api/identity` : DEFAULT_BASE_URL
+	}
 	return DEV ? `/${target.proxyPrefix}` : target.url
 }
 
@@ -49,6 +61,27 @@ function attachAuthHeader(config: InternalAxiosRequestConfig): void {
 	}
 }
 
+export function mapHttpErrorMessage(error: unknown): string {
+	const serverMessage: unknown =
+		get(error, "data.message") || get(error, "response.data.message")
+	if (typeof serverMessage === "string" && serverMessage.trim()) {
+		return serverMessage
+	}
+	const status = Number(get(error, "response.status", 0))
+	if (status === 403) return "当前账号无权执行此操作"
+	if (status === 404) return "请求的资源不存在"
+	if (status === 409) return "数据已变更，请刷新后重试"
+	if (status === 429) return "请求过于频繁，请稍后再试"
+	if (status === 502 || status === 503 || status === 504) {
+		return "服务暂不可用，请稍后再试"
+	}
+	if (status >= 500) return "服务器异常，请稍后再试"
+	const code = get(error, "code")
+	if (code === "ECONNABORTED") return "请求超时，请检查网络后重试"
+	if (code === "ERR_NETWORK") return "网络连接异常，请检查网络"
+	return String(get(error, "message") || "请求错误")
+}
+
 function notifyError(error: unknown): void {
 	const showError = Boolean(
 		get(
@@ -58,13 +91,7 @@ function notifyError(error: unknown): void {
 		)
 	)
 	if (!showError) return
-	const message = String(
-		get(error, "data.message") ||
-			get(error, "response.data.message") ||
-			get(error, "message") ||
-			"请求错误"
-	)
-	window.$message?.error?.(message)
+	window.$message?.error?.(mapHttpErrorMessage(error))
 }
 
 function shouldTryRefresh(

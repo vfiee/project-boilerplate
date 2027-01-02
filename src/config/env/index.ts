@@ -13,7 +13,16 @@ export interface EnvItemConfig {
 	modules: Record<string, EnvModuleConfig>
 }
 
-const GATEWAY_URL = "http://127.0.0.1:7002"
+const DEFAULT_GATEWAY_URL = "http://127.0.0.1:7002"
+
+const rawGatewayUrl =
+	(import.meta as { env?: Record<string, string | undefined> }).env
+		?.VITE_GATEWAY_URL ?? DEFAULT_GATEWAY_URL
+const GATEWAY_URL = rawGatewayUrl.replace(/\/+$/, "")
+
+function buildModuleUrl(prefix: string): string {
+	return GATEWAY_URL ? `${GATEWAY_URL}/${prefix}` : `/${prefix}`
+}
 
 export const envs: EnvItemConfig[] = [
 	{
@@ -22,22 +31,22 @@ export const envs: EnvItemConfig[] = [
 		modules: {
 			common: {
 				proxyPrefix: "api/identity",
-				url: `${GATEWAY_URL}/api/identity`,
+				url: buildModuleUrl("api/identity"),
 				rewrite: false
 			},
 			auth: {
 				proxyPrefix: "api/identity",
-				url: `${GATEWAY_URL}/api/identity`,
+				url: buildModuleUrl("api/identity"),
 				rewrite: false
 			},
 			storage: {
 				proxyPrefix: "api/infrastructure",
-				url: `${GATEWAY_URL}/api/infrastructure`,
+				url: buildModuleUrl("api/infrastructure"),
 				rewrite: false
 			},
 			music: {
 				proxyPrefix: "api/music",
-				url: `${GATEWAY_URL}/api/music`,
+				url: buildModuleUrl("api/music"),
 				rewrite: false
 			}
 		}
@@ -48,22 +57,22 @@ export const envs: EnvItemConfig[] = [
 		modules: {
 			common: {
 				proxyPrefix: "api/identity",
-				url: `${GATEWAY_URL}/api/identity`,
+				url: buildModuleUrl("api/identity"),
 				rewrite: false
 			},
 			auth: {
 				proxyPrefix: "api/identity",
-				url: `${GATEWAY_URL}/api/identity`,
+				url: buildModuleUrl("api/identity"),
 				rewrite: false
 			},
 			storage: {
 				proxyPrefix: "api/infrastructure",
-				url: `${GATEWAY_URL}/api/infrastructure`,
+				url: buildModuleUrl("api/infrastructure"),
 				rewrite: false
 			},
 			music: {
 				proxyPrefix: "api/music",
-				url: `${GATEWAY_URL}/api/music`,
+				url: buildModuleUrl("api/music"),
 				rewrite: false
 			}
 		}
@@ -71,15 +80,16 @@ export const envs: EnvItemConfig[] = [
 ]
 
 export const getProxyConfig = (): Record<string, ProxyOptions> => {
+	const proxyTarget = GATEWAY_URL || DEFAULT_GATEWAY_URL
 	return map(envs, config => Object.values(config.modules))
 		.flat()
 		.reduce<Record<string, ProxyOptions>>(
 			(acc, { proxyPrefix, url, rewrite = true }) => {
 				acc[`/${proxyPrefix}`] = {
-					target: rewrite ? url : GATEWAY_URL,
+					target: rewrite ? url : proxyTarget,
 					secure: false,
 					changeOrigin: true,
-					headers: { Referer: GATEWAY_URL },
+					headers: { Referer: proxyTarget },
 					rewrite: rewrite
 						? (path: string) => path.replace(new RegExp(`^/${proxyPrefix}`), "")
 						: undefined
