@@ -33,7 +33,14 @@ export function createRouteGuard(router: Router): void {
 		}
 
 		if (needLogin && !isLogin) {
-			next({ path: loginRoutePath, replace: true })
+			next({
+				path: loginRoutePath,
+				query:
+					to.fullPath && to.fullPath !== rootRoutePath
+						? { redirect: to.fullPath }
+						: undefined,
+				replace: true
+			})
 			return
 		}
 

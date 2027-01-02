@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useAntdForm, useFormRules } from "@/hooks"
 import { useAuthStore } from "@/stores"
+import { sanitizeRedirect } from "@/utils"
 import { Icon } from "@iconify/vue"
 import { computed, reactive } from "vue"
 import { useRoute, useRouter } from "vue-router"
@@ -43,8 +44,7 @@ async function handleSubmit() {
 			password: model.password
 		})
 		window.$message?.success("登录成功")
-		const redirect =
-			typeof route.query.redirect === "string" ? route.query.redirect : "/index"
+		const redirect = sanitizeRedirect(route.query.redirect, "/index")
 		await router.replace(redirect)
 	} catch {
 		// Error toast is handled by the axios response interceptor
